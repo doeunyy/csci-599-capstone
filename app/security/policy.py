@@ -15,6 +15,10 @@ SAFE_IMPORTS = {
     "string", "types", "typing", "typing_extensions", "uuid", "warnings",
 }
 DANGEROUS_NAMES = {"eval", "exec", "compile", "open", "__import__", "__builtins__", "globals", "breakpoint", "input"}
+# Parts of the dependency itself that reach files or native code.
+DANGEROUS_PARTS = {"numpy": {
+    "load", "loads", "save", "savez", "savez_compressed", "fromfile", "tofile", "memmap", "loadtxt", "savetxt", "genfromtxt", "fromregex",
+    "DataSource", "ctypeslib", "f2py", "distutils", "npyio", "open_memmap", "dump", "testing"}}
 
 
 class PolicyViolation(Exception):
@@ -30,6 +34,15 @@ def check_read(path: str, workspace: Path) -> Path:
     if pure.suffix not in READABLE or not target.is_file():
         raise PolicyViolation(f"{path}: no such readable file")
     return target
+
+
+def _parts(tree: ast.AST) -> set[str]:
+    """Attribute names and names imported from modules."""
+    found = {n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute)}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import | ast.ImportFrom):
+            found |= {part for a in node.names for part in a.name.split(".")} | set((getattr(node, "module", "") or "").split("."))
+    return found
 
 
 def _imports_and_names(tree: ast.AST) -> tuple[set[str], set[str]]:
@@ -57,6 +70,8 @@ def _check_code(path: str, content: str, dependency: str, sources: dict[str, str
         raise PolicyViolation(f"{path}: patch may not introduce imports of {sorted(new)}")
     if new := (names & DANGEROUS_NAMES) - {n for _, used in known for n in used}:
         raise PolicyViolation(f"{path}: patch may not introduce use of {sorted(new)}")
+    if new := (_parts(ast.parse(content)) & DANGEROUS_PARTS.get(dependency, set())) - {p for t in sources.values() for p in _parts(ast.parse(t))}:
+        raise PolicyViolation(f"{path}: patch may not introduce use of {dependency} {sorted(new)}")
 
 
 def check_edits(edits: dict[str, str], workspace: Path, editable: list[str], dependency: str,

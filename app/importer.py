@@ -17,7 +17,7 @@ URL = re.compile(r"https://github\.com/([\w-]+)/([\w.-]+?)(?:\.git)?/?")
 REF = re.compile(r"[\w./-]{1,100}")
 MAX_DOWNLOAD, MAX_FILE, MAX_TOTAL = 30_000_000, 500_000, 6_000_000
 NOT_CODE = {"tests", "test", "docs", "examples", "scripts", "benchmarks"}
-DEPENDENCY, OLD, NEW = "pydantic", "1.10.27", "2.14.4"
+UPGRADES = {"pydantic": ("1.10.27", "2.14.4"), "numpy": ("1.26.4", "2.4.0")}
 
 
 class ImportRefused(Exception):
@@ -80,7 +80,7 @@ def _declared(files: dict[str, str]) -> list[str]:
     return found
 
 
-def requirements(files: dict[str, str]) -> list[str]:
+def requirements(files: dict[str, str], dependency: str = "pydantic") -> list[str]:
     kept = {}
     for text in _declared(files):
         try:
@@ -88,7 +88,7 @@ def requirements(files: dict[str, str]) -> list[str]:
         except InvalidRequirement:
             continue
         name = req.name.lower()
-        if req.url or name in (DEPENDENCY, "pytest", "python") or (req.marker and not req.marker.evaluate({"extra": ""})):
+        if req.url or name in (dependency, "pytest", "python") or (req.marker and not req.marker.evaluate({"extra": ""})):
             continue
         extras = f"[{','.join(sorted(req.extras))}]" if req.extras else ""
         kept.setdefault(name, f"{name}{extras}{req.specifier}")
@@ -107,8 +107,9 @@ def import_repository(url: str, ref: str, projects: Path) -> str:
                        if re.fullmatch(r"(src/)?[\w-]+/__init__\.py", p) and PurePosixPath(p).parent.name not in NOT_CODE})
     if not packages or not any(p.startswith("tests/") for p in files):
         raise ImportRefused("need a Python package and a tests folder at the top of the repository")
-    if not upgrade(files, DEPENDENCY, NEW):
-        raise ImportRefused(f"this revision does not limit {DEPENDENCY} to version 1")
+    dependency = next((d for d, (_, new) in UPGRADES.items() if upgrade(files, d, new)), None)
+    if dependency is None:
+        raise ImportRefused(f"this revision does not limit {' or '.join(UPGRADES)} to version 1")
     name = f"{match[1]}-{match[2]}-{sha[:7]}".lower()
     target = projects / name
     if target.exists():
@@ -118,9 +119,9 @@ def import_repository(url: str, ref: str, projects: Path) -> str:
             (target / "repo" / rel).parent.mkdir(parents=True, exist_ok=True)
             (target / "repo" / rel).write_text(text)
         (target / "fixture.json").write_text(json.dumps({
-            "name": name, "dependency": DEPENDENCY, "from_version": OLD, "to_version": NEW, "editable": packages,
+            "name": name, "dependency": dependency, "from_version": UPGRADES[dependency][0], "to_version": UPGRADES[dependency][1], "editable": packages,
             "source": f"https://github.com/{match[1]}/{match[2]}/tree/{sha}",
-            "environment": {"python": "3.11" if when < "2024" else "3.12", "as_of": when, "requirements": requirements(files)},
+            "environment": {"python": "3.11" if when < "2024" else "3.12", "as_of": when, "requirements": requirements(files, dependency)},
         }, indent=2))
         (target / "corpus.json").write_text("[]")  # behavior is recorded from the repository's own tests
     except Exception:

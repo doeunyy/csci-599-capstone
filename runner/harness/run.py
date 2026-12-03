@@ -10,12 +10,13 @@ import importlib
 import inspect
 import itertools
 import json
+import math
 import os
 import re
 import sys
 from pathlib import Path
 
-MAX_CALLS = 400
+MAX_CALLS, MAX_ITEMS = 400, 2000
 task = json.load(sys.stdin)
 for root, files in (("/work", task["files"]), ("/tmp/hidden", task.get("hidden") or {})):
     for rel, content in files.items():
@@ -59,13 +60,27 @@ def owned(cls) -> bool:
     return cls.__module__.split(".")[0] in ROOTS
 
 
+def from_numpy(value) -> bool:
+    return type(value).__module__ == "numpy" and hasattr(value, "dtype") and hasattr(value, "tolist")
+
+
 def describe(value, depth=0):
+    if isinstance(value, float) and not math.isfinite(value):
+        return {"__float__": str(float(value))}  # JSON has no such numbers
     if value is None or type(value) in (bool, int, float, str):
         return value
     if isinstance(value, (list, tuple)):
         return [describe(v, depth + 1) for v in value]
-    if type(value) is dict and all(type(k) is str for k in value):
-        return {k: describe(v, depth + 1) for k, v in value.items()}
+    if type(value) is dict:
+        if all(type(k) is str for k in value):
+            return {k: describe(v, depth + 1) for k, v in value.items()}
+        return {"__pairs__": [[describe(k, depth + 1), describe(v, depth + 1)] for k, v in value.items()]}
+    if from_numpy(value):
+        if isinstance(value, (float, str)):  # float64 and str_ behave like the built-in types
+            return value.item()
+        if not value.shape:
+            return {"dtype": str(value.dtype), "value": describe(value.item(), depth + 1)}
+        return {"dtype": str(value.dtype), "shape": list(value.shape), "values": describe(value.ravel()[:MAX_ITEMS].tolist(), depth + 1)}
     if isinstance(value, (datetime.date, datetime.time)):
         # The same moment can carry different time zone objects, for example timezone.utc and TzInfo(0).
         return {"__type__": type(value).__name__, "value": value.isoformat()}
@@ -97,8 +112,18 @@ def error_details(exc):
         return None
 
 
+def encode(value):
+    """Arguments that JSON cannot hold but that can be rebuilt exactly."""
+    if from_numpy(value) and value.dtype.kind in "biuf" and value.size <= MAX_ITEMS:
+        return {"__array__": value.tolist(), "dtype": str(value.dtype)}
+    raise TypeError
+
+
 def decode(value):
     if isinstance(value, dict):
+        if value.keys() == {"__array__", "dtype"}:
+            import numpy
+            return numpy.array(value["__array__"], dtype=value["dtype"])[()]
         if value.keys() == {"__pairs__"}:
             return {k: decode(v) for k, v in value["__pairs__"]}
         return {k: decode(v) for k, v in value.items()}
@@ -113,7 +138,7 @@ def record() -> dict:
         def recorder(*args, **kwargs):
             if nesting[0] == 0 and len(seen) < MAX_CALLS:  # only calls made by the tests themselves
                 try:
-                    key = json.dumps([call, args[skip:], kwargs], sort_keys=True)
+                    key = json.dumps([call, args[skip:], kwargs], sort_keys=True, default=encode, allow_nan=False)
                     seen.setdefault(key, {"call": call, "args": json.loads(key)[1], "kwargs": json.loads(key)[2]})
                 except (TypeError, ValueError):
                     pass

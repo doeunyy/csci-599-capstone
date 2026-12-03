@@ -1,6 +1,6 @@
 """Reproducible evaluation. Every run is recorded, including failures and errors.
 
-Usage: uv run python -m evaluation.harness [--fixtures NAME ...] [--reps N] [--out DIR]
+Usage: uv run python -m evaluation.harness [--dependency NAME] [--configs NAME ...] [--reps N] [--out DIR]
 """
 import argparse
 import gzip
@@ -23,9 +23,9 @@ from runner import sandbox_runner as sandbox
 
 ROOT = Path(__file__).parent
 FIXTURES = ROOT / "fixtures"
-# Fixtures 01-08 were used to develop the agent. They only give the memory its earlier experience.
-DEVELOPMENT = sorted(p.name for p in FIXTURES.iterdir() if p.is_dir() and p.name < "pydantic_09")
-HELD_OUT = sorted(p.name for p in FIXTURES.iterdir() if p.is_dir() and p.name >= "pydantic_09")
+# These were used to develop the agent. They only give the memory its earlier experience.
+DEVELOPMENT = [*sorted(p.name for p in FIXTURES.glob("pydantic_0[1-8]*")), "numpy_01_photos"]
+HELD_OUT = sorted(p.name for p in FIXTURES.iterdir() if p.is_dir() and p.name not in DEVELOPMENT)
 # Gemini 3.8 Flash paid tier, USD per token. Input price checked 2026-12-02, output price 2026-10-22.
 PRICE_IN, PRICE_OUT = 0.75e-6, 3.75e-6
 
@@ -122,16 +122,19 @@ def memory_sequence(names: list[str], rep: int, out: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--fixtures", nargs="*", default=HELD_OUT)
+    parser.add_argument("--dependency", choices=("pydantic", "numpy"), default="pydantic")
+    parser.add_argument("--configs", nargs="*", default=list(CONFIGS))
     parser.add_argument("--reps", type=int, default=3)
     parser.add_argument("--out", type=Path, default=ROOT / "results" / f"eval-{date.today()}")
     args = parser.parse_args()
+    fixtures, earlier = ([n for n in names if n.startswith(args.dependency)] for names in (HELD_OUT, DEVELOPMENT))
     args.out.mkdir(parents=True)  # never mix results from two evaluations
     with ThreadPoolExecutor(8) as pool:
-        jobs = [pool.submit(memory_sequence, [*DEVELOPMENT, *args.fixtures], rep, args.out) for rep in range(args.reps)]
+        jobs = [pool.submit(memory_sequence, [*earlier, *fixtures], rep, args.out)
+                for rep in range(args.reps) if "TraceLock" in args.configs]
         jobs += [pool.submit(run_one, config, name, rep, args.out)
-                 for config, options in CONFIGS.items() if config != "TraceLock"
-                 for name in args.fixtures for rep in range(1 if options is None else args.reps)]
+                 for config, options in CONFIGS.items() if config != "TraceLock" and config in args.configs
+                 for name in fixtures for rep in range(1 if options is None else args.reps)]
         for job in jobs:
             job.result()
 

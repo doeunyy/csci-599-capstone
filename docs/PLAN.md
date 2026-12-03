@@ -43,7 +43,7 @@ Rule: deepen the three features and prove they work. No fourth feature from the 
 | 1 (done) | Three verification defects from the real-repository run | Technical Implementation (40%) | Checked on `stellar-model` and `combadge` |
 | 2 (done) | **Reviewer decides per behavior change.** For each kind of difference: keep the old behavior, or accept the new one. Written feedback sends the agent back to work | Approval becomes a conversation, not a yes/no button | A `needs_review` run continues from the reviewer's decisions and ends verified |
 | 3 (done) | **Memory of those decisions.** Accepted changes are remembered per project and suggested next time, never applied silently | Links memory, planning and approval. Original | After `docker compose down` and `up`, the next migration shows the earlier decision |
-| 4 | **NumPy 1.26 to 2.4.** Silent changes reproduced on the real versions (`research/numpy_probe.py`): `np.uint8(200) + 100` is 300 before and 44 after, without an error | Shows the method is not tied to Pydantic | Agent migrates NumPy apps end to end, and the fingerprint catches the silent changes |
+| 4 (done) | **NumPy 1.26 to 2.4.** Silent changes reproduced on the real versions (`research/numpy_probe.py`): `np.uint8(200) + 100` is 300 before and 44 after, without an error | Shows the method is not tied to Pydantic | Agent migrates NumPy apps end to end, and the fingerprint catches the silent changes |
 | 5 | Review page: attempts side by side, differences grouped by kind, patch download | Presentation and Demo (15%) | Readable in a screen recording |
 | 6 | New evaluation on repositories never used before, plus the attacks on the final version | Evaluation (15%), Safety (10%) | Rules written first, result published whatever it is |
 

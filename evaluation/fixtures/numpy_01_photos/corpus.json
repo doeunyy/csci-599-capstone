@@ -1,0 +1,5 @@
+[
+ {"id": "brighten", "call": "photos.service:edit", "args": [[10, 120, 200], 40]},
+ {"id": "caption", "call": "photos.service:caption", "args": [[5, 60, 201]]},
+ {"id": "exposure", "call": "photos.service:exposure", "args": [[12, 14, 17], 1.1]}
+]

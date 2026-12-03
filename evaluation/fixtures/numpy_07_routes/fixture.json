@@ -1,0 +1,9 @@
+{
+  "name": "numpy_07_routes",
+  "dependency": "numpy",
+  "from_version": "1.26.4",
+  "to_version": "2.4.0",
+  "editable": [
+    "routedispatch/"
+  ]
+}

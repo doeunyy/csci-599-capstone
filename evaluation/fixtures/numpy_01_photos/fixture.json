@@ -1,0 +1,7 @@
+{
+  "name": "numpy_01_photos",
+  "dependency": "numpy",
+  "from_version": "1.26.4",
+  "to_version": "2.4.0",
+  "editable": ["photos/"]
+}

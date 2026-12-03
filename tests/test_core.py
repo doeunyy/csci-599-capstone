@@ -10,6 +10,7 @@ from app.execution.manifest import upgrade
 from app.execution.variants import expand
 from runner.sandbox_runner import image
 from app.importer import ImportRefused, import_repository, requirements
+from app.memory.experience_store import signature
 from app.security.policy import PolicyViolation, check_edits, check_read
 
 SOURCES = {"shop/service.py": "import hashlib\nfrom shop.models import Order"}
@@ -211,3 +212,16 @@ def test_test_output_keeps_repository_lines():
 
 def test_tests_that_already_failed_are_known():
     assert _failed("1 passed\nFAILED tests/test_a.py::test_x - KeyError\nERROR tests/test_b.py\n") == ["tests/test_a.py::test_x", "tests/test_b.py"]
+
+
+@pytest.mark.parametrize("code", [
+    "import numpy as np\nx = np.fromfile('/run/secrets/key')", "from numpy import load", "from numpy.lib.npyio import DataSource", "import numpy.ctypeslib"])
+def test_the_dependency_cannot_be_used_to_reach_files(tmp_path, code):
+    with pytest.raises(PolicyViolation):
+        check_edits({"shop/a.py": code}, tmp_path, ["shop/"], "numpy", SOURCES)
+    check_edits({"shop/a.py": "import numpy as np\nx = np.array([1]).sum()"}, tmp_path, ["shop/"], "numpy", SOURCES)
+
+
+def test_number_types_are_named_in_signatures():
+    assert signature({"kind": "type_mismatch", "before": 1.5, "after": {"dtype": "float32", "value": 1.5}}) == "type_mismatch:float->float32"
+    assert signature({"kind": "value_mismatch", "path": "output.dtype", "before": "int64", "after": "uint8"}) == "type_mismatch:int64->uint8"

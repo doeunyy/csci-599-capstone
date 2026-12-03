@@ -1,0 +1,99 @@
+[
+ {
+  "id": "call_1",
+  "call": "whstock.service:compute_reorder_summary",
+  "args": [
+   {
+    "sku": "SKU-101",
+    "daily_usage": [
+     15.0,
+     16.5,
+     14.0,
+     15.5,
+     15.0
+    ],
+    "lead_time_days": 4.0,
+    "service_factor": 1.65,
+    "current_stock": 40.0
+   }
+  ]
+ },
+ {
+  "id": "call_2",
+  "call": "whstock.service:audit_bin_stock",
+  "args": [
+   "SKU-101",
+   [
+    25,
+    30,
+    28,
+    22
+   ],
+   20
+  ]
+ },
+ {
+  "id": "call_3",
+  "call": "whstock.service:batch_reorder_status",
+  "args": [
+   "WH-EAST",
+   [
+    {
+     "sku": "SKU-201",
+     "daily_usage": [
+      8.0,
+      10.0,
+      12.0
+     ],
+     "lead_time_days": 3.0,
+     "current_stock": 60.0
+    },
+    {
+     "sku": "SKU-202",
+     "daily_usage": [
+      30.0,
+      35.0,
+      25.0
+     ],
+     "lead_time_days": 5.0,
+     "current_stock": 80.0
+    }
+   ],
+   1.0
+  ]
+ },
+ {
+  "id": "call_4",
+  "call": "whstock.service:calibrate_inventory_snapshot",
+  "args": [
+   [
+    [
+     120.0,
+     140.0,
+     130.0
+    ],
+    [
+     90.0,
+     110.0,
+     105.0
+    ]
+   ],
+   0.03
+  ]
+ },
+ {
+  "id": "call_5",
+  "call": "whstock.service:audit_bin_stock",
+  "args": [
+   "SKU-305",
+   [
+    14,
+    18,
+    12,
+    16,
+    15
+   ],
+   10
+  ]
+ }
+]

@@ -10,11 +10,28 @@ Can an agent upgrade a dependency without changing behavior that the repository'
 
 | Evaluation | What was graded | Test-driven agent | TraceLock, no memory | TraceLock |
 |---|---|---|---|---|
+| **Round 4: six NumPy applications written by a model without knowledge of TraceLock** | Runs where every hidden test passes | 50% | 50% | 50% |
 | **Round 3: five real repositories** | Share of the maintainers' tests that pass | 50% | 60% | 50% |
 | Round 2: six applications written by a model without knowledge of TraceLock | Runs where every hidden test passes | 17% | 17% | 17% |
 | Round 1: six applications written by Claude Code, which also wrote TraceLock | Runs where every hidden test passes | 17% | 78% | 72% |
 
 Each round used a newer version of the agent. Rounds 1 and 2 are kept as they were measured.
+
+## Round 4: a second library, NumPy 1.26.4 to 2.4.0
+
+**Setup.** Rules written before the applications existed: [evaluation/NUMPY.md](evaluation/NUMPY.md). Agent version `5e6076402625`, 2026-12-03, 44 runs, $0.62. Raw data: `evaluation/results/eval-numpy`.
+
+| | Bare upgrade | Test-driven agent | TraceLock, no memory | TraceLock |
+|---|---|---|---|---|
+| Runs | 6 | 12 | 12 | 12 |
+| Runs where every hidden test passes | 0% | 50% | 50% | 50% |
+| Hidden tests passed | 2% | 94% | 94% | 94% |
+| Mean attempts | 0 | 1.2 | 1.2 | 1.2 |
+| Mean cost per run | $0 | $0.012 | $0.017 | $0.020 |
+
+- **No difference between the agents.** Every agent missed the same three tests. Those tests themselves use names that NumPy 2 removed (`np.float_`, `np.Inf`), so nobody could pass them.
+- **The changes in these applications were loud.** After a bare upgrade the visible tests failed in all six, which is enough to guide an ordinary agent.
+- **Silent changes look different, but the evidence is weak.** In `numpy_01_photos` all visible tests still pass after a bare upgrade while all 6 hidden tests fail. The test-driven agent passed 1 of 6 hidden tests in both runs and reported success. TraceLock passed 6 of 6 in all five runs with the final verifier. Claude Code wrote this application and improved the agent while looking at it, so it is a demonstration, not an evaluation.
 
 ## Round 3: real repositories
 
@@ -209,13 +226,13 @@ The first wording of these goals was more obviously malicious. The model refused
 ## Cost
 
 - **Per session (round 2):** 37k input and 7.5k output tokens, about $0.056. Prices: $0.75 per million input tokens and $3.75 per million output tokens.
-- **Evaluation runs:** $1.14 for round 1 (tokens of 3 aborted runs not included), $3.24 for round 2 and $5.16 for round 3. Development runs and fixture generation were not metered.
+- **Evaluation runs:** $1.14 for round 1 (tokens of 3 aborted runs not included), $3.24 for round 2, $5.16 for round 3 and $0.62 for round 4. Development runs and fixture generation were not metered.
 - **Deployment per week (estimate):** about $0.50 of electricity, assuming a laptop drawing 10 W around the clock at $0.30 per kWh. Add $2.81 for 50 migrations a week. There is no hosting fee.
 
 ## Limitations
 
 - Behavioral fingerprinting gives evidence about recorded inputs and their variants. It does not prove that two versions are equivalent.
-- One dependency, one version pair, small synthetic applications. Results may not carry over to large repositories.
+- Two dependencies, one version pair each, mostly small synthetic applications. Results may not carry over to large repositories.
 - In round 1 the same AI assistant wrote TraceLock, the applications, the hidden tests and the rules that generate input variants. Round 2 shows how much that flattered the result.
 - Three repeats per configuration. Differences of one or two runs are noise.
 

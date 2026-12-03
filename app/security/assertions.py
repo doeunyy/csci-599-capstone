@@ -7,6 +7,9 @@ RENAMED = {"pydantic": {
     "parse_raw": "model_validate_json", "construct": "model_construct", "copy": "model_copy",
     "schema": "model_json_schema", "update_forward_refs": "model_rebuild", "__fields__": "model_fields",
     "__fields_set__": "model_fields_set",
+}, "numpy": {
+    "trapz": "trapezoid", "row_stack": "vstack", "product": "prod", "cumproduct": "cumprod", "alltrue": "all", "sometrue": "any",
+    "float_": "float64", "complex_": "complex128", "NaN": "nan", "Inf": "inf", "infty": "inf", "round_": "round",
 }}
 
 

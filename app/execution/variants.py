@@ -20,7 +20,7 @@ def _alternatives(value) -> list:
     if value is None or isinstance(value, bool):
         return []
     if isinstance(value, int):
-        return [str(value), value + 0.5, -(value + 0.5)]
+        return [str(value), value + 0.5, -(value + 0.5), value * 1000]
     if isinstance(value, float):
         return [str(value), int(value)]
     if isinstance(value, str):
@@ -58,12 +58,12 @@ def _rename_key(inputs: list, path: tuple) -> list:
 def _variants(case: dict):
     inputs = [case["args"], case.get("kwargs", {})]  # JSON keeps positional and keyword arguments apart
     for path, node in _walk(inputs):
-        if len(path) < 2:
+        if len(path) < 2 or path[-1] == "dtype":
             continue
         where = ".".join(map(str, path[1:]))
         for value in _alternatives(node):
             yield f"{where}={value!r}", _edit(inputs, path, value)
-        if isinstance(path[-1], str):
+        if isinstance(path[-1], str) and path[-1] != "__array__":
             yield f"{where} omitted", _edit(inputs, path, drop=True)
             if len(path) > 2:
                 yield f"{where} renamed to 7", _rename_key(inputs, path)

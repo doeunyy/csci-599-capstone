@@ -11,7 +11,7 @@ import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).parent
-DEPENDENCIES = {"pydantic"}
+DEPENDENCIES = {"pydantic", "numpy"}
 TIMEOUT_S = 120
 MAX_OUTPUT = 20_000_000
 # A package name with optional extras and version limits. No URLs, paths, options or shell syntax.

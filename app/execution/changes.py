@@ -3,7 +3,7 @@ import hashlib
 import json
 import re
 
-STRUCTURE = {"output", "fields", "repr", "value"}  # parts of a path that the recorder adds
+STRUCTURE = {"output", "fields", "repr", "value", "values", "dtype", "shape"}  # parts of a path that the recorder adds
 TEXT = {
     "text_changed": "Text changes", "json_text_format": "JSON text is formatted differently", "numerical_drift": "A number changes",
     "value_mismatch": "A value changes", "structural_mismatch": "Fields or items appear or disappear", "missing_output": "No result any more",

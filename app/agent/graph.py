@@ -159,7 +159,7 @@ class Migration:
 
     def _use_calls(self, calls: list[dict]) -> None:
         self.recorded = calls
-        self.corpus = expand(calls + synthesize(read_files(self.repo), calls))
+        self.corpus = expand(calls) + synthesize(read_files(self.repo), calls)
 
     def trace(self, event: str, **data) -> None:
         with (self.run_dir / "trace.jsonl").open("a") as f:
@@ -328,16 +328,22 @@ class Migration:
             drift, failures = split_drift(compare(state["baseline"], observed), state["baseline"], {c["id"] for c in self.recorded})
             warnings = error_changes(state["baseline"], observed, failures)
         drift = [{**d, "signature": signature(d)} for d in drift if digest(d) not in state["accepted"]]
+        # Real calls come first: they decide which attempt is best, and the model sees them before derived inputs.
+        recorded = {c["id"] for c in self.recorded}
+        drift.sort(key=lambda d: d["case"] not in recorded)
+        on_recorded = sum(d["case"] in recorded for d in drift)
         found = {d["signature"] for d in drift}
         seen = sorted({*state["seen"], *found})
         repeated = sorted({*state["repeated"], *(found if state["attempts"] else ())})  # still there after a plan
         passed = tests_passed and not drift
         self.trace("verify", attempt=state["attempts"], tests_passed=tests_passed, drift=drift, passed=passed, warnings=warnings)
-        if passed and not state["instruction_open"]:
+        # Without the fingerprint, passing tests before any edit say little, so that baseline always gets its first plan.
+        if passed and not state["instruction_open"] and (state["attempts"] or self.fingerprint):
             return {"status": "verified", "seen": seen, "repeated": repeated}
         # Keep the attempt with the fewest problems: a person may still decide to use it. A patch from before the reviewer's
         # instruction is only a fallback, because following an instruction can change behavior on purpose.
-        score, best = [int(state["instruction_open"]), max(0, state["tests"] - tests["passed"]), len(drift), int(not passed)], state["best"]
+        missing = max(0, state["tests"] - tests["passed"])
+        score, best = [int(state["instruction_open"]), missing, on_recorded, len(drift), int(not passed)], state["best"]
         if tests["passed"] and (best is None or (score < best and (not best[0] or score[1] <= best[1]))):
             best = score
             shutil.rmtree(self.run_dir / "best", ignore_errors=True)
@@ -347,7 +353,7 @@ class Migration:
         if not tests_passed:
             evidence["test_output"] = _readable(tests["output"])
             evidence["failed_before_the_migration_too"] = state["known_failures"]  # not the agent's job to repair
-        result = f"{tests['passed']} of {state['tests']} tests pass, {len(drift)} behavior differences"
+        result = f"{tests['passed']} of {state['tests']} tests pass, {len(drift)} behavior differences, {on_recorded} of them on real calls"
         history = [*state["history"], f"Attempt {state['attempts']}: {result}" if state["attempts"] else f"Version raised, no edits: {result}"]
         # When the reviewer accepted every remaining kind of change in an earlier migration, ask instead of spending more attempts.
         ask = tests_passed and bool(drift) and bool(self.memory) and all(g["id"] in self.memory.accepted_before(self.spec) for g in group(drift))
@@ -394,9 +400,9 @@ class Migration:
         shutil.rmtree(self.workspace)
         shutil.copytree(self.run_dir / "best", self.workspace)
         (self.run_dir / "patch.json").write_bytes(build_patch(self.repo, self.workspace))
-        if state["best"][1:] == [0, 0, 0]:  # a verified patch that the agent could not improve as the reviewer asked
+        if not any(state["best"][1:]):  # a verified patch that the agent could not improve as the reviewer asked
             return {"status": "verified"}
-        self.trace("incomplete", missing_tests=state["best"][1], differences=state["best"][2])
+        self.trace("incomplete", missing_tests=state["best"][1], differences=state["best"][3])
         return {"status": "incomplete"}
 
     def await_approval(self, state: State) -> State:

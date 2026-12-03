@@ -44,6 +44,12 @@ CREATE TABLE IF NOT EXISTS decisions (
 )"""
 
 
+def _type_name(value) -> str:
+    if isinstance(value, dict) and "dtype" in value:
+        return value["dtype"]
+    return "None" if value is None else type(value).__name__
+
+
 def signature(drift: dict) -> str:
     """Name a kind of failure independently of the application it occurred in."""
     before, after = drift["before"], drift["after"]
@@ -51,7 +57,9 @@ def signature(drift: dict) -> str:
         codes = sorted(set(re.findall(r"\[type=(\w+)", after.get("detail", ""))))
         return f"exception:{before['exception']}->{after['exception']}:{''.join(codes[:1])}"
     if drift["kind"] == "type_mismatch":
-        return f"type_mismatch:{type(before).__name__}->{type(after).__name__}".replace("NoneType", "None")
+        return f"type_mismatch:{_type_name(before)}->{_type_name(after)}"
+    if drift.get("path", "").endswith(".dtype"):
+        return f"type_mismatch:{before}->{after}"
     if drift["kind"] == "value_mismatch" and isinstance(before, str):
         try:
             if json.loads(before) == json.loads(after):
