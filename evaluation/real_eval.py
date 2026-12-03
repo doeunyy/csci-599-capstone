@@ -66,7 +66,7 @@ def run_one(config: str, project: dict, rep: int, memory: ExperienceStore | None
     for event in map(json.loads, trace.splitlines()):
         usages += [event["usage"]] if event["event"] == "plan" else event["usage"] if event["event"] == "inspected" else []
         row["attempts"] = row.get("attempts", 0) + (event["event"] == "plan")
-        if event["event"] == "verify":
+        if event["event"] == "verify" and event["attempt"]:
             row["first_differences"] = row.get("first_differences", len(event["drift"]))
             row["warnings"] = len(event["warnings"])
     row["cost_usd"] = round(sum(u["input_tokens"] * PRICE_IN + u["output_tokens"] * PRICE_OUT for u in usages), 5)

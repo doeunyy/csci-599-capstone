@@ -16,8 +16,10 @@
 {% if not_observed %}<h3 class="bad">Functions that were never exercised</h3><p>{{ not_observed|join(", ") }}</p>{% endif %}
 <form method="post" action="/runs/{{ run.id }}/decision">
 <input type="hidden" name="token" value="{{ review.token }}">
+{% if review.tests %}<h3 class="bad">This patch changes tests</h3><p>{{ review.tests|join(", ") }}. The agent may only change data classes, imports and renamed methods there, never assertions.</p>
+<p><label><input type="checkbox" name="tests_confirmed" value="true" required> I reviewed the changes to the tests</label></p>{% endif %}
 <button class="primary" name="decision" value="approve">Approve and apply</button>
-<button name="decision" value="reject">Reject</button>
+<button name="decision" value="reject" formnovalidate>Reject</button>
 </form>
 {% elif run.status in ("awaiting_approval", "needs_review") %}<p class="bad">The repository changed after this patch was verified, so it can no longer be approved.</p>{% endif %}
 {% endif %}
@@ -30,11 +32,12 @@
 <p class="muted">{{ e.usage.model }}, {{ e.usage.input_tokens }} tokens in, {{ e.usage.output_tokens }} out, {{ e.usage.seconds }} s</p></div>
 {% elif e.event == "tool_call" %}<div class="step"><h3{% if not e.allowed %} class="bad"{% endif %}>{{ "Read" if e.allowed else "Blocked by policy" }}: <code>{{ e.tool }} {{ e.args.values()|join(" ") }}</code></h3>{% if e.reason %}<p>{{ e.reason }}</p>{% endif %}</div>
 {% elif e.event == "policy_rejected" %}<div class="step"><h3 class="bad">Blocked by policy</h3><p>{{ e.reason }}</p></div>
-{% elif e.event == "verify" %}<div class="step"><h3 class="{{ 'good' if e.passed else 'bad' }}">Verification {{ "passed" if e.passed else "failed" }}</h3>
+{% elif e.event == "verify" %}<div class="step"><h3 class="{{ 'good' if e.passed else 'bad' }}">{{ "Attempt %s"|format(e.attempt) if e.attempt else "Version raised, code unchanged" }}: verification {{ "passed" if e.passed else "failed" }}</h3>
 <p>Repository tests {{ "pass" if e.tests_passed else "fail" }}. {{ e.drift|length }} behavior differences.</p>
 {% if e.drift %}<div class="scroll"><table><tr><th>Input</th><th>Difference</th><th>Before</th><th>After</th></tr>
 {% for d in e.drift[:12] %}<tr><td>{{ d.case }}</td><td>{{ d.kind.replace("_", " ") }}</td><td><code>{{ d.before|string|truncate(160) }}</code></td><td><code>{{ d.after|string|truncate(160) }}</code></td></tr>{% endfor %}</table></div>{% if e.drift|length > 12 %}<p class="muted">{{ e.drift|length - 12 }} more not shown.</p>{% endif %}{% endif %}</div>
-{% elif e.event == "incomplete" %}<div class="step"><h3 class="bad">Out of attempts</h3><p>The best attempt leaves {{ e.differences }} behavior differences and {{ e.missing_tests }} failing tests.</p></div>
+{% elif e.event == "model_unavailable" %}<div class="step"><h3 class="bad">The model API stopped answering</h3><p>{{ e.reason }}</p></div>
+{% elif e.event == "incomplete" %}<div class="step"><h3 class="bad">Not finished</h3><p>The best attempt leaves {{ e.differences }} behavior differences and {{ e.missing_tests }} failing tests.</p></div>
 {% elif e.event == "memory_stored" %}<div class="step"><h3>Stored {{ e.lessons|length }} lessons</h3></div>
 {% endif %}
 {% else %}<p class="muted">Starting.</p>{% endfor %}

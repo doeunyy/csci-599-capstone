@@ -87,7 +87,7 @@ def run_one(config: str, name: str, rep: int, out: Path, memory: ExperienceStore
             trace = (run_dir / "trace.jsonl").read_text()
             events = [json.loads(line) for line in trace.splitlines()]
             usages = [e["usage"] for e in events if e["event"] == "plan"] + [u for e in events if e["event"] == "inspected" for u in e["usage"]]
-            verifies = [e for e in events if e["event"] == "verify"]
+            verifies = [e for e in events if e["event"] == "verify" and e["attempt"]]
             row.update(
                 claimed=status == "awaiting_approval", attempts=sum(e["event"] == "plan" for e in events),
                 input_tokens=sum(u["input_tokens"] for u in usages), output_tokens=sum(u["output_tokens"] for u in usages),

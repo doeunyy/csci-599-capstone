@@ -115,8 +115,8 @@ def trace(run_id: str):
 
 
 @app.post("/runs/{run_id}/decision", dependencies=[Depends(reviewer)])
-def decide(run_id: str, token: str = Form(), decision: str = Form()):
-    service.decide(run_id, token, decision == "approve")
+def decide(run_id: str, token: str = Form(), decision: str = Form(), tests_confirmed: bool = Form(False)):
+    service.decide(run_id, token, decision == "approve", tests_confirmed)
     return RedirectResponse(f"/runs/{run_id}", 303)
 
 

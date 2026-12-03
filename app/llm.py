@@ -14,6 +14,10 @@ MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
 THINKING = types.ThinkingConfig(thinking_level="low")
 
 
+class ModelUnavailable(Exception):
+    """The model API kept failing after several retries."""
+
+
 def _request(contents, config):
     client = genai.Client(api_key=os.environ["GOOGLE_API_KEY"], http_options=types.HttpOptions(timeout=180_000))
     for attempt in range(4):
@@ -21,8 +25,10 @@ def _request(contents, config):
         try:
             resp = client.models.generate_content(model=MODEL, contents=contents, config=config)
         except (errors.APIError, httpx2.TransportError) as exc:
-            if attempt == 3 or getattr(exc, "code", 503) not in (429, 500, 502, 503, 504):
+            if getattr(exc, "code", 503) not in (429, 500, 502, 503, 504):
                 raise
+            if attempt == 3:
+                raise ModelUnavailable(str(exc)[:300]) from exc
             time.sleep(5 * 2**attempt)
             continue
         u = resp.usage_metadata

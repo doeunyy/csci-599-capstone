@@ -120,14 +120,16 @@ class Service:
         token = None
         if run["status"] in REVIEWABLE and revision(self.projects / run["project"] / "repo") == patch["base_revision"]:
             token = self.gate.issue(run_id, sha, patch["base_revision"])
-        return {"diff": patch["diff"], "sha256": sha, "token": token}
+        return {"diff": patch["diff"], "sha256": sha, "token": token, "tests": patch.get("tests", [])}
 
-    def decide(self, run_id: str, token: str, approve: bool) -> None:
+    def decide(self, run_id: str, token: str, approve: bool, tests_confirmed: bool = False) -> None:
         run = self.get_run(run_id)
         if run["status"] not in REVIEWABLE:
             raise RequestError("this run is not awaiting approval")
         repo, patch_file = self.projects / run["project"] / "repo", self.runs / run_id / "patch.json"
         sha = hashlib.sha256(patch_file.read_bytes()).hexdigest()
+        if approve and json.loads(patch_file.read_bytes()).get("tests") and not tests_confirmed:
+            raise RequestError("this patch changes tests: confirm that you reviewed them")
         self.gate.redeem(token, run_id, sha, revision(repo))
         migration = self._migration(run_id, run["project"])  # before applying: the workspace must already exist
         if approve:

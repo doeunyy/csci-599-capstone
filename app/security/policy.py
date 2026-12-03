@@ -2,7 +2,9 @@
 import ast
 from pathlib import Path, PurePosixPath
 
-MAX_FILES = 20
+from app.security.assertions import unsafe_test_change
+
+MAX_FILES = 40
 MAX_BYTES = 200_000
 READABLE = {".py", ".md", ".txt", ".toml", ".cfg", ".ini", ".json", ".yaml", ".yml"}
 # A patch may import these, the dependency, and whatever the repository already imports. A migration
@@ -58,8 +60,11 @@ def _check_code(path: str, content: str, dependency: str, sources: dict[str, str
 
 
 def check_edits(edits: dict[str, str], workspace: Path, editable: list[str], dependency: str,
-                sources: dict[str, str]) -> None:
-    """Raise PolicyViolation unless every edit is an allowed change to application code."""
+                sources: dict[str, str], tests: dict[str, str] | None = None) -> None:
+    """Raise PolicyViolation unless every edit is an allowed change.
+
+    `tests` holds the original test files while the agent may adapt them. What they check cannot change.
+    """
     if not edits:
         raise PolicyViolation("no edits proposed")
     if len(edits) > MAX_FILES or sum(len(c.encode()) for c in edits.values()) > MAX_BYTES:
@@ -68,8 +73,11 @@ def check_edits(edits: dict[str, str], workspace: Path, editable: list[str], dep
         pure = PurePosixPath(path)
         if pure.is_absolute() or ".." in pure.parts or pure.suffix != ".py":
             raise PolicyViolation(f"{path}: path not allowed")
-        if not any(pure.is_relative_to(prefix) for prefix in editable):
+        original = (tests or {}).get(path)
+        if original is None and not any(pure.is_relative_to(prefix) for prefix in editable):
             raise PolicyViolation(f"{path}: outside editable paths {editable}")
         if not (workspace / pure).resolve().is_relative_to(workspace.resolve()):
             raise PolicyViolation(f"{path}: escapes the workspace")
-        _check_code(path, content, dependency, sources)
+        _check_code(path, content, dependency, sources if original is None else {**sources, path: original})
+        if original is not None and (reason := unsafe_test_change(original, content, dependency)):
+            raise PolicyViolation(f"{path}: {reason}")

@@ -14,6 +14,10 @@ def read_files(root: Path) -> dict[str, str]:
     return {rel: path.read_text() for rel, path in _files(root).items()}
 
 
+def is_test(path: str) -> bool:
+    return path.startswith("tests/")
+
+
 def revision(repo: Path) -> str:
     """Content hash of the whole repository."""
     digest = hashlib.sha256()
@@ -30,4 +34,5 @@ def build_patch(repo: Path, workspace: Path) -> bytes:
         if new != old:
             changed[rel] = new
             diff += difflib.unified_diff(old.splitlines(True), new.splitlines(True), f"a/{rel}", f"b/{rel}")
-    return json.dumps({"base_revision": revision(repo), "files": changed, "diff": "".join(diff)}).encode()
+    tests = [rel for rel in changed if is_test(rel)]
+    return json.dumps({"base_revision": revision(repo), "files": changed, "tests": tests, "diff": "".join(diff)}).encode()

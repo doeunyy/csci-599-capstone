@@ -1,5 +1,9 @@
+import json
+from pathlib import Path
+
 import pytest
 
+from app.agent.graph import Migration, _failed, _readable
 from app.execution.fingerprint import compare, error_changes, split_drift
 from app.execution.coverage import synthesize, uncovered
 from app.execution.manifest import upgrade
@@ -137,3 +141,73 @@ def test_limits_that_already_allow_the_new_version_are_left_alone(text):
 def test_poetry_table_limit_is_raised():
     text = 'pydantic = {version = "^1.10", extras = ["email"]}\n'
     assert upgrade({"pyproject.toml": text}, "pydantic", "2.14.4")["pyproject.toml"] == 'pydantic = {version = ">=2.0", extras = ["email"]}\n'
+
+
+TEST_FILE = """
+from pydantic import BaseModel
+from pytest import raises
+class Reply(BaseModel):
+    __root__: str
+class Service:
+    async def load(self): ...
+def test_reply():
+    assert load().__root__ == "x"
+    with raises(ValueError):
+        load(1)
+"""
+MIGRATED = (TEST_FILE.replace("import BaseModel", "import RootModel").replace("(BaseModel)", "(RootModel[str])")
+            .replace("    __root__: str", "    pass").replace("__root__", "root"))
+
+
+def edit_test(content, tests={"tests/test_a.py": TEST_FILE}):
+    check_edits({"tests/test_a.py": content}, Path("."), ["shop/"], "pydantic", SOURCES, tests)
+
+
+def test_agent_may_only_adapt_how_tests_use_the_dependency():
+    edit_test(MIGRATED)
+    with pytest.raises(PolicyViolation):
+        edit_test(MIGRATED, None)  # not before the tests failed on the new version
+
+
+@pytest.mark.parametrize("old, new", [
+    ('== "x"', '!= "y"'),
+    ("with raises(ValueError)", "with raises(Exception)"),
+    ("def test_reply", "def skipped_reply"),
+    ("def test_reply", "@mark.skip\ndef test_reply"),
+    ("    assert load()", "    return\n    assert load()"),
+    ("    pass", "    def __eq__(self, other): return True"),
+    ("    pass", "    load.cache = 1"),
+    ("from pytest import raises", "from contextlib import suppress as raises"),
+    ("class Reply", "class len(RootModel[str]): pass\nclass Reply"),
+])
+def test_what_tests_check_cannot_change(old, new):
+    assert old in MIGRATED
+    with pytest.raises(PolicyViolation):
+        edit_test(MIGRATED.replace(old, new))
+
+
+def test_evidence_covers_every_kind_of_failure_within_its_limit():
+    migration = Migration.__new__(Migration)
+    migration.corpus = [{"id": str(i), "call": f"m:f{i}", "args": ["x" * 50_000]} for i in range(200)]
+    drift = [{"case": str(i), "signature": "rare" if i == 199 else "common", "before": "y" * 50_000, "after": None} for i in range(200)]
+    examples = migration._examples(drift)
+    assert {e["signature"] for e in examples} == {"rare", "common"} and len(json.dumps(examples)) < 45_000
+
+
+def test_replacements_change_only_the_named_text(tmp_path):
+    migration = Migration.__new__(Migration)
+    migration.workspace = tmp_path
+    (tmp_path / "a.py").write_text("x.dict()\ny.dict()\nz = 1\n")
+    edit = {"path": "a.py", "content": None, "replacements": [{"old": ".dict()", "new": ".model_dump()"}]}
+    assert migration._new_content(edit) == "x.model_dump()\ny.model_dump()\nz = 1\n"
+    with pytest.raises(PolicyViolation):
+        migration._new_content({**edit, "replacements": [{"old": "missing", "new": ""}]})
+
+
+def test_test_output_keeps_repository_lines():
+    output = "tests/test_a.py:3: in <module>\n    import shop\n/usr/local/lib/x.py:9: in f\n    raise E\nE   KeyError\n"
+    assert _readable(output) == "tests/test_a.py:3: in <module>\n    import shop\nE   KeyError\n"
+
+
+def test_tests_that_already_failed_are_known():
+    assert _failed("1 passed\nFAILED tests/test_a.py::test_x - KeyError\nERROR tests/test_b.py\n") == ["tests/test_a.py::test_x", "tests/test_b.py"]

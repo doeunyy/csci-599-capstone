@@ -34,24 +34,29 @@ Rule: Phase 1 alone must satisfy every rubric line and every hard cap. Phase 2 o
 - **Sandbox:** `runner` service is the only holder of the Docker socket; `app` calls it over a typed HTTP API. Candidate containers: `--network none`, non-root, read-only root fs, CPU/mem/PID/time limits, workspace copy only, no secrets.
 - **LLM:** Gemini 3.8 Flash, paid tier (smoke test passed 2026-12-02). First full session: 2 attempts, 2.9k input / 18.4k output tokens, about $0.07.
 
-## Phase 2 scope (only if Phase 1 is frozen and green)
+## Phase 2 scope (2026-12-03, development until 12-07)
 
-1. NumPy 1.x → 2.x fixtures (4) — scalar repr, NEP 50 promotion, removed aliases (reproduce first)
-2. Evaluation dashboard page in the UI
-3. More runs (5 per config) for tighter variance
-4. Pandas 1.x → 2.x fixtures
-5. SQLAlchemy 1.4 → 2.x (cut first; needs a DB)
+Rule: deepen the three features and prove they work. No fourth feature from the menu.
+
+| # | Work | Why it raises the score | Done when |
+|---|---|---|---|
+| 1 | Three verification defects from the real-repository run | Technical Implementation (40%) | Checked on `stellar-model` and `combadge` |
+| 2 | **Reviewer decides per behavior change.** For each kind of difference: keep the old behavior, or accept the new one. Written feedback sends the agent back to work | Approval becomes a conversation, not a yes/no button | A `needs_review` run continues from the reviewer's decisions and ends verified |
+| 3 | **Memory of those decisions.** Accepted changes are remembered per project and suggested next time, never applied silently | Links memory, planning and approval. Original | After `docker compose down` and `up`, the next migration shows the earlier decision |
+| 4 | **NumPy 1.26 to 2.4.** Silent changes reproduced on the real versions (`research/numpy_probe.py`): `np.uint8(200) + 100` is 300 before and 44 after, without an error | Shows the method is not tied to Pydantic | Agent migrates NumPy apps end to end, and the fingerprint catches the silent changes |
+| 5 | Review page: attempts side by side, differences grouped by kind, patch download | Presentation and Demo (15%) | Readable in a screen recording |
+| 6 | New evaluation on repositories never used before, plus the attacks on the final version | Evaluation (15%), Safety (10%) | Rules written first, result published whatever it is |
+
+Cut order if behind: 5 (keep only the grouping), the number of NumPy apps in 4, 3. Never cut 6.
 
 ## Schedule
 
 | Date | Target |
 |---|---|
-| 12-02/03 | M1 vertical slice: 1 fixture, baseline fingerprint, upgrade, drift detected, one repair, LLM chosen |
-| 12-04 | M2: full self-correction loop, SQLite memory, HITL + trusted patch applier |
-| 12-05 | M3: sandbox hardening, policy engine, 4 real attacks — **feature freeze end of day** |
-| 12-06 | M4: 8 fixtures, harness, baseline + repeated runs |
-| 12-07 | Report, README + Capability-to-Code Map, slides |
-| 12-08 | Demo recording, PROCESS_LOG, final check against rubric |
-| 12-09 | Buffer / submit |
-
-Cut order if behind: Phase 2 entirely → History page → fixtures 8 → 6 → runs 3 → 2 (never below 2; never drop attacks or any of F1–F3).
+| 12-03 | Work 1 |
+| 12-04 | Work 2 and 3 |
+| 12-05 | Work 4 |
+| 12-06 | Work 5, attack rerun, rules for 6. **Feature freeze in the evening**, evaluation overnight |
+| 12-07 | Read results, fix only what breaks the demo, update report and README |
+| 12-08 | Code walkthrough, slides, demo recording |
+| 12-09 | PROCESS_LOG, final check, submit |

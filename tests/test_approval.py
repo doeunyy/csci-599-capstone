@@ -1,4 +1,5 @@
 import hashlib
+import json
 import time
 
 import pytest
@@ -9,6 +10,7 @@ from app.execution.patch import build_patch, revision
 from app.execution.patch_applier import ApplyError, apply_patch
 from app.memory.experience_store import ExperienceStore, signature
 from app.security.approval_gate import ApprovalError, ApprovalGate
+from app.service import RequestError, Service
 
 
 @pytest.fixture
@@ -103,3 +105,16 @@ def test_failure_signatures_ignore_application_details():
         "exception": "ValidationError", "detail": "x\n  Input [type=string_type, input_value=1]"}}
     assert signature(exc) == "exception:None->ValidationError:string_type"
     assert signature({"kind": "value_mismatch", "before": '{"a": 1}', "after": '{"a":1}'}) == "json_text_format"
+
+
+def test_changed_tests_need_their_own_confirmation(tmp_path):
+    service = Service(tmp_path)
+    run_dir = service.runs / "r1"
+    run_dir.mkdir()
+    (run_dir / "patch.json").write_text(json.dumps({"tests": ["tests/test_a.py"]}))
+    with connect(service.db_path) as db:
+        db.execute("INSERT INTO runs VALUES ('r1', 'pydantic_01_orders', 'awaiting_approval', '', 0)")
+    with pytest.raises(RequestError, match="changes tests"):
+        service.decide("r1", "token", True)
+    with pytest.raises(ApprovalError):  # confirmed, so the next check runs
+        service.decide("r1", "token", True, tests_confirmed=True)

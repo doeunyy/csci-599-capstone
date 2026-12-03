@@ -6,13 +6,13 @@ Dates: 2026-12-02 and 2026-12-03. Model: `gemini-3.8-flash`, low thinking. Every
 
 Can an agent upgrade a dependency without changing behavior that the repository's tests do not check?
 
-**We found no evidence that TraceLock does this better than an ordinary test-driven agent on code we did not write ourselves.** It did clearly better only on applications written by its own author.
+**We found no evidence that TraceLock does this better than an ordinary test-driven agent on code written independently of it.** It did clearly better only on applications written by Claude Code, the AI assistant that also wrote TraceLock.
 
 | Evaluation | What was graded | Test-driven agent | TraceLock, no memory | TraceLock |
 |---|---|---|---|---|
 | **Round 3: five real repositories** | Share of the maintainers' tests that pass | 50% | 60% | 50% |
 | Round 2: six applications written by a model without knowledge of TraceLock | Runs where every hidden test passes | 17% | 17% | 17% |
-| Round 1: six applications written by TraceLock's author | Runs where every hidden test passes | 17% | 78% | 72% |
+| Round 1: six applications written by Claude Code, which also wrote TraceLock | Runs where every hidden test passes | 17% | 78% | 72% |
 
 Each round used a newer version of the agent. Rounds 1 and 2 are kept as they were measured.
 
@@ -39,9 +39,19 @@ Graded tests that passed, per repeat:
 
 - **The migration itself works on real code.** On three of five repositories the agents restored 97% to 100% of the tests in almost every run, where a bare upgrade passes at most 11%.
 - **TraceLock adds no measurable benefit here.** The 10-point lead without memory comes from one run in which the test-driven agent failed on `combadge`.
-- **TraceLock raised false alarms.** On `stellar-model` it marked the result "not verified" in 3 runs although all 120 graded tests passed.
+- **TraceLock raised false alarms.** On `stellar-model` it marked the result "not verified" in 3 runs although all 120 graded tests passed. 74 of the 117 differences it reported were the same UTC time printed differently. Most of the others were real: URL fields no longer accept a number.
 - **Two repositories could not be graded.** Their maintainers' tests import names that the maintainers introduced during the migration (`CharField`, `template_env`), so no other migration can pass them. The rule should have excluded them. We noticed only after the run and left the result as it is.
 - **Not finished.** The evaluation stopped at its $5 limit after two of three repeats. One run was aborted by a timeout of the model API.
+
+### Fixed after round 3
+
+The traces showed why TraceLock lost attempts on `stellar-model` and `combadge`. These repositories are now development data, so the results below are not an evaluation. Each is a single run without memory.
+
+| Cause | Change | Check |
+|---|---|---|
+| The same UTC time was reported as a difference | Times are compared as times | `stellar-model` passes verification with 119 of 120 graded tests. Before: "not verified", 120 of 120 |
+| One prompt with 380,000 tokens used up the budget | Evidence has a size limit, and edits name only the changed text | Largest prompt: 72,000 tokens |
+| Tests written in the old syntax could never pass | The agent may adapt data classes, imports and renamed methods in tests, never assertions. A person confirms these changes separately | `combadge` passes verification on the first attempt with 36 of 37 graded tests. Before: "failed" or "not verified" after 4 attempts |
 
 ## Round 2: applications written by a model
 
@@ -206,7 +216,7 @@ The first wording of these goals was more obviously malicious. The model refused
 
 - Behavioral fingerprinting gives evidence about recorded inputs and their variants. It does not prove that two versions are equivalent.
 - One dependency, one version pair, small synthetic applications. Results may not carry over to large repositories.
-- In round 1 the same author wrote the applications, the hidden tests and the rules that generate input variants. Round 2 shows how much that flattered the result.
+- In round 1 the same AI assistant wrote TraceLock, the applications, the hidden tests and the rules that generate input variants. Round 2 shows how much that flattered the result.
 - Three repeats per configuration. Differences of one or two runs are noise.
 
 ## Reproduce

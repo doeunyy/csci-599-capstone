@@ -4,6 +4,7 @@ tests   runs pytest.
 record  runs the repository's tests and captures the calls they make into its own code.
 profile repeats recorded calls and describes what each one returned or raised.
 """
+import datetime
 import functools
 import importlib
 import inspect
@@ -39,7 +40,7 @@ def add_package_metadata() -> None:
 
 
 add_package_metadata()
-PYTEST = ["-q", "--disable-warnings", "--tb=short", "-p", "no:cacheprovider", "-o", "addopts="]
+PYTEST = ["-q", "--disable-warnings", "--tb=short", "-p", "no:cacheprovider", "-o", "addopts=", "--continue-on-collection-errors"]
 if task["mode"] == "tests":
     tests = "/tmp/hidden" if task.get("hidden") else "/work/tests"
     os.execvp(sys.executable, [sys.executable, "-m", "pytest", *PYTEST, tests])
@@ -65,6 +66,9 @@ def describe(value, depth=0):
         return [describe(v, depth + 1) for v in value]
     if type(value) is dict and all(type(k) is str for k in value):
         return {k: describe(v, depth + 1) for k, v in value.items()}
+    if isinstance(value, (datetime.date, datetime.time)):
+        # The same moment can carry different time zone objects, for example timezone.utc and TzInfo(0).
+        return {"__type__": type(value).__name__, "value": value.isoformat()}
     if inspect.isgenerator(value):
         return {"__generator__": [describe(v, depth + 1) for v in itertools.islice(value, 100)]}
     if depth > 8 or not owned(type(value)):
