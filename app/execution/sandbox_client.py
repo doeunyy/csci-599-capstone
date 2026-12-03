@@ -5,8 +5,12 @@ import httpx
 
 
 def environment(spec: dict, version: str) -> dict:
-    """Sandbox environment of a project at its "from_version" or "to_version"."""
-    return {"dependency": spec["dependency"], "version": spec[version], **spec.get("environment", {})}
+    """Sandbox environment of a project at its "from_version" or "to_version".
+
+    Other packages may need newer releases too, so a project can set "to_environment".
+    """
+    extra = {**spec.get("environment", {}), **(spec.get("to_environment", {}) if version == "to_version" else {})}
+    return {"dependency": spec["dependency"], "version": spec[version], **extra}
 
 
 def _call(name: str, *args):

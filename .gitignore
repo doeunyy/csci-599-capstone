@@ -7,3 +7,7 @@ __pycache__/
 runs/
 data/
 data-test/
+data-real/
+docs/study-guide.md
+docs/demo-script.md
+docs/process-log-notes.md

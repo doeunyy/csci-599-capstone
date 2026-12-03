@@ -127,3 +127,13 @@ def test_requirements_come_from_the_repository_without_urls_or_the_dependency_it
 def test_only_github_repositories_can_be_imported(tmp_path, url):
     with pytest.raises(ImportRefused):
         import_repository(url, "", tmp_path)
+
+
+@pytest.mark.parametrize("text", ['pydantic = "^2.0"\n', '"pydantic>=2.0,<3"', '"pydantic~=2.1"', "pydantic==2.0.3\n", '"pydantic>=1.8"', '"pydantic>=1.8,<3"'])
+def test_limits_that_already_allow_the_new_version_are_left_alone(text):
+    assert upgrade({"pyproject.toml": text}, "pydantic", "2.14.4") == {}
+
+
+def test_poetry_table_limit_is_raised():
+    text = 'pydantic = {version = "^1.10", extras = ["email"]}\n'
+    assert upgrade({"pyproject.toml": text}, "pydantic", "2.14.4")["pyproject.toml"] == 'pydantic = {version = ">=2.0", extras = ["email"]}\n'

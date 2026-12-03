@@ -5,7 +5,9 @@ COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 ARG DEPENDENCY
 ARG REQUIREMENTS=""
 ARG AS_OF="2100-01-01"
-RUN uv pip install --system --no-cache --only-binary :all: --exclude-newer "$AS_OF" pytest $REQUIREMENTS
+# Everything together if that resolves; otherwise one by one, skipping what has no wheel.
+RUN uv pip install --system --no-cache --only-binary :all: --exclude-newer "$AS_OF" pytest $REQUIREMENTS \
+ || for r in pytest $REQUIREMENTS; do uv pip install --system --no-cache --only-binary :all: --exclude-newer "$AS_OF" "$r" || true; done
 RUN uv pip install --system --no-cache --only-binary :all: "$DEPENDENCY"
 COPY harness/run.py /harness/run.py
 USER 65534:65534

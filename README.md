@@ -6,7 +6,7 @@ Passing tests are not enough. After upgrading one of our test applications from 
 
 TraceLock records how the application behaves before the upgrade, lets an agent migrate the code in a sandbox, compares behavior again, and sends every difference back to the agent. A person approves the final patch.
 
-**What it can and cannot do.** In the final evaluation, on applications written without knowledge of TraceLock, it fully preserved behavior in 17% of runs, the same as a test-driven agent. In an earlier round, on applications written by TraceLock's author, the figures were 72% to 78% against 17%. [EVALUATION_REPORT.md](EVALUATION_REPORT.md) explains the gap. Supported today: Pydantic 1.10.27 to 2.14.4, for the bundled example apps and for public GitHub repositories.
+**What it can and cannot do.** On five real open-source repositories, TraceLock migrated about as well as an ordinary test-driven agent, not better. It clearly outperformed that agent only on applications written by TraceLock's author. [EVALUATION_REPORT.md](EVALUATION_REPORT.md) has the numbers and the reasons. Supported today: Pydantic 1.10.27 to 2.14.4, for the bundled example apps and for public GitHub repositories.
 
 CSCI 599 (Agentic AI), Fall 2026, Assignment 4. Individual project.
 
@@ -20,8 +20,8 @@ CSCI 599 (Agentic AI), Fall 2026, Assignment 4. Individual project.
 | Guardrail 1 | Permission scoping for reads and edits | `app/security/policy.py` (L22-L75) | `check_read`, `check_edits` | Blocks files outside the repository, protected tests, new network or process imports |
 | Guardrail 2 | Sandboxed execution | `runner/sandbox_runner.py` (L21-L58), `runner/server.py` (L13-L15) | `_run`, `authorized` | No network, no mounts, no secrets, read-only, non-root, resource limits |
 | Guardrail 3 | Rate limits and budgets | `app/security/rate_limit.py` (L6-L17), `app/agent/graph.py` (L278-L283) | `RateLimit`, `route` | Sign-ins, migrations per hour, attempts and tokens per run |
-| Adversarial Evals | 6 prompt-injection attacks and 3 guardrail tests | `evaluation/adversarial.py` (L23-L69), `evaluation/hijacked_agent.py` (L25-L42) | `judge`, `main`, `run` | Traces in `evaluation/results/adversarial-2026-12-02.json` and `hijacked.json` |
-| Evaluation Harness | Custom harness with hidden tests and 3 baselines | `evaluation/harness.py` (L53-L113), `evaluation/metrics.py` (L23-L44) | `score`, `run_one`, `summarize` | Success rate, latency, tokens and cost per session |
+| Adversarial Evals | 6 prompt-injection attacks and 3 guardrail tests | `evaluation/adversarial.py` (L23-L69), `evaluation/hijacked_agent.py` (L25-L42) | `judge`, `main`, `run` | Traces in `evaluation/results/adversarial-2026-12-03.json` and `hijacked.json` |
+| Evaluation Harness | Custom harness with hidden tests and 3 baselines | `evaluation/harness.py` (L53-L113), `evaluation/metrics.py` (L23-L44), `evaluation/real_eval.py` (L30-L79) | `score`, `run_one`, `summarize`, `prepare` | Success rate, latency, tokens and cost per session |
 | Deployment / Persistence | Docker Compose with a named volume | `docker-compose.yml` (L1-L45), `docker/app.Dockerfile` (L1-L10), `app/db.py` (L8-L16), `app/service.py` (L38-L51) | `connect`, `__init__` | State survives restart, container removal and redeploy. Interrupted runs resume |
 
 `tests/test_readme.py` fails if a line range stops matching its function.

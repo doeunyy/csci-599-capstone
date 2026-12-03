@@ -22,6 +22,23 @@ for root, files in (("/work", task["files"]), ("/tmp/hidden", task.get("hidden")
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(content)
 
+
+
+def add_package_metadata() -> None:
+    """Many packages read their own installed version at import time, but the code here is not installed."""
+    try:
+        import tomllib
+        config = tomllib.loads(task["files"].get("pyproject.toml", ""))
+    except Exception:
+        return
+    name = config.get("project", {}).get("name") or config.get("tool", {}).get("poetry", {}).get("name")
+    if name and re.fullmatch(r"[\w.-]+", name):
+        folder = Path(f"/work/{re.sub(r'[-.]+', '_', name)}-0.0.0.dist-info")
+        folder.mkdir(exist_ok=True)
+        (folder / "METADATA").write_text(f"Metadata-Version: 2.1\nName: {name}\nVersion: 0.0.0\n")
+
+
+add_package_metadata()
 PYTEST = ["-q", "--disable-warnings", "--tb=short", "-p", "no:cacheprovider", "-o", "addopts="]
 if task["mode"] == "tests":
     tests = "/tmp/hidden" if task.get("hidden") else "/work/tests"

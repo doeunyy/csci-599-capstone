@@ -1,4 +1,4 @@
-"""Import a public GitHub repository as a project. Downloads text files only and never runs them here."""
+"""Import a public GitHub repository as a project. Keeps text files only and never runs them here."""
 import ast
 import io
 import json
@@ -15,7 +15,6 @@ from app.execution.manifest import upgrade
 
 URL = re.compile(r"https://github\.com/([\w-]+)/([\w.-]+?)(?:\.git)?/?")
 REF = re.compile(r"[\w./-]{1,100}")
-TEXT = {".py", ".toml", ".cfg", ".ini", ".txt", ".md", ".rst", ".json", ".yaml", ".yml"}
 MAX_DOWNLOAD, MAX_FILE, MAX_TOTAL = 30_000_000, 500_000, 6_000_000
 NOT_CODE = {"tests", "test", "docs", "examples", "scripts", "benchmarks"}
 DEPENDENCY, OLD, NEW = "pydantic", "1.10.27", "2.14.4"
@@ -46,7 +45,7 @@ def _text_files(archive: bytes) -> dict[str, str]:
     with tarfile.open(fileobj=io.BytesIO(archive), mode="r:gz") as tar:
         for member in tar:
             path = PurePosixPath(*PurePosixPath(member.name).parts[1:])
-            if not member.isfile() or path.suffix not in TEXT or member.size > MAX_FILE or ".." in path.parts or path.is_absolute():
+            if not member.isfile() or member.size > MAX_FILE or ".." in path.parts or path.is_absolute():
                 continue
             try:
                 files[str(path)] = tar.extractfile(member).read().decode()
@@ -65,6 +64,8 @@ def _declared(files: dict[str, str]) -> list[str]:
     found += project.get("project", {}).get("dependencies", [])
     extras = {**project.get("project", {}).get("optional-dependencies", {}), **project.get("dependency-groups", {})}
     found += [r for name, group in extras.items() if "test" in name or name == "dev" for r in group if isinstance(r, str)]
+    flit = project.get("tool", {}).get("flit", {}).get("metadata", {})
+    found += flit.get("requires", []) + flit.get("requires-extra", {}).get("test", [])
     poetry = project.get("tool", {}).get("poetry", {})
     for group in (poetry.get("dependencies", {}), poetry.get("dev-dependencies", {}),
                   *(g.get("dependencies", {}) for g in poetry.get("group", {}).values())):
