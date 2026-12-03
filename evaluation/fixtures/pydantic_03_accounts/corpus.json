@@ -1,0 +1,63 @@
+[
+ {
+  "id": "plain",
+  "call": "accounts.service:register",
+  "args": [
+   {
+    "username": "bob",
+    "email": "b@example.com",
+    "tags": [
+     "New",
+     "EU"
+    ],
+    "plan": "pro",
+    "seats": 2
+   }
+  ]
+ },
+ {
+  "id": "padded_email",
+  "call": "accounts.service:register",
+  "args": [
+   {
+    "username": "eve",
+    "email": "  e@example.com ",
+    "tags": [],
+    "plan": "pro",
+    "seats": 1
+   }
+  ]
+ },
+ {
+  "id": "no_plan",
+  "call": "accounts.service:register",
+  "args": [
+   {
+    "username": "dan",
+    "email": "d@example.com"
+   }
+  ]
+ },
+ {
+  "id": "bad_username",
+  "call": "accounts.service:register",
+  "args": [
+   {
+    "username": "Not Ok",
+    "email": "x@example.com",
+    "plan": null
+   }
+  ]
+ },
+ {
+  "id": "label",
+  "call": "accounts.service:display_name",
+  "args": [
+   {
+    "username": "kim_1",
+    "email": "k@example.com",
+    "plan": null
+   }
+  ]
+ }
+]

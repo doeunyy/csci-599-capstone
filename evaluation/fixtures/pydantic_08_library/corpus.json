@@ -1,0 +1,49 @@
+[
+ {
+  "id": "row",
+  "call": "library.service:import_row",
+  "args": [
+   {
+    "title": "Emma",
+    "isbn": "123",
+    "copies": 1,
+    "subjects": [
+     "classic"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "shelf",
+  "call": "library.service:catalog",
+  "args": [
+   {
+    "code": "B",
+    "books": [
+     {
+      "title": "Emma",
+      "isbn": "123",
+      "copies": 1,
+      "subjects": null
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "no_subjects",
+  "call": "library.service:catalog",
+  "args": [
+   {
+    "code": "C",
+    "books": [
+     {
+      "title": "Ulysses",
+      "isbn": "9",
+      "copies": 4
+     }
+    ]
+   }
+  ]
+ }
+]

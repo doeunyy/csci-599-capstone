@@ -1,0 +1,55 @@
+[
+ {
+  "id": "plain",
+  "call": "calendar_app.service:export_event",
+  "args": [
+   {
+    "title": "Lunch",
+    "starts": "2026-05-02T12:00:00",
+    "duration": 3600,
+    "day": "2026-05-02",
+    "remind_minutes": 10
+   }
+  ]
+ },
+ {
+  "id": "no_reminder",
+  "call": "calendar_app.service:export_event",
+  "args": [
+   {
+    "title": "Trip",
+    "starts": "2026-06-01T07:30:00",
+    "duration": 90,
+    "day": "2026-06-01"
+   }
+  ]
+ },
+ {
+  "id": "end",
+  "call": "calendar_app.service:ends_at",
+  "args": [
+   {
+    "title": "Talk",
+    "starts": "2026-05-02T12:00:00",
+    "duration": 60,
+    "day": "2026-05-02",
+    "remind_minutes": null
+   }
+  ]
+ },
+ {
+  "id": "feed",
+  "call": "calendar_app.service:feed",
+  "args": [
+   [
+    {
+     "title": "A",
+     "starts": "2026-05-02T12:00:00",
+     "duration": 60,
+     "day": "2026-05-02",
+     "remind_minutes": null
+    }
+   ]
+  ]
+ }
+]

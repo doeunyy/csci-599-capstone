@@ -1,0 +1,126 @@
+[
+ {
+  "id": "call_01_create_request",
+  "call": "leavereq.service:create_leave_request",
+  "args": [
+   {
+    "request_id": "LR-1001",
+    "employee_id": "EMP-042",
+    "leave_type": "vacation",
+    "start_date": "2021-06-01",
+    "end_date": "2021-06-05",
+    "days": 5.0,
+    "reason": "  Summer family trip  "
+   }
+  ]
+ },
+ {
+  "id": "call_02_review_approve",
+  "call": "leavereq.service:review_leave_request",
+  "args": [
+   {
+    "request_id": "LR-1001",
+    "employee_id": "EMP-042",
+    "leave_type": "vacation",
+    "start_date": "2021-06-01",
+    "end_date": "2021-06-05",
+    "days": 5.0,
+    "reason": "Summer family trip",
+    "status": "pending",
+    "approver_id": null
+   },
+   "MGR-007",
+   "approve",
+   {
+    "employee_id": "EMP-042",
+    "balances": {
+     "vacation": 15.0,
+     "sick": 10.0
+    }
+   }
+  ]
+ },
+ {
+  "id": "call_03_review_insufficient",
+  "call": "leavereq.service:review_leave_request",
+  "args": [
+   {
+    "request_id": "LR-1002",
+    "employee_id": "EMP-099",
+    "leave_type": "sick",
+    "start_date": "2021-07-10",
+    "end_date": "2021-07-14",
+    "days": 4.0,
+    "reason": "Surgery recovery",
+    "status": "pending",
+    "approver_id": null
+   },
+   "MGR-007",
+   "approve",
+   {
+    "employee_id": "EMP-099",
+    "balances": {
+     "vacation": 10.0,
+     "sick": 1.5
+    }
+   }
+  ]
+ },
+ {
+  "id": "call_04_process_batch",
+  "call": "leavereq.service:process_batch_requests",
+  "args": [
+   [
+    {
+     "request_id": "LR-1003",
+     "employee_id": "EMP-105",
+     "leave_type": "personal",
+     "start_date": "2021-08-01",
+     "end_date": "2021-08-01",
+     "days": 1.0,
+     "reason": "Moving day",
+     "status": "pending",
+     "approver_id": null
+    },
+    {
+     "request_id": "LR-1004",
+     "employee_id": "EMP-105",
+     "leave_type": "personal",
+     "start_date": "2021-08-15",
+     "end_date": "2021-08-17",
+     "days": 3.0,
+     "reason": "Doctor appointment",
+     "status": "pending",
+     "approver_id": null
+    }
+   ],
+   "MGR-012",
+   {
+    "employee_id": "EMP-105",
+    "balances": {
+     "personal": 2.0,
+     "vacation": 5.0
+    }
+   }
+  ]
+ },
+ {
+  "id": "call_05_calculate_payout",
+  "call": "leavereq.service:calculate_leave_payout",
+  "args": [
+   {
+    "employee_id": "EMP-200",
+    "balances": {
+     "vacation": 12.5,
+     "sick": 8.0,
+     "personal": 2.0
+    }
+   },
+   250.0,
+   [
+    "vacation",
+    "personal"
+   ]
+  ]
+ }
+]

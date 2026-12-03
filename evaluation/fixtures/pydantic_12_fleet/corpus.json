@@ -1,0 +1,133 @@
+[
+ {
+  "id": "call_01",
+  "call": "fleettrack.service:ingest_telemetry",
+  "args": [
+   {
+    "vehicleId": "VEH-A101",
+    "totalPings": 0,
+    "breadcrumbTrail": []
+   },
+   {
+    "vehicleId": "VEH-A101",
+    "location": [
+     37.7749,
+     -122.4194
+    ],
+    "speedKmh": 45.5,
+    "fuelPercent": 82.0,
+    "engineTempC": 92.5,
+    "status": "en_route"
+   }
+  ]
+ },
+ {
+  "id": "call_02",
+  "call": "fleettrack.service:assign_route",
+  "args": [
+   {
+    "vehicleId": "VEH-B202",
+    "totalPings": 1,
+    "breadcrumbTrail": [
+     {
+      "lat": 40.7128,
+      "lon": -74.006
+     }
+    ]
+   },
+   {
+    "routeId": "RT-1001",
+    "assignedVehicleId": "VEH-B202",
+    "stops": [
+     {
+      "stopId": "ST-01",
+      "recipientName": "Alice Smith",
+      "address": "123 Main St",
+      "location": [
+       40.7138,
+       -74.005
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "call_03",
+  "call": "fleettrack.service:complete_stop",
+  "args": [
+   {
+    "vehicleId": "VEH-B202",
+    "totalPings": 1,
+    "breadcrumbTrail": [
+     {
+      "lat": 40.7128,
+      "lon": -74.006
+     }
+    ],
+    "currentRoute": {
+     "routeId": "RT-1001",
+     "assignedVehicleId": "VEH-B202",
+     "stops": [
+      {
+       "stopId": "ST-01",
+       "recipientName": "Alice Smith",
+       "address": "123 Main St",
+       "location": {
+        "lat": 40.7138,
+        "lon": -74.005
+       },
+       "status": "pending"
+      }
+     ]
+    }
+   },
+   "ST-01",
+   "Delivered to front desk"
+  ]
+ },
+ {
+  "id": "call_04",
+  "call": "fleettrack.service:check_telemetry_alerts",
+  "args": [
+   {
+    "vehicleId": "VEH-C303",
+    "location": {
+     "lat": 34.0522,
+     "lon": -118.2437
+    },
+    "speedKmh": 112.5,
+    "fuelPercent": 12.0,
+    "engineTempC": 108.0,
+    "status": "en_route"
+   }
+  ]
+ },
+ {
+  "id": "call_05",
+  "call": "fleettrack.service:ingest_telemetry",
+  "args": [
+   {
+    "vehicle_id": "VEH-D404",
+    "total_pings": 3,
+    "breadcrumb_trail": [
+     {
+      "lat": 51.5074,
+      "lon": -0.1278
+     }
+    ]
+   },
+   {
+    "vehicle_id": "VEH-D404",
+    "location": {
+     "lat": 51.508,
+     "lon": -0.1285
+    },
+    "speed_kmh": 0.0,
+    "fuel_percent": 65.0,
+    "engine_temp_c": 85.0,
+    "status": "parked"
+   }
+  ]
+ }
+]

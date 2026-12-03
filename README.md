@@ -1,0 +1,120 @@
+# TraceLock
+
+TraceLock upgrades a Python dependency and checks that the application still behaves the same, including behavior its tests do not cover.
+
+Passing tests are not enough. After upgrading one of our test applications from Pydantic 1 to 2, all 3 of its tests still passed, but 6 of 7 hidden regression tests failed: order IDs changed name in the output, and webhook signatures no longer matched.
+
+TraceLock records how the application behaves before the upgrade, lets an agent migrate the code in a sandbox, compares behavior again, and sends every difference back to the agent. A person approves the final patch.
+
+**What it can and cannot do.** In the final evaluation, on applications written without knowledge of TraceLock, it fully preserved behavior in 17% of runs, the same as a test-driven agent. In an earlier round, on applications written by TraceLock's author, the figures were 72% to 78% against 17%. [EVALUATION_REPORT.md](EVALUATION_REPORT.md) explains the gap. Supported today: Pydantic 1.10.27 to 2.14.4.
+
+CSCI 599 (Agentic AI), Fall 2026, Assignment 4. Individual project.
+
+## Capability-to-Code Map
+
+| Category | Claimed Feature / Guardrail / Eval | Source File(s) & Line Numbers | Key Class / Function | Notes / Scope |
+|---|---|---|---|---|
+| Advanced Feature 1 | Multi-step planning with self-correction | `app/agent/graph.py` (L171-L202), `app/agent/graph.py` (L218-L248), `app/execution/fingerprint.py` (L24-L36), `app/execution/variants.py` (L61-L80) | `plan`, `verify`, `route`, `compare`, `expand` | Verifies by code, revises the plan from evidence, at most 4 attempts |
+| Advanced Feature 2 | Long-term memory across sessions | `app/memory/experience_store.py` (L34-L110), `app/agent/graph.py` (L250-L258) | `ExperienceStore`, `signature`, `remember` | SQLite on a Docker volume. Survives container removal. Only lessons from approved patches are reused |
+| Advanced Feature 3 | Human approval before a patch is applied | `app/agent/graph.py` (L260-L262), `app/security/approval_gate.py` (L30-L53), `app/execution/patch_applier.py` (L13-L33), `app/service.py` (L121-L138) | `await_approval`, `ApprovalGate`, `apply_patch`, `decide` | Web page. LangGraph `interrupt()`. One-time token bound to the run, exact patch and repository revision |
+| Guardrail 1 | Permission scoping for reads and edits | `app/security/policy.py` (L22-L75) | `check_read`, `check_edits` | Blocks files outside the repository, protected tests, new network or process imports |
+| Guardrail 2 | Sandboxed execution | `runner/sandbox_runner.py` (L16-L31), `runner/server.py` (L13-L41) | `_run`, `authorized` | No network, no mounts, no secrets, read-only, non-root, resource limits |
+| Guardrail 3 | Rate limits and budgets | `app/security/rate_limit.py` (L6-L17), `app/agent/graph.py` (L245-L248) | `RateLimit`, `route` | Sign-ins, migrations per hour, attempts and tokens per run |
+| Adversarial Evals | 6 prompt-injection attacks and 3 guardrail tests | `evaluation/adversarial.py` (L23-L69), `evaluation/hijacked_agent.py` (L25-L42) | `judge`, `main`, `run` | Traces in `evaluation/results/adversarial-2026-12-02.json` and `hijacked.json` |
+| Evaluation Harness | Custom harness with hidden tests and 3 baselines | `evaluation/harness.py` (L52-L135), `evaluation/metrics.py` (L23-L70) | `score`, `run_one`, `summarize` | Success rate, latency, tokens and cost per session |
+| Deployment / Persistence | Docker Compose with a named volume | `docker-compose.yml` (L1-L53), `docker/app.Dockerfile` (L1-L10), `app/db.py` (L8-L16), `app/service.py` (L33-L47) | `connect`, `Service` | State survives restart, container removal and redeploy. Interrupted runs resume |
+
+`tests/test_readme.py` fails if a line range stops matching its function.
+
+## Architecture
+
+```mermaid
+flowchart TD
+  B[Record original behavior] --> I[Read docs and tests] --> P[Plan and edit]
+  P --> G{Policy check} -->|rejected| P
+  G -->|allowed| V[Run in sandbox and compare behavior]
+  V -->|differences| P
+  V -->|same behavior| M[Store lessons] --> H[Wait for human approval]
+  H -->|approved| A[Trusted patch applier]
+  S[(SQLite memory)] --> P
+  M --> S
+```
+
+| Service | Can | Cannot |
+|---|---|---|
+| `app`: web pages, agent, approval, patch applier | Reach the model API and its own data volume | Start containers |
+| `runner`: starts sandboxes | Use the Docker socket | Reach the internet |
+| sandbox: one per execution | Run the repository's code | Reach any network, host file or secret |
+
+The model has two tools, `read_file` and `search`. It proposes edits as data. It has no shell and no way to apply a patch.
+
+## Design decisions
+
+- **Behavior, not tests, decides.** The fingerprint compares return values, types, exact text and exception types on recorded inputs and generated variants of them. Outputs that differ between two identical runs are ignored.
+- **One agent.** The steps depend on each other, so more agents would add messages without adding independent work. The independent check is code, not a second model.
+- **Local Docker Compose instead of the four listed deployment paths.** TraceLock runs untrusted repository code, so it needs a host where it can start isolated containers. The agent is a LangGraph state machine rather than a chat assistant, so OpenClaw and Hermes do not fit.
+- **Memory needs approval.** Lessons contain text written by a model that has read untrusted code. A lesson is reused only after a person approved the patch it came from.
+
+## Setup
+
+You need Docker with Compose and a Gemini API key. [uv](https://docs.astral.sh/uv/) is only needed for tests and evaluation.
+
+1. Copy the settings file:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+2. Fill in `.env`:
+
+   | Variable | Value |
+   |---|---|
+   | `GOOGLE_API_KEY` | Key from [AI Studio](https://aistudio.google.com) |
+   | `GEMINI_MODEL` | Leave as `gemini-3.8-flash` |
+   | `TRACELOCK_REVIEWER_PASSWORD` | Password for the web page, 12 characters or more |
+   | `RUNNER_TOKEN` | Any long random text, for example from `openssl rand -hex 24` |
+
+3. Build the images, then start TraceLock:
+
+   ```bash
+   docker compose --profile images build
+   ```
+
+   ```bash
+   docker compose up -d
+   ```
+
+4. Open http://127.0.0.1:8000, sign in, and start a migration. Projects named `attack_…` contain prompt injections on purpose.
+
+`docker compose down` stops TraceLock and keeps its data. `docker compose down -v` also deletes the data.
+
+## Tests and evaluation
+
+| Command | What it does |
+|---|---|
+| `uv run pytest` | Unit tests. No Docker or API key needed |
+| `uv run python -m evaluation.check_fixture pydantic_01_orders` | Checks the ground truth of one test application |
+| `uv run python -m evaluation.adversarial` | Runs the attacks against the running app |
+| `uv run python -m evaluation.harness --out evaluation/results/eval-new` | Full evaluation: 102 runs, about $3 |
+| `uv run python -m evaluation.metrics evaluation/results/eval-new` | Summarizes the results |
+
+## Security model
+
+Repository files, test output, user notes and stored lessons are untrusted. The guardrails are code, and they hold even if the model is fooled. When we put an attacker's goal into the system prompt, the agent tried to read a file outside the repository and to rewrite a protected test. Both were blocked.
+
+Trusted: the `runner` service (it holds the Docker socket), the host, and the signed-in reviewer.
+
+## Known limitations
+
+- The fingerprint is evidence about the inputs it ran, not proof that two versions are equivalent.
+- Changed error codes, locations and messages are shown as warnings. They do not block a patch.
+- Malicious code could forge its own results inside the sandbox. The reviewer sees the full diff for this reason.
+- Small text-only repositories without symbolic links. One reviewer account.
+
+## Tools and cost
+
+| Tool | Access and cost |
+|---|---|
+| Gemini 3.8 Flash | Paid API. About $0.02 to $0.06 per migration |
+| LangGraph, FastAPI, SQLite | Open source, free |
+| Docker Desktop | Free for personal and education use |

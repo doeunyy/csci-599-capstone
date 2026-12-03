@@ -1,0 +1,153 @@
+[
+ {
+  "id": "call-1",
+  "call": "lancebill.service:create_invoice",
+  "args": [
+   {
+    "invoiceNo": "INV-2021-001",
+    "client": {
+     "client_id": "CLI-1001",
+     "name": "Acme Corp",
+     "email": "billing@acme.com"
+    },
+    "items": [
+     {
+      "description": "Frontend UI implementation",
+      "quantity": 20.0,
+      "unit_price": 75.0
+     },
+     {
+      "description": "Code review & bug fixes",
+      "quantity": 5.0,
+      "unit_price": 90.0
+     }
+    ],
+    "discount_percent": 5.0,
+    "tax_percent": 10.0
+   }
+  ]
+ },
+ {
+  "id": "call-2",
+  "call": "lancebill.service:apply_client_discount",
+  "args": [
+   {
+    "invoiceNo": "INV-2021-002",
+    "client": {
+     "client_id": "CLI-1002",
+     "name": "Beta Labs",
+     "email": "finance@betalabs.io"
+    },
+    "items": [
+     {
+      "description": "Architecture consulting",
+      "quantity": 10.0,
+      "unit_price": 120.0,
+      "amount": 1200.0
+     }
+    ],
+    "discount_percent": 0.0,
+    "tax_percent": 20.0,
+    "subtotal": 1200.0,
+    "total_discount": 0.0,
+    "tax_amount": 240.0,
+    "total": 1440.0,
+    "status": "draft"
+   },
+   10.0
+  ]
+ },
+ {
+  "id": "call-3",
+  "call": "lancebill.service:mark_invoice_as_paid",
+  "args": [
+   {
+    "invoiceNo": "INV-2021-003",
+    "client": {
+     "client_id": "CLI-1003",
+     "name": "Gamma Tech",
+     "email": "pay@gammatech.com"
+    },
+    "items": [
+     {
+      "description": "API Integration",
+      "quantity": 8.0,
+      "unit_price": 100.0,
+      "amount": 800.0
+     }
+    ],
+    "discount_percent": 0.0,
+    "tax_percent": 0.0,
+    "subtotal": 800.0,
+    "total_discount": 0.0,
+    "tax_amount": 0.0,
+    "total": 800.0,
+    "status": "sent"
+   },
+   800.0
+  ]
+ },
+ {
+  "id": "call-4",
+  "call": "lancebill.service:generate_invoice_summary",
+  "args": [
+   {
+    "invoiceNo": "INV-2021-004",
+    "client": {
+     "client_id": "CLI-1004",
+     "name": "Delta Design",
+     "email": "delta@design.org"
+    },
+    "items": [
+     {
+      "description": "Logo vectorization",
+      "quantity": 2.0,
+      "unit_price": 150.0,
+      "amount": 300.0
+     }
+    ],
+    "discount_percent": 0.0,
+    "tax_percent": 5.0,
+    "subtotal": 300.0,
+    "total_discount": 0.0,
+    "tax_amount": 15.0,
+    "total": 315.0,
+    "status": "sent"
+   }
+  ]
+ },
+ {
+  "id": "call-5",
+  "call": "lancebill.service:add_line_item",
+  "args": [
+   {
+    "invoiceNo": "INV-2021-005",
+    "client": {
+     "client_id": "CLI-1005",
+     "name": "Epsilon Media",
+     "email": "accounts@epsilon.com"
+    },
+    "items": [
+     {
+      "description": "Copywriting",
+      "quantity": 4.0,
+      "unit_price": 50.0,
+      "amount": 200.0
+     }
+    ],
+    "discount_percent": 0.0,
+    "tax_percent": 0.0,
+    "subtotal": 200.0,
+    "total_discount": 0.0,
+    "tax_amount": 0.0,
+    "total": 200.0,
+    "status": "draft"
+   },
+   {
+    "description": "Proofreading",
+    "quantity": 2.0,
+    "unit_price": 40.0
+   }
+  ]
+ }
+]

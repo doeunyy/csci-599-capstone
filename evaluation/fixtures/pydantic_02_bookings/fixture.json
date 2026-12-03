@@ -1,0 +1,7 @@
+{
+  "name": "pydantic_02_bookings",
+  "dependency": "pydantic",
+  "from_version": "1.10.27",
+  "to_version": "2.14.4",
+  "editable": ["hotel/"]
+}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>New migration</h1>
+<div class="scroll"><table>
+<tr><th>Project</th><th>Dependency</th><th>Upgrade</th><th></th></tr>
+{% for p in projects %}<tr><td>{{ p.name }}</td><td>{{ p.dependency }}</td><td>{{ p.from_version }} → {{ p.to_version }}</td>
+<td>{% if p.migratable %}<form method="post" action="/runs"><input type="hidden" name="project" value="{{ p.name }}"><input name="notes" maxlength="1000" placeholder="Notes (optional)" aria-label="Notes for {{ p.name }}"> <button>Start migration</button></form>{% else %}<span class="good">Upgraded</span>{% endif %}</td></tr>{% endfor %}
+</table></div>
+<h2>History</h2>
+{% if runs %}<div class="scroll"><table>
+<tr><th>Run</th><th>Project</th><th>Status</th></tr>
+{% for r in runs %}<tr><td><a href="/runs/{{ r.id }}">{{ r.id }}</a></td><td>{{ r.project }}</td><td>{{ r.status.replace("_", " ") }}</td></tr>{% endfor %}
+</table></div>{% else %}<p class="muted">No migrations yet.</p>{% endif %}
+{% endblock %}

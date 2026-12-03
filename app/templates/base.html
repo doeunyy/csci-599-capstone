@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+{% block head %}{% endblock %}
+<title>TraceLock</title>
+<style>
+:root { color-scheme: light dark; --line: light-dark(#d8dbe0, #3a3f47); --soft: light-dark(#f5f6f8, #1d2026); --muted: light-dark(#5b6370, #a0a8b4);
+  --good: light-dark(#17693a, #6fd08f); --bad: light-dark(#a3262a, #ff8f8f); --accent: light-dark(#1f4fa3, #8db4ff); }
+body { font: 15px/1.5 system-ui, sans-serif; max-width: 1040px; margin: 0 auto; padding: 20px 24px 60px; }
+nav { display: flex; gap: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+nav a:first-child { font-weight: 650; } a { color: var(--accent); }
+h1 { font-size: 22px; margin: 24px 0 8px; } h2 { font-size: 17px; margin: 28px 0 8px; } h3 { font-size: 15px; margin: 16px 0 4px; }
+.scroll { overflow-x: auto; } table { border-collapse: collapse; width: 100%; } th, td { text-align: left; vertical-align: top; padding: 7px 12px 7px 0; border-bottom: 1px solid var(--line); }
+th, .muted { color: var(--muted); font-weight: 500; } code, pre { font: 13px/1.5 ui-monospace, monospace; } td code { overflow-wrap: anywhere; }
+pre { background: var(--soft); padding: 12px; overflow-x: auto; border-radius: 6px; } pre span { display: block; min-height: 1.5em; }
+.good, .add { color: var(--good); } .bad, .del { color: var(--bad); }
+button { font: inherit; padding: 6px 14px; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; } button.primary { background: #1f4fa3; border-color: #1f4fa3; color: #fff; }
+input { font: inherit; padding: 6px 8px; } .step { border-left: 3px solid var(--line); padding: 2px 0 2px 16px; margin: 16px 0; }
+</style>
+</head>
+<body>
+<nav><a href="/">TraceLock</a><a href="/memory">Memory</a></nav>
+{% block body %}{% endblock %}
+</body>
+</html>

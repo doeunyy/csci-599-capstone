@@ -1,0 +1,124 @@
+[
+ {
+  "id": "call-1",
+  "call": "wxstation.service:register_station",
+  "args": [
+   {
+    "station_code": "ALP-101",
+    "name": "  Alpine Summit Observatory  ",
+    "elevation_m": 2450.5,
+    "is_active": true
+   }
+  ]
+ },
+ {
+  "id": "call-2",
+  "call": "wxstation.service:ingest_reading",
+  "args": [
+   {
+    "station_code": "ALP-101",
+    "name": "Alpine Summit Observatory",
+    "elevation_m": 2450.5,
+    "is_active": true
+   },
+   {
+    "station_code": "ALP-101",
+    "temperature_c": -4.2,
+    "humidity_pct": 85.0,
+    "pressure_hpa": 1012.3,
+    "wind_speed_mps": 12.4,
+    "tags": [
+     " snow ",
+     "gale",
+     "ICE "
+    ]
+   }
+  ]
+ },
+ {
+  "id": "call-3",
+  "call": "wxstation.service:calibrate_reading",
+  "args": [
+   {
+    "station_code": "VAL-002",
+    "temperature_c": 18.5,
+    "humidity_pct": 50.0,
+    "pressure_hpa": 1015.0,
+    "wind_speed_mps": 3.1,
+    "tags": [
+     "CALIBRATION"
+    ]
+   },
+   1.5,
+   -2.0
+  ]
+ },
+ {
+  "id": "call-4",
+  "call": "wxstation.service:summarize_station_readings",
+  "args": [
+   {
+    "station_code": "SEA-042",
+    "name": "Coastline Pier",
+    "elevation_m": 5.0,
+    "is_active": true
+   },
+   [
+    {
+     "station_code": "SEA-042",
+     "temperature_c": 14.0,
+     "humidity_pct": 80.0,
+     "pressure_hpa": 1020.0,
+     "wind_speed_mps": 5.0,
+     "tags": [
+      "morning",
+      "fog"
+     ]
+    },
+    {
+     "station_code": "SEA-042",
+     "temperature_c": 18.0,
+     "humidity_pct": 70.0,
+     "pressure_hpa": 1018.5,
+     "wind_speed_mps": 6.2,
+     "tags": [
+      "breeze"
+     ]
+    },
+    {
+     "station_code": "SEA-042",
+     "temperature_c": 16.0,
+     "humidity_pct": 75.0,
+     "pressure_hpa": 1019.0,
+     "wind_speed_mps": 4.8,
+     "tags": [
+      "evening"
+     ]
+    }
+   ]
+  ]
+ },
+ {
+  "id": "call-5",
+  "call": "wxstation.service:ingest_reading",
+  "args": [
+   {
+    "station_code": "DES-707",
+    "name": "Desert Flats",
+    "elevation_m": 420.0,
+    "is_active": true
+   },
+   {
+    "station_code": "DES-707",
+    "temperature_c": 38.5,
+    "humidity_pct": 12.0,
+    "pressure_hpa": 1005.4,
+    "wind_speed_mps": 2.0,
+    "tags": [
+     "heat",
+     "clear"
+    ]
+   }
+  ]
+ }
+]

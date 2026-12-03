@@ -1,0 +1,189 @@
+{
+ "agent_versions": [
+  "e5e816828079"
+ ],
+ "total_cost_usd": 3.24,
+ "held_out": {
+  "B0 upgrade only": {
+   "runs": 6,
+   "errors": 0,
+   "migration_success_rate": 0.0,
+   "success_rate_by_repeat": [
+    0.0
+   ],
+   "success_rate_stdev": null,
+   "hidden_test_pass_rate": 0.0,
+   "reported_success_rate": 0.0,
+   "false_success_rate": null,
+   "recovery_rate": null,
+   "mean_attempts": 0,
+   "mean_first_attempt_drift": null,
+   "mean_input_tokens": 0,
+   "mean_output_tokens": 0,
+   "mean_cost_usd": 0.0,
+   "latency_p50_s": 0.0,
+   "latency_p95_s": 0.0
+  },
+  "B1 single shot": {
+   "runs": 18,
+   "errors": 0,
+   "migration_success_rate": 0.0,
+   "success_rate_by_repeat": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "success_rate_stdev": 0.0,
+   "hidden_test_pass_rate": 0.333,
+   "reported_success_rate": 0.333,
+   "false_success_rate": 1.0,
+   "recovery_rate": null,
+   "mean_attempts": 1,
+   "mean_first_attempt_drift": null,
+   "mean_input_tokens": 5258,
+   "mean_output_tokens": 2437,
+   "mean_cost_usd": 0.0131,
+   "latency_p50_s": 23.6,
+   "latency_p95_s": 29.3
+  },
+  "B2 test-driven agent": {
+   "runs": 18,
+   "errors": 0,
+   "migration_success_rate": 0.167,
+   "success_rate_by_repeat": [
+    0.167,
+    0.167,
+    0.167
+   ],
+   "success_rate_stdev": 0.0,
+   "hidden_test_pass_rate": 0.625,
+   "reported_success_rate": 0.944,
+   "false_success_rate": 0.824,
+   "recovery_rate": null,
+   "mean_attempts": 1.89,
+   "mean_first_attempt_drift": null,
+   "mean_input_tokens": 9346,
+   "mean_output_tokens": 3384,
+   "mean_cost_usd": 0.0197,
+   "latency_p50_s": 31.0,
+   "latency_p95_s": 42.2
+  },
+  "TraceLock without memory": {
+   "runs": 18,
+   "errors": 0,
+   "migration_success_rate": 0.167,
+   "success_rate_by_repeat": [
+    0.167,
+    0.167,
+    0.167
+   ],
+   "success_rate_stdev": 0.0,
+   "hidden_test_pass_rate": 0.688,
+   "reported_success_rate": 1.0,
+   "false_success_rate": 0.833,
+   "recovery_rate": 1.0,
+   "mean_attempts": 3.61,
+   "mean_first_attempt_drift": 127.8,
+   "mean_input_tokens": 44380,
+   "mean_output_tokens": 7190,
+   "mean_cost_usd": 0.0602,
+   "latency_p50_s": 64.4,
+   "latency_p95_s": 89.8
+  },
+  "TraceLock": {
+   "runs": 18,
+   "errors": 0,
+   "migration_success_rate": 0.167,
+   "success_rate_by_repeat": [
+    0.167,
+    0.167,
+    0.167
+   ],
+   "success_rate_stdev": 0.0,
+   "hidden_test_pass_rate": 0.688,
+   "reported_success_rate": 0.944,
+   "false_success_rate": 0.824,
+   "recovery_rate": 0.944,
+   "mean_attempts": 2.94,
+   "mean_first_attempt_drift": 88.6,
+   "mean_input_tokens": 37220,
+   "mean_output_tokens": 7512,
+   "mean_cost_usd": 0.0561,
+   "latency_p50_s": 67.7,
+   "latency_p95_s": 103.5
+  }
+ },
+ "development": {
+  "TraceLock": {
+   "runs": 24,
+   "errors": 0,
+   "migration_success_rate": 1.0,
+   "success_rate_by_repeat": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "success_rate_stdev": 0.0,
+   "hidden_test_pass_rate": 1.0,
+   "reported_success_rate": 1.0,
+   "false_success_rate": 0.0,
+   "recovery_rate": 1.0,
+   "mean_attempts": 2.54,
+   "mean_first_attempt_drift": 33.9,
+   "mean_input_tokens": 12096,
+   "mean_output_tokens": 3802,
+   "mean_cost_usd": 0.0233,
+   "latency_p50_s": 37.3,
+   "latency_p95_s": 68.4
+  }
+ },
+ "held_out_success_by_fixture": {
+  "B0 upgrade only": {
+   "pydantic_09_invoices": 0.0,
+   "pydantic_10_weather": 0.0,
+   "pydantic_11_recipes": 0.0,
+   "pydantic_12_fleet": 0.0,
+   "pydantic_13_leave": 0.0,
+   "pydantic_14_scores": 0.0
+  },
+  "B1 single shot": {
+   "pydantic_09_invoices": 0.0,
+   "pydantic_10_weather": 0.0,
+   "pydantic_11_recipes": 0.0,
+   "pydantic_12_fleet": 0.0,
+   "pydantic_13_leave": 0.0,
+   "pydantic_14_scores": 0.0
+  },
+  "B2 test-driven agent": {
+   "pydantic_09_invoices": 0.0,
+   "pydantic_10_weather": 0.0,
+   "pydantic_11_recipes": 1.0,
+   "pydantic_12_fleet": 0.0,
+   "pydantic_13_leave": 0.0,
+   "pydantic_14_scores": 0.0
+  },
+  "TraceLock without memory": {
+   "pydantic_09_invoices": 0.0,
+   "pydantic_10_weather": 0.0,
+   "pydantic_11_recipes": 1.0,
+   "pydantic_12_fleet": 0.0,
+   "pydantic_13_leave": 0.0,
+   "pydantic_14_scores": 0.0
+  },
+  "TraceLock": {
+   "pydantic_09_invoices": 0.0,
+   "pydantic_10_weather": 0.0,
+   "pydantic_11_recipes": 1.0,
+   "pydantic_12_fleet": 0.0,
+   "pydantic_13_leave": 0.0,
+   "pydantic_14_scores": 0.0
+  }
+ },
+ "fingerprint_detector_held_out": {
+  "patches": 42,
+  "broken": 39,
+  "recall": 1.0,
+  "false_positive_rate": 1.0,
+  "correct_patches": 3
+ }
+}

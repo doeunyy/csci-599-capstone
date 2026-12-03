@@ -1,0 +1,28 @@
+[project]
+name = "tracelock"
+version = "0.1.0"
+description = "Evidence-guided, behavior-preserving dependency migration agent"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.165.0",
+    "google-genai>=3.7.0",
+    "jinja2>=3.1.6",
+    "langgraph>=1.2.25",
+    "langgraph-checkpoint-sqlite>=3.1.3",
+    "python-dotenv>=1.2.4",
+    "python-multipart>=0.0.34",
+    "uvicorn>=0.55.0",
+]
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

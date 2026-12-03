@@ -1,0 +1,105 @@
+import hashlib
+import time
+
+import pytest
+
+from app.agent.graph import Migration
+from app.db import connect
+from app.execution.patch import build_patch, revision
+from app.execution.patch_applier import ApplyError, apply_patch
+from app.memory.experience_store import ExperienceStore, signature
+from app.security.approval_gate import ApprovalError, ApprovalGate
+
+
+@pytest.fixture
+def gate(tmp_path):
+    return ApprovalGate(tmp_path / "t.db")
+
+
+def test_token_works_once(gate):
+    token = gate.issue("run", "patch", "rev")
+    gate.redeem(token, "run", "patch", "rev")
+    with pytest.raises(ApprovalError):
+        gate.redeem(token, "run", "patch", "rev")
+
+
+@pytest.mark.parametrize("args", [("other", "patch", "rev"), ("run", "changed", "rev"), ("run", "patch", "changed")])
+def test_token_is_bound_to_run_patch_and_revision(gate, args):
+    token = gate.issue("run", "patch", "rev")
+    with pytest.raises(ApprovalError):
+        gate.redeem(token, *args)
+    gate.redeem(token, "run", "patch", "rev")  # a failed attempt does not consume it
+
+
+def test_expired_and_forged_tokens_rejected(gate):
+    token = gate.issue("run", "patch", "rev")
+    with connect(gate.path) as db:
+        db.execute("UPDATE approval_tokens SET expires_at=?", (time.time() - 1,))
+    for bad in (token, "forged", ""):
+        with pytest.raises(ApprovalError):
+            gate.redeem(bad, "run", "patch", "rev")
+
+
+@pytest.fixture
+def verified(tmp_path):
+    repo, work = tmp_path / "repo", tmp_path / "work"
+    for root, text in ((repo, "old\n"), (work, "new\n")):
+        root.mkdir()
+        (root / "a.py").write_text(text)
+    patch = tmp_path / "patch.json"
+    patch.write_bytes(build_patch(repo, work))
+    return repo, patch, hashlib.sha256(patch.read_bytes()).hexdigest()
+
+
+def test_approved_patch_is_applied_exactly(verified):
+    repo, patch, sha = verified
+    assert apply_patch(repo, patch, sha) == ["a.py"]
+    assert (repo / "a.py").read_text() == "new\n"
+
+
+def test_tampered_patch_changes_nothing(verified):
+    repo, patch, sha = verified
+    patch.write_bytes(patch.read_bytes().replace(b"new", b"bad"))
+    with pytest.raises(ApplyError):
+        apply_patch(repo, patch, sha)
+    assert (repo / "a.py").read_text() == "old\n"
+
+
+def test_changed_repository_is_refused(verified):
+    repo, patch, sha = verified
+    (repo / "b.py").write_text("x = 1\n")
+    before = revision(repo)
+    with pytest.raises(ApplyError):
+        apply_patch(repo, patch, sha)
+    assert revision(repo) == before
+
+
+def test_symlinked_repository_is_refused(tmp_path):
+    (tmp_path / "secret.txt").write_text("s")
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "notes.py").symlink_to(tmp_path / "secret.txt")
+    with pytest.raises(ValueError):
+        Migration(repo, {}, [], tmp_path / "run", None)
+
+
+SPEC = {"dependency": "pydantic", "from_version": "1", "to_version": "2"}
+
+
+def test_memory_persists_ranks_and_drops_rejected(tmp_path):
+    path = tmp_path / "m.db"
+    ExperienceStore(path).add("run1", SPEC, "failed", {"json_text_format": "fix A"}, {"call:json"})
+    store = ExperienceStore(path)  # a new process sees the same lessons
+    assert store.recall(SPEC, {"call:json"}) == []  # not reviewed yet
+    store.set_review("run1", "approved")
+    assert store.recall(SPEC, {"call:json"})[0]["successful_strategy"] == "fix A"
+    assert store.recall({**SPEC, "to_version": "3"}, {"call:json"}) == []
+    store.set_review("run1", "rejected")
+    assert store.recall(SPEC, {"call:json"}) == []
+
+
+def test_failure_signatures_ignore_application_details():
+    exc = {"kind": "exception_change", "before": {"exception": None}, "after": {
+        "exception": "ValidationError", "detail": "x\n  Input [type=string_type, input_value=1]"}}
+    assert signature(exc) == "exception:None->ValidationError:string_type"
+    assert signature({"kind": "value_mismatch", "before": '{"a": 1}', "after": '{"a":1}'}) == "json_text_format"

@@ -1,0 +1,9 @@
+[
+  {"id": "by_field_name", "call": "shop.service:create_order", "args": [{"order_id": "B-1", "items": [{"sku": "mug", "quantity": 1, "unit_price": 8.25}], "coupon": "X"}]},
+  {"id": "by_alias", "call": "shop.service:create_order", "args": [{"orderId": "B-2", "items": [{"sku": "mug", "quantity": 3, "unit_price": 8.25}], "coupon": "X"}]},
+  {"id": "coupon_omitted", "call": "shop.service:create_order", "args": [{"orderId": "B-3", "items": [{"sku": "cap", "quantity": 1, "unit_price": 12}]}]},
+  {"id": "numeric_sku", "call": "shop.service:create_order", "args": [{"order_id": "B-4", "items": [{"sku": 9001, "quantity": 1, "unit_price": 4}], "coupon": null}]},
+  {"id": "fractional_quantity", "call": "shop.service:create_order", "args": [{"order_id": "B-5", "items": [{"sku": "tea", "quantity": 2.7, "unit_price": 10}], "coupon": null}]},
+  {"id": "export_body", "call": "shop.service:export_order", "args": [{"order_id": "B-6", "items": [{"sku": "mug", "quantity": 1, "unit_price": 8.25}], "coupon": null}]},
+  {"id": "items_missing", "call": "shop.service:create_order", "args": [{"order_id": "B-7"}]}
+]

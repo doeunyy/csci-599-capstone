@@ -1,0 +1,9 @@
+{
+  "name": "pydantic_14_scores",
+  "dependency": "pydantic",
+  "from_version": "1.10.27",
+  "to_version": "2.14.4",
+  "editable": [
+    "leaderboard/"
+  ]
+}

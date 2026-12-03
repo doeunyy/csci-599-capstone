@@ -1,0 +1,8 @@
+.env
+.git
+.venv
+data
+data-test
+runs
+**/__pycache__
+**/hidden_tests

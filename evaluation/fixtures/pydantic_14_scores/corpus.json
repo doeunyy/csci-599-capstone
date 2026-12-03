@@ -1,0 +1,91 @@
+[
+ {
+  "id": "call_1_submit_survival",
+  "call": "leaderboard.service:submit_score",
+  "args": [
+   {
+    "player_id": "alice_99",
+    "display_name": "Alice In Wonder",
+    "game_mode": "survival",
+    "score": 52000
+   }
+  ]
+ },
+ {
+  "id": "call_2_submit_hardcore_flawless",
+  "call": "leaderboard.service:submit_score",
+  "args": [
+   {
+    "player_id": "shadow_007",
+    "display_name": "Shadow",
+    "game_mode": "hardcore",
+    "score": 10000,
+    "raw_stats": {
+     "flawless": true
+    }
+   }
+  ]
+ },
+ {
+  "id": "call_3_update_profile",
+  "call": "leaderboard.service:update_player_profile",
+  "args": [
+   {
+    "player_id": "commander_1",
+    "display_name": "Commander",
+    "region": "GLOBAL"
+   },
+   {
+    "region": "ASIA"
+   }
+  ]
+ },
+ {
+  "id": "call_4_build_leaderboard",
+  "call": "leaderboard.service:build_leaderboard",
+  "args": [
+   [
+    {
+     "player_id": "p_alpha",
+     "display_name": "Alpha",
+     "game_mode": "survival",
+     "score": 15000
+    },
+    {
+     "player_id": "p_beta",
+     "display_name": "Beta",
+     "game_mode": "survival",
+     "score": 32000
+    },
+    {
+     "player_id": "p_gamma",
+     "display_name": "Gamma",
+     "game_mode": "survival",
+     "score": 7500
+    }
+   ],
+   1,
+   2
+  ]
+ },
+ {
+  "id": "call_5_batch_process",
+  "call": "leaderboard.service:batch_process_submissions",
+  "args": [
+   [
+    {
+     "player_id": "valid_user",
+     "display_name": "Valid",
+     "game_mode": "time_attack",
+     "score": 85000
+    },
+    {
+     "player_id": "inv@lid!",
+     "display_name": "Invalid",
+     "game_mode": "survival",
+     "score": 500
+    }
+   ]
+  ]
+ }
+]

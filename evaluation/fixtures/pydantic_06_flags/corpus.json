@@ -1,0 +1,48 @@
+[
+ {
+  "id": "plain",
+  "call": "flags.service:save",
+  "args": [
+   {
+    "name": "beta",
+    "rollout": 10,
+    "enabled": false,
+    "owner": "core"
+   }
+  ]
+ },
+ {
+  "id": "partial",
+  "call": "flags.service:save",
+  "args": [
+   {
+    "name": "beta",
+    "rollout": 10
+   }
+  ]
+ },
+ {
+  "id": "bucket",
+  "call": "flags.service:is_on",
+  "args": [
+   {
+    "name": "beta",
+    "rollout": 10,
+    "owner": null
+   },
+   5
+  ]
+ },
+ {
+  "id": "extra",
+  "call": "flags.service:save",
+  "args": [
+   {
+    "name": "beta",
+    "rollout": 10,
+    "owner": null,
+    "team": "x"
+   }
+  ]
+ }
+]

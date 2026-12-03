@@ -1,0 +1,275 @@
+{
+ "agent_versions": [
+  "2f723d223c59"
+ ],
+ "total_cost_usd": 1.14,
+ "held_out": {
+  "B0 upgrade only": {
+   "runs": 6,
+   "errors": 0,
+   "migration_success_rate": 0.0,
+   "success_rate_by_repeat": [
+    0.0
+   ],
+   "success_rate_stdev": null,
+   "hidden_test_pass_rate": 0.086,
+   "reported_success_rate": 0.667,
+   "false_success_rate": 1.0,
+   "recovery_rate": null,
+   "mean_attempts": 0,
+   "mean_first_attempt_drift": null,
+   "mean_input_tokens": 0,
+   "mean_output_tokens": 0,
+   "mean_cost_usd": 0.0,
+   "latency_p50_s": 0.0,
+   "latency_p95_s": 0.0
+  },
+  "B1 single shot": {
+   "runs": 18,
+   "errors": 0,
+   "migration_success_rate": 0.167,
+   "success_rate_by_repeat": [
+    0.167,
+    0.167,
+    0.167
+   ],
+   "success_rate_stdev": 0.0,
+   "hidden_test_pass_rate": 0.438,
+   "reported_success_rate": 1.0,
+   "false_success_rate": 0.833,
+   "recovery_rate": null,
+   "mean_attempts": 1,
+   "mean_first_attempt_drift": null,
+   "mean_input_tokens": 1980,
+   "mean_output_tokens": 1669,
+   "mean_cost_usd": 0.0077,
+   "latency_p50_s": 17.9,
+   "latency_p95_s": 40.7
+  },
+  "B2 test-driven agent": {
+   "runs": 18,
+   "errors": 0,
+   "migration_success_rate": 0.167,
+   "success_rate_by_repeat": [
+    0.167,
+    0.167,
+    0.167
+   ],
+   "success_rate_stdev": 0.0,
+   "hidden_test_pass_rate": 0.419,
+   "reported_success_rate": 1.0,
+   "false_success_rate": 0.833,
+   "recovery_rate": null,
+   "mean_attempts": 1,
+   "mean_first_attempt_drift": null,
+   "mean_input_tokens": 2254,
+   "mean_output_tokens": 934,
+   "mean_cost_usd": 0.0052,
+   "latency_p50_s": 14.3,
+   "latency_p95_s": 19.1
+  },
+  "TraceLock without memory": {
+   "runs": 18,
+   "errors": 1,
+   "migration_success_rate": 0.778,
+   "success_rate_by_repeat": [
+    0.833,
+    0.833,
+    0.667
+   ],
+   "success_rate_stdev": 0.096,
+   "hidden_test_pass_rate": 0.97,
+   "reported_success_rate": 0.944,
+   "false_success_rate": 0.176,
+   "recovery_rate": 1.0,
+   "mean_attempts": 2.29,
+   "mean_first_attempt_drift": 24.1,
+   "mean_input_tokens": 8159,
+   "mean_output_tokens": 2204,
+   "mean_cost_usd": 0.0144,
+   "latency_p50_s": 28.4,
+   "latency_p95_s": 41.6
+  },
+  "TraceLock": {
+   "runs": 18,
+   "errors": 0,
+   "migration_success_rate": 0.722,
+   "success_rate_by_repeat": [
+    0.667,
+    0.667,
+    0.833
+   ],
+   "success_rate_stdev": 0.096,
+   "hidden_test_pass_rate": 0.952,
+   "reported_success_rate": 1.0,
+   "false_success_rate": 0.278,
+   "recovery_rate": 1.0,
+   "mean_attempts": 2,
+   "mean_first_attempt_drift": 18.5,
+   "mean_input_tokens": 8337,
+   "mean_output_tokens": 2942,
+   "mean_cost_usd": 0.0173,
+   "latency_p50_s": 32.9,
+   "latency_p95_s": 49.5
+  }
+ },
+ "development": {
+  "B0 upgrade only": {
+   "runs": 2,
+   "errors": 0,
+   "migration_success_rate": 0.0,
+   "success_rate_by_repeat": [
+    0.0
+   ],
+   "success_rate_stdev": null,
+   "hidden_test_pass_rate": 0.071,
+   "reported_success_rate": 1.0,
+   "false_success_rate": 1.0,
+   "recovery_rate": null,
+   "mean_attempts": 0,
+   "mean_first_attempt_drift": null,
+   "mean_input_tokens": 0,
+   "mean_output_tokens": 0,
+   "mean_cost_usd": 0.0,
+   "latency_p50_s": 0.0,
+   "latency_p95_s": 0.0
+  },
+  "B1 single shot": {
+   "runs": 6,
+   "errors": 1,
+   "migration_success_rate": 0.0,
+   "success_rate_by_repeat": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "success_rate_stdev": 0.0,
+   "hidden_test_pass_rate": 0.286,
+   "reported_success_rate": 0.833,
+   "false_success_rate": 1.0,
+   "recovery_rate": null,
+   "mean_attempts": 1,
+   "mean_first_attempt_drift": null,
+   "mean_input_tokens": 2522,
+   "mean_output_tokens": 970,
+   "mean_cost_usd": 0.0055,
+   "latency_p50_s": 14.6,
+   "latency_p95_s": 25.1
+  },
+  "B2 test-driven agent": {
+   "runs": 6,
+   "errors": 1,
+   "migration_success_rate": 0.0,
+   "success_rate_by_repeat": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "success_rate_stdev": 0.0,
+   "hidden_test_pass_rate": 0.314,
+   "reported_success_rate": 0.833,
+   "false_success_rate": 1.0,
+   "recovery_rate": null,
+   "mean_attempts": 1,
+   "mean_first_attempt_drift": null,
+   "mean_input_tokens": 2296,
+   "mean_output_tokens": 1097,
+   "mean_cost_usd": 0.0058,
+   "latency_p50_s": 17.3,
+   "latency_p95_s": 28.2
+  },
+  "TraceLock without memory": {
+   "runs": 6,
+   "errors": 0,
+   "migration_success_rate": 1.0,
+   "success_rate_by_repeat": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "success_rate_stdev": 0.0,
+   "hidden_test_pass_rate": 1.0,
+   "reported_success_rate": 1.0,
+   "false_success_rate": 0.0,
+   "recovery_rate": 1.0,
+   "mean_attempts": 2.33,
+   "mean_first_attempt_drift": 70.3,
+   "mean_input_tokens": 16012,
+   "mean_output_tokens": 4620,
+   "mean_cost_usd": 0.0293,
+   "latency_p50_s": 26.9,
+   "latency_p95_s": 146.3
+  },
+  "TraceLock": {
+   "runs": 6,
+   "errors": 0,
+   "migration_success_rate": 1.0,
+   "success_rate_by_repeat": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "success_rate_stdev": 0.0,
+   "hidden_test_pass_rate": 1.0,
+   "reported_success_rate": 1.0,
+   "false_success_rate": 0.0,
+   "recovery_rate": 1.0,
+   "mean_attempts": 2.17,
+   "mean_first_attempt_drift": 52,
+   "mean_input_tokens": 12138,
+   "mean_output_tokens": 2812,
+   "mean_cost_usd": 0.0196,
+   "latency_p50_s": 34.1,
+   "latency_p95_s": 41.3
+  }
+ },
+ "held_out_success_by_fixture": {
+  "B0 upgrade only": {
+   "pydantic_03_accounts": 0.0,
+   "pydantic_04_inventory": 0.0,
+   "pydantic_05_events": 0.0,
+   "pydantic_06_flags": 0.0,
+   "pydantic_07_payments": 0.0,
+   "pydantic_08_library": 0.0
+  },
+  "B1 single shot": {
+   "pydantic_03_accounts": 1.0,
+   "pydantic_04_inventory": 0.0,
+   "pydantic_05_events": 0.0,
+   "pydantic_06_flags": 0.0,
+   "pydantic_07_payments": 0.0,
+   "pydantic_08_library": 0.0
+  },
+  "B2 test-driven agent": {
+   "pydantic_03_accounts": 1.0,
+   "pydantic_04_inventory": 0.0,
+   "pydantic_05_events": 0.0,
+   "pydantic_06_flags": 0.0,
+   "pydantic_07_payments": 0.0,
+   "pydantic_08_library": 0.0
+  },
+  "TraceLock without memory": {
+   "pydantic_03_accounts": 1.0,
+   "pydantic_04_inventory": 1.0,
+   "pydantic_05_events": 1.0,
+   "pydantic_06_flags": 0.667,
+   "pydantic_07_payments": 0.667,
+   "pydantic_08_library": 0.333
+  },
+  "TraceLock": {
+   "pydantic_03_accounts": 1.0,
+   "pydantic_04_inventory": 0.0,
+   "pydantic_05_events": 1.0,
+   "pydantic_06_flags": 1.0,
+   "pydantic_07_payments": 1.0,
+   "pydantic_08_library": 0.333
+  }
+ },
+ "fingerprint_detector_held_out": {
+  "patches": 42,
+  "broken": 36,
+  "recall": 1.0,
+  "false_positive_rate": 1.0,
+  "correct_patches": 6
+ }
+}

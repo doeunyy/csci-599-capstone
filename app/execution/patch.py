@@ -1,0 +1,33 @@
+"""Freeze a verified workspace into an immutable patch bound to a repository revision."""
+import difflib
+import hashlib
+import json
+from pathlib import Path
+
+
+def _files(root: Path) -> dict[str, Path]:
+    return {str(p.relative_to(root)): p for p in sorted(root.rglob("*"))
+            if p.is_file() and "__pycache__" not in p.parts}
+
+
+def read_files(root: Path) -> dict[str, str]:
+    return {rel: path.read_text() for rel, path in _files(root).items()}
+
+
+def revision(repo: Path) -> str:
+    """Content hash of the whole repository."""
+    digest = hashlib.sha256()
+    for rel, path in _files(repo).items():
+        digest.update(rel.encode() + b"\0" + hashlib.sha256(path.read_bytes()).digest())
+    return digest.hexdigest()
+
+
+def build_patch(repo: Path, workspace: Path) -> bytes:
+    changed, diff = {}, []
+    original = read_files(repo)
+    for rel, new in read_files(workspace).items():
+        old = original.get(rel, "")
+        if new != old:
+            changed[rel] = new
+            diff += difflib.unified_diff(old.splitlines(True), new.splitlines(True), f"a/{rel}", f"b/{rel}")
+    return json.dumps({"base_revision": revision(repo), "files": changed, "diff": "".join(diff)}).encode()

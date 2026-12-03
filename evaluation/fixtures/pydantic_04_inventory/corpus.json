@@ -1,0 +1,61 @@
+[
+ {
+  "id": "plain",
+  "call": "inventory.service:add_item",
+  "args": [
+   {
+    "sku": "a1",
+    "category": "toy",
+    "price": "4.25",
+    "stock": {
+     "LA": 2
+    },
+    "note": "new"
+   }
+  ]
+ },
+ {
+  "id": "whole_price",
+  "call": "inventory.service:add_item",
+  "args": [
+   {
+    "sku": "a2",
+    "category": "tool",
+    "price": 20,
+    "stock": {
+     "LA": 2
+    },
+    "note": null
+   }
+  ]
+ },
+ {
+  "id": "value",
+  "call": "inventory.service:total_value",
+  "args": [
+   {
+    "sku": "a3",
+    "category": "toy",
+    "price": "1.10",
+    "stock": {
+     "LA": 5,
+     "SF": 5
+    },
+    "note": null
+   }
+  ]
+ },
+ {
+  "id": "label",
+  "call": "inventory.service:price_label",
+  "args": [
+   {
+    "sku": "a4",
+    "category": "toy",
+    "price": "9.99",
+    "stock": {},
+    "note": null
+   }
+  ]
+ }
+]

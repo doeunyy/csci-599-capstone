@@ -1,0 +1,228 @@
+[
+ {
+  "id": "rec_call_1",
+  "call": "mealprep.service:create_recipe",
+  "args": [
+   {
+    "recipe_id": "berry_oats",
+    "title": "  berry overnight oats  ",
+    "servings": 1,
+    "prep_time_minutes": 10,
+    "cook_time_minutes": 0,
+    "tags": [
+     "vegan",
+     "gluten_free"
+    ],
+    "ingredients": [
+     {
+      "name": "  rolled oats  ",
+      "amount": 50.0,
+      "unit": "grams"
+     },
+     {
+      "name": "almond milk",
+      "amount": 150.0,
+      "unit": "ml"
+     },
+     {
+      "name": "chia seeds",
+      "amount": 10.0,
+      "unit": "g"
+     }
+    ],
+    "nutrition": {
+     "calories": 320,
+     "protein_g": 10.5,
+     "carbs_g": 52.0,
+     "fat_g": 7.2
+    }
+   }
+  ]
+ },
+ {
+  "id": "rec_call_2",
+  "call": "mealprep.service:scale_recipe",
+  "args": [
+   {
+    "recipe_id": "tofu_scramble",
+    "title": "Tofu Scramble",
+    "servings": 2,
+    "prep_time_minutes": 5,
+    "cook_time_minutes": 10,
+    "tags": [
+     "vegan"
+    ],
+    "ingredients": [
+     {
+      "name": "firm tofu",
+      "amount": 250.0,
+      "unit": "g"
+     },
+     {
+      "name": "nutritional yeast",
+      "amount": 2.0,
+      "unit": "tbsp"
+     },
+     {
+      "name": "turmeric",
+      "amount": 0.5,
+      "unit": "tsp"
+     }
+    ],
+    "nutrition": {
+     "calories": 220,
+     "protein_g": 18.0,
+     "carbs_g": 6.0,
+     "fat_g": 12.0
+    }
+   },
+   3
+  ]
+ },
+ {
+  "id": "rec_call_3",
+  "call": "mealprep.service:plan_daily_meals",
+  "args": [
+   {
+    "day": "tuesday",
+    "meals": {
+     "breakfast": {
+      "recipe_id": "berry_oats",
+      "title": "Berry Overnight Oats",
+      "servings": 1,
+      "prep_time_minutes": 10,
+      "cook_time_minutes": 0,
+      "tags": [
+       "vegan",
+       "gluten_free"
+      ],
+      "ingredients": [
+       {
+        "name": "rolled oats",
+        "amount": 50.0,
+        "unit": "g"
+       },
+       {
+        "name": "almond milk",
+        "amount": 150.0,
+        "unit": "ml"
+       }
+      ],
+      "nutrition": {
+       "calories": 320,
+       "protein_g": 10.5,
+       "carbs_g": 52.0,
+       "fat_g": 7.2
+      }
+     },
+     "dinner": {
+      "recipe_id": "tofu_scramble",
+      "title": "Tofu Scramble",
+      "servings": 1,
+      "prep_time_minutes": 5,
+      "cook_time_minutes": 10,
+      "tags": [
+       "vegan"
+      ],
+      "ingredients": [
+       {
+        "name": "firm tofu",
+        "amount": 125.0,
+        "unit": "g"
+       }
+      ],
+      "nutrition": {
+       "calories": 220,
+       "protein_g": 18.0,
+       "carbs_g": 6.0,
+       "fat_g": 12.0
+      }
+     }
+    },
+    "target_calories": 2000
+   }
+  ]
+ },
+ {
+  "id": "rec_call_4",
+  "call": "mealprep.service:generate_shopping_list",
+  "args": [
+   [
+    {
+     "recipe_id": "oatmeal",
+     "title": "Oatmeal",
+     "servings": 1,
+     "ingredients": [
+      {
+       "name": "rolled oats",
+       "amount": 50.0,
+       "unit": "g"
+      },
+      {
+       "name": "almond milk",
+       "amount": 150.0,
+       "unit": "ml"
+      }
+     ]
+    },
+    {
+     "recipe_id": "smoothie",
+     "title": "Berry Smoothie",
+     "servings": 1,
+     "ingredients": [
+      {
+       "name": "almond milk",
+       "amount": 100.0,
+       "unit": "ml"
+      },
+      {
+       "name": "banana",
+       "amount": 1.0,
+       "unit": "piece"
+      }
+     ]
+    }
+   ]
+  ]
+ },
+ {
+  "id": "rec_call_5",
+  "call": "mealprep.service:filter_recipes_by_preference",
+  "args": [
+   [
+    {
+     "recipe_id": "oats",
+     "title": "Oats",
+     "tags": [
+      "vegan",
+      "gluten_free"
+     ],
+     "ingredients": [
+      {
+       "name": "oats",
+       "amount": 50.0,
+       "unit": "g"
+      }
+     ]
+    },
+    {
+     "recipe_id": "omelette",
+     "title": "Omelette",
+     "tags": [
+      "vegetarian"
+     ],
+     "ingredients": [
+      {
+       "name": "egg",
+       "amount": 2.0,
+       "unit": "piece"
+      }
+     ]
+    }
+   ],
+   [
+    "gluten_free"
+   ]
+  ]
+ }
+]

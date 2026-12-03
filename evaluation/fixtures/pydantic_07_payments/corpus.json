@@ -1,0 +1,49 @@
+[
+ {
+  "id": "plain",
+  "call": "payments.service:pay",
+  "args": [
+   {
+    "amount": 5,
+    "currency": "EUR",
+    "account": 7,
+    "memo": "tea"
+   }
+  ]
+ },
+ {
+  "id": "text_account",
+  "call": "payments.service:pay",
+  "args": [
+   {
+    "amount": 5,
+    "currency": "EUR",
+    "account": "savings",
+    "memo": null
+   }
+  ]
+ },
+ {
+  "id": "missing_amount",
+  "call": "payments.service:pay",
+  "args": [
+   {
+    "currency": "KRW",
+    "account": 7,
+    "memo": null
+   }
+  ]
+ },
+ {
+  "id": "receipt",
+  "call": "payments.service:receipt",
+  "args": [
+   {
+    "amount": 9,
+    "currency": "KRW",
+    "account": "main",
+    "memo": null
+   }
+  ]
+ }
+]

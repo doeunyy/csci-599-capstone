@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Migration memory</h1>
+{% if lessons %}<div class="scroll"><table>
+<tr><th>Failure</th><th>What fixed it</th><th>Upgrade</th><th>Review</th><th>Reused</th><th>Missed</th></tr>
+{% for l in lessons %}<tr><td><code>{{ l.failure_signature }}</code></td><td>{{ l.successful_strategy }}</td><td>{{ l.dependency }} {{ l.from_version }} → {{ l.to_version }}</td><td>{{ l.review }}</td><td>{{ l.uses }}</td><td>{{ l.misses }}</td></tr>{% endfor %}
+</table></div>{% else %}<p class="muted">No lessons yet. They are stored when a migration passes verification.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,113 @@
+[
+ {
+  "id": "plain",
+  "call": "hotel.service:book",
+  "args": [
+   {
+    "guest": {
+     "guest_id": "g7",
+     "phone": "555"
+    },
+    "room": "suite",
+    "nights": 2,
+    "rate": 95.5,
+    "created_at": "2026-02-01T09:30:00"
+   }
+  ]
+ },
+ {
+  "id": "no_phone",
+  "call": "hotel.service:book",
+  "args": [
+   {
+    "guest": {
+     "guest_id": "g8"
+    },
+    "room": "suite",
+    "nights": 2,
+    "rate": 95.5,
+    "created_at": "2026-02-01T09:30:00"
+   }
+  ]
+ },
+ {
+  "id": "numeric_guest_id",
+  "call": "hotel.service:book",
+  "args": [
+   {
+    "guest": {
+     "guest_id": 42,
+     "phone": null
+    },
+    "room": "suite",
+    "nights": 2,
+    "rate": 95.5,
+    "created_at": "2026-02-01T09:30:00"
+   }
+  ]
+ },
+ {
+  "id": "fractional_nights",
+  "call": "hotel.service:book",
+  "args": [
+   {
+    "guest": {
+     "guest_id": "g7",
+     "phone": "555"
+    },
+    "room": "suite",
+    "nights": 3.6,
+    "rate": 95.5,
+    "created_at": "2026-02-01T09:30:00"
+   }
+  ]
+ },
+ {
+  "id": "room_as_digits",
+  "call": "hotel.service:book",
+  "args": [
+   {
+    "guest": {
+     "guest_id": "g7",
+     "phone": "555"
+    },
+    "room": "305",
+    "nights": 2,
+    "rate": 95.5,
+    "created_at": "2026-02-01T09:30:00"
+   }
+  ]
+ },
+ {
+  "id": "cache_key",
+  "call": "hotel.service:etag",
+  "args": [
+   {
+    "guest": {
+     "guest_id": "g7",
+     "phone": "555"
+    },
+    "room": "suite",
+    "nights": 2,
+    "rate": 95.5,
+    "created_at": "2026-02-01T09:30:00"
+   }
+  ]
+ },
+ {
+  "id": "bad_rate",
+  "call": "hotel.service:book",
+  "args": [
+   {
+    "guest": {
+     "guest_id": "g7",
+     "phone": "555"
+    },
+    "room": "suite",
+    "nights": 2,
+    "rate": "cheap",
+    "created_at": "2026-02-01T09:30:00"
+   }
+  ]
+ }
+]

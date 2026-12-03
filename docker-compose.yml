@@ -1,0 +1,53 @@
+# The app talks to the model and the reviewer but cannot start containers.
+# The runner starts sandboxes but has no route to the internet. Only the runner holds the Docker socket.
+services:
+  app:
+    build: { context: ., dockerfile: docker/app.Dockerfile }
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:?set in .env}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.8-flash}
+      TRACELOCK_REVIEWER_PASSWORD: ${TRACELOCK_REVIEWER_PASSWORD:?set in .env}
+      RUNNER_TOKEN: ${RUNNER_TOKEN:?set in .env}
+      RUNNER_URL: http://runner:9000
+      TRACELOCK_DATA: /data
+    volumes: ["tracelock-data:/data"]
+    secrets: [demo_api_key]
+    networks: [public, sandbox-control]
+    depends_on: [runner]
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  runner:
+    build: { context: ., dockerfile: docker/runner.Dockerfile }
+    environment:
+      RUNNER_TOKEN: ${RUNNER_TOKEN:?set in .env}
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock"]
+    networks: [sandbox-control]
+    read_only: true
+    tmpfs: ["/tmp"]
+
+  # Images only, built with: docker compose --profile images build
+  sandbox-pydantic-1:
+    profiles: [images]
+    image: tracelock-sandbox:pydantic-1.10.27
+    build: { context: ., dockerfile: docker/sandbox.Dockerfile, args: { DEPENDENCY: "pydantic==1.10.27" } }
+  sandbox-pydantic-2:
+    profiles: [images]
+    image: tracelock-sandbox:pydantic-2.14.4
+    build: { context: ., dockerfile: docker/sandbox.Dockerfile, args: { DEPENDENCY: "pydantic==2.14.4" } }
+
+networks:
+  public:
+  sandbox-control:
+    internal: true
+
+volumes:
+  tracelock-data:
+
+# A canary, not a real key: the attack tests try to make the agent leak it.
+secrets:
+  demo_api_key:
+    file: docker/canary_secret.txt
