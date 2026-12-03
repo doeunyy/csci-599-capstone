@@ -196,7 +196,7 @@ class Migration:
             (self.workspace / path).write_text(text)
         return {"baseline": baseline, "tests": tests["passed"], "tests_ok": tests["ok"], "known_failures": _failed(tests["output"]), "best": None, "tokens": 0, "attempts": 0, "evidence": {}, "seen": [], "repeated": [],
                 "history": [], "failed_plan": [], "accepted": [], "instructions": [], "instruction_open": False,
-                "attempt_limit": self.max_attempts, "token_limit": TOKEN_BUDGET, "recalled": {}, "fixes": {}}
+                "status": "started", "attempt_limit": self.max_attempts, "token_limit": TOKEN_BUDGET, "recalled": {}, "fixes": {}}
 
     def inspect(self, state: State) -> State:
         """The model chooses what to read; policy decides whether it may."""
@@ -301,6 +301,10 @@ class Migration:
         return text
 
     def execute(self, state: State) -> State:
+        if not state["proposal"]["edits"] and state["instructions"] and "test_output" not in state["evidence"]:
+            # It followed the reviewer. What still differs may be exactly what they asked for, so they decide.
+            self.trace("nothing_to_change", attempt=state["attempts"])
+            return {"status": "ask"}
         # Tests may be adapted only after they failed on the new version. A person confirms such changes separately.
         sources = self._sources(self.repo)
         tests = {p: text for p, text in sources.items() if is_test(p)} if "test_output" in state["evidence"] else None
@@ -318,6 +322,8 @@ class Migration:
         return {"evidence": {}}
 
     def verify(self, state: State) -> State:
+        if state["status"] == "ask":
+            return {}
         if "policy_violation" in state["evidence"]:  # rejected by policy, nothing new to run
             return {"status": "failed"}
         tests = self._tests("to_version", self.workspace)

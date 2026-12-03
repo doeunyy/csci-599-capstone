@@ -1,0 +1,9 @@
+{
+  "name": "silent_numpy_2_water",
+  "dependency": "numpy",
+  "from_version": "1.26.4",
+  "to_version": "2.4.0",
+  "editable": [
+    "reslevel/"
+  ]
+}

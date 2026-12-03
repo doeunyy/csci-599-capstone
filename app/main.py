@@ -7,9 +7,10 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Form, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
+from app import views
 from app.importer import ImportRefused, import_repository
 from app.security.approval_gate import ApprovalError
 from app.security.rate_limit import RateLimit
@@ -23,6 +24,7 @@ if len(PASSWORD) < 12:
 SESSION_S = 8 * 3600
 service = Service(Path(os.environ.get("TRACELOCK_DATA", "data")))
 templates = Jinja2Templates(Path(__file__).parent / "templates")
+templates.env.filters |= {"brief": views.brief, "started": views.started}
 sessions: dict[str, float] = {}
 logins, starts = RateLimit(10, 60), RateLimit(20, 3600)
 app = FastAPI(title="TraceLock", docs_url=None, redoc_url=None, openapi_url=None)
@@ -80,7 +82,8 @@ def login(request: Request, password: str = Form()):
 
 @app.get("/", response_class=HTMLResponse, dependencies=[Depends(reviewer)])
 def home(request: Request):
-    return templates.TemplateResponse(request, "home.html", {"projects": service.list_projects(), "runs": service.list_runs()})
+    return templates.TemplateResponse(request, "home.html", {
+        "projects": [p for p in service.list_projects() if p["migratable"]], "runs": service.list_runs()})
 
 
 @app.post("/projects", dependencies=[Depends(reviewer)])
@@ -105,8 +108,15 @@ def run_page(request: Request, run_id: str):
     events = service.trace(run_id)
     checks = [e for e in events if e["event"] == "verify"]
     return templates.TemplateResponse(request, "run.html", {
-        "run": run, "events": events, "review": review, "warnings": checks[-1].get("warnings", []) if checks else [],
+        "run": run, "project": service.project(run["project"]), "events": views.prepare(events), "progress": views.progress(events),
+        "files": views.patch_files(review["diff"]) if review else [], "review": review, "warnings": checks[-1].get("warnings", []) if checks else [],
         "not_observed": next((e.get("not_observed", []) for e in events if e["event"] == "baseline"), [])})
+
+
+@app.get("/runs/{run_id}/patch", dependencies=[Depends(reviewer)])
+def download_patch(run_id: str):
+    return PlainTextResponse(service.review(run_id, token=False)["diff"], headers={
+        "Content-Disposition": f'attachment; filename="{service.get_run(run_id)["project"]}.patch"'})
 
 
 @app.get("/runs/{run_id}/trace", dependencies=[Depends(reviewer)])

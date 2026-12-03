@@ -1,0 +1,45 @@
+[
+ {
+  "id": "call_1",
+  "call": "reslevel.service:calibrate_sensor_reading",
+  "args": [
+   150.25,
+   1.75,
+   1.1
+  ]
+ },
+ {
+  "id": "call_2",
+  "call": "reslevel.service:calibrate_sensor_reading",
+  "args": [
+   -5.0,
+   10.0,
+   0.95
+  ]
+ },
+ {
+  "id": "call_3",
+  "call": "reslevel.service:analyze_reservoir_telemetry",
+  "args": [
+   500,
+   [
+    3.0,
+    3.5,
+    4.0
+   ],
+   10
+  ]
+ },
+ {
+  "id": "call_4",
+  "call": "reslevel.service:analyze_reservoir_telemetry",
+  "args": [
+   1200,
+   [
+    10.0,
+    12.0
+   ],
+   1
+  ]
+ }
+]

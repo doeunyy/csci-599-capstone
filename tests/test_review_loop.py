@@ -30,7 +30,8 @@ def run(tmp_path, monkeypatch):
         obeys = prompts[-1]["reviewer_instructions"]
         changes = not obeys or "change totals" in obeys[-1]
         edit = graph.FileEdit(path="shop/a.py", content=f"x = {len(prompts) + 1}\n" if changes else "fixed = 1\n")
-        return (graph.Proposal(lesson_decisions=[], diagnosis="", plan=["p"], fixes=[], edits=[edit]),
+        done = obeys and "once" in obeys[-1] and "x = " in prompts[-1]["files"]["shop/a.py"]
+        return (graph.Proposal(lesson_decisions=[], diagnosis="", plan=["p"], fixes=[], edits=[] if done else [edit]),
                 {"input_tokens": 1, "output_tokens": 1})
 
     monkeypatch.setattr(graph.sandbox, "environment", lambda spec, version: version)
@@ -76,6 +77,14 @@ def test_behavior_changed_on_instruction_is_shown_for_a_decision(run):
     assert run(command=back(instruction="change totals to text")) == "needs_review"
     changes = json.loads((run.folder / "run" / "best.json").read_text())
     assert run(command=back(changes)) == "awaiting_approval"
+
+
+def test_the_agent_asks_when_it_has_followed_the_instruction(run):
+    run()
+    run(command=back(instruction="keep totals as numbers"))
+    before = len(run.prompts)
+    assert run(command=back(instruction="change totals to text once")) == "needs_review"
+    assert len(run.prompts) == before + 2 and '"nothing_to_change"' in (run.folder / "run" / "trace.jsonl").read_text()
 
 
 def test_earlier_decisions_ask_the_reviewer_early_but_accept_nothing(run):

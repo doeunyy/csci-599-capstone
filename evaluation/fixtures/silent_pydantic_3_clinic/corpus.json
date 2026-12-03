@@ -1,0 +1,63 @@
+[
+ {
+  "id": "call_1",
+  "call": "clinicapp.service:schedule_appointment",
+  "args": [
+   {
+    "appointment_id": "APT-1001",
+    "patient_name": "Alice Smith",
+    "urgency": "routine",
+    "room_identifier": "Wing-1",
+    "copay_amount": 15.0,
+    "scheduled_time": "2021-10-01T10:00:00"
+   }
+  ]
+ },
+ {
+  "id": "call_2",
+  "call": "clinicapp.service:assign_room",
+  "args": [
+   {
+    "appointment_id": "APT-1002",
+    "room_identifier": "East-Wing"
+   }
+  ]
+ },
+ {
+  "id": "call_3",
+  "call": "clinicapp.service:estimate_patient_bill",
+  "args": [
+   {
+    "appointment_id": "APT-1003",
+    "copay_amount": 45.5,
+    "discount_rate": 0.1
+   }
+  ]
+ },
+ {
+  "id": "call_4",
+  "call": "clinicapp.service:export_appointment_details",
+  "args": [
+   {
+    "appointment_id": "APT-1004",
+    "patient_id": "PAT-55",
+    "doctor_id": "DOC-12",
+    "scheduled_time": "2021-10-05T11:30:00"
+   }
+  ]
+ },
+ {
+  "id": "call_5",
+  "call": "clinicapp.service:schedule_appointment",
+  "args": [
+   {
+    "appointment_id": "APT-1005",
+    "patient_name": "Bob Jones",
+    "urgency": "urgent",
+    "room_identifier": "ICU-2",
+    "copay_amount": 75.0,
+    "scheduled_time": "2021-10-06T15:45:00"
+   }
+  ]
+ }
+]

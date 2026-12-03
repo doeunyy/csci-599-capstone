@@ -115,13 +115,19 @@ class Service:
         except Exception as exc:  # surface any failure to the user instead of leaving the run "running"
             self._set_status(run_id, "error", f"{type(exc).__name__}: {exc}"[:500])
 
-    def review(self, run_id: str) -> dict:
+    def project(self, name: str) -> dict:
+        return {**self._spec(name), "name": name}
+
+    def review(self, run_id: str, token: bool = True) -> dict:
         """The frozen patch plus a one-time token valid only for exactly this patch and revision."""
         run = self.get_run(run_id)
-        raw = (self.runs / run_id / "patch.json").read_bytes()
+        path = self.runs / run_id / "patch.json"
+        if not path.exists():
+            raise RequestError("this run has no patch")
+        raw = path.read_bytes()
         patch, sha = json.loads(raw), hashlib.sha256(raw).hexdigest()
-        token = None
-        if run["status"] in REVIEWABLE and revision(self.projects / run["project"] / "repo") == patch["base_revision"]:
+        wanted, token = token, None
+        if wanted and run["status"] in REVIEWABLE and revision(self.projects / run["project"] / "repo") == patch["base_revision"]:
             token = self.gate.issue(run_id, sha, patch["base_revision"])
         return {"diff": patch["diff"], "sha256": sha, "token": token, "tests": patch.get("tests", []), "changes": self._changes(run)}
 

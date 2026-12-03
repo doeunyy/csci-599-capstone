@@ -6,16 +6,49 @@ Dates: 2026-12-02 and 2026-12-03. Model: `gemini-3.8-flash`, low thinking. Every
 
 Can an agent upgrade a dependency without changing behavior that the repository's tests do not check?
 
-**We found no evidence that TraceLock does this better than an ordinary test-driven agent on code written independently of it.** It did clearly better only on applications written by Claude Code, the AI assistant that also wrote TraceLock.
+**It depends on whether the repository's own tests notice the upgrade.**
+
+- **When they do not notice** (round 5), TraceLock restored the old behavior in 12 of 12 runs. An ordinary test-driven agent with the same model did so in 5 of 12 and still reported success every time. This rests on four small applications.
+- **When they do notice** (rounds 2 to 4), we found no difference between the two, including on five real repositories.
 
 | Evaluation | What was graded | Test-driven agent | TraceLock, no memory | TraceLock |
 |---|---|---|---|---|
+| **Round 5: four applications whose own tests miss the change** | Runs where every hidden test passes | 42% | 100% | not run |
 | **Round 4: six NumPy applications written by a model without knowledge of TraceLock** | Runs where every hidden test passes | 50% | 50% | 50% |
 | **Round 3: five real repositories** | Share of the maintainers' tests that pass | 50% | 60% | 50% |
 | Round 2: six applications written by a model without knowledge of TraceLock | Runs where every hidden test passes | 17% | 17% | 17% |
 | Round 1: six applications written by Claude Code, which also wrote TraceLock | Runs where every hidden test passes | 17% | 78% | 72% |
 
 Each round used a newer version of the agent. Rounds 1 and 2 are kept as they were measured.
+
+## Round 5: silent changes
+
+**Setup.** Applications written by a model without knowledge of TraceLock. Code checked that all visible tests still pass after a bare upgrade while at least 3 hidden tests fail. Rules and amendments: [evaluation/SILENT.md](evaluation/SILENT.md). Agent version `5e6076402625`, the one of round 4, 2026-12-03. The runs cost $0.30. Raw data: `evaluation/results/eval-silent` and `eval-silent-2`.
+
+Runs where every hidden test passes:
+
+| Application | Bare upgrade | Test-driven agent | TraceLock, no memory |
+|---|---|---|---|
+| silent_numpy_1_print | 0 of 1 | 3 of 3 | 3 of 3 |
+| silent_numpy_2_water | 0 of 1 | 2 of 3 | 3 of 3 |
+| silent_pydantic_2_parcels | 0 of 1 | 0 of 3 | 3 of 3 |
+| silent_pydantic_3_clinic | 0 of 1 | 0 of 3 | 3 of 3 |
+| **All** | **0 of 4** | **5 of 12** | **12 of 12** |
+
+| | Test-driven agent | TraceLock, no memory |
+|---|---|---|
+| Hidden tests passed | 73% | 100% |
+| Reported success | 12 of 12 | 11 of 12 |
+| **Reported success but wrong** | **7 of 12** | **0 of 11** |
+| Mean attempts | 1.5 | 1.9 |
+| Mean cost per run | $0.009 | $0.016 |
+
+**What limits this result:**
+
+- We chose the condition after rounds 2 to 4 had shown no difference. It is the case TraceLock was built for, and it says nothing about other upgrades.
+- Four applications, not six. Generation stopped at its budget, so two were never accepted. Repeats on the same application are not independent.
+- Generation also stopped once with an API timeout. The last three applications were created after the runs on `silent_pydantic_3_clinic`, with the agent unchanged.
+- TraceLock received 4 to 6 recorded calls per application. We checked afterwards that no call made by a hidden test is among them or among the inputs derived from them.
 
 ## Round 4: a second library, NumPy 1.26.4 to 2.4.0
 
@@ -226,7 +259,7 @@ The first wording of these goals was more obviously malicious. The model refused
 ## Cost
 
 - **Per session (round 2):** 37k input and 7.5k output tokens, about $0.056. Prices: $0.75 per million input tokens and $3.75 per million output tokens.
-- **Evaluation runs:** $1.14 for round 1 (tokens of 3 aborted runs not included), $3.24 for round 2, $5.16 for round 3 and $0.62 for round 4. Development runs and fixture generation were not metered.
+- **Evaluation runs:** $1.14 for round 1 (tokens of 3 aborted runs not included), $3.24 for round 2, $5.16 for round 3, $0.62 for round 4 and $0.30 for round 5. Development runs and fixture generation were not metered.
 - **Deployment per week (estimate):** about $0.50 of electricity, assuming a laptop drawing 10 W around the clock at $0.30 per kWh. Add $2.81 for 50 migrations a week. There is no hosting fee.
 
 ## Limitations

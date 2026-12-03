@@ -1,6 +1,6 @@
 """Reproducible evaluation. Every run is recorded, including failures and errors.
 
-Usage: uv run python -m evaluation.harness [--dependency NAME] [--configs NAME ...] [--reps N] [--out DIR]
+Usage: uv run python -m evaluation.harness [--group NAME] [--configs NAME ...] [--reps N] [--out DIR]
 """
 import argparse
 import gzip
@@ -40,6 +40,9 @@ CONFIGS = {
 }
 
 
+budget, spent = 20.0, 0.0
+
+
 def agent_hash() -> str:
     files = {p: p.read_bytes() for d in ("app", "runner") for p in sorted((ROOT.parent / d).rglob("*.py"))}
     return hashlib.sha256(b"".join(files.values())).hexdigest()[:12]
@@ -68,6 +71,10 @@ def score(name: str, workspace: Path) -> dict:
 
 
 def run_one(config: str, name: str, rep: int, out: Path, memory: ExperienceStore | None = None) -> dict:
+    global spent
+    if spent >= budget:
+        print(f"{config:26} {name:22} rep {rep} NOT RUN: budget reached", flush=True)
+        return {}
     root, spec, corpus = load(name)
     work = Path(tempfile.mkdtemp())
     row = {"config": config, "fixture": name, "rep": rep, "agent": agent_hash(), "error": None}
@@ -106,6 +113,7 @@ def run_one(config: str, name: str, rep: int, out: Path, memory: ExperienceStore
     except Exception as exc:
         row["error"] = f"{type(exc).__name__}: {exc}"[:300]
     row["cost_usd"] = round(row.get("input_tokens", 0) * PRICE_IN + row.get("output_tokens", 0) * PRICE_OUT, 5)
+    spent += row["cost_usd"]
     with (out / "results.jsonl").open("a") as f:
         f.write(json.dumps(row) + "\n")
     print(f"{config:26} {name:22} rep {rep} claimed={row.get('claimed')} hidden={row.get('hidden_passed')}/{row.get('hidden_total')}"
@@ -122,19 +130,24 @@ def memory_sequence(names: list[str], rep: int, out: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--dependency", choices=("pydantic", "numpy"), default="pydantic")
+    parser.add_argument("--group", choices=("pydantic", "numpy", "silent"), default="pydantic")
+    parser.add_argument("--budget", type=float, default=20.0, help="stop starting new runs after this many dollars")
+    parser.add_argument("--skip", nargs="*", default=[], help="applications that already have results")
     parser.add_argument("--configs", nargs="*", default=list(CONFIGS))
     parser.add_argument("--reps", type=int, default=3)
     parser.add_argument("--out", type=Path, default=ROOT / "results" / f"eval-{date.today()}")
     args = parser.parse_args()
-    fixtures, earlier = ([n for n in names if n.startswith(args.dependency)] for names in (HELD_OUT, DEVELOPMENT))
+    fixtures, earlier = ([n for n in names if n.startswith(args.group) and n not in args.skip] for names in (HELD_OUT, DEVELOPMENT))
+    global budget
+    budget = args.budget
     args.out.mkdir(parents=True)  # never mix results from two evaluations
     with ThreadPoolExecutor(8) as pool:
         jobs = [pool.submit(memory_sequence, [*earlier, *fixtures], rep, args.out)
                 for rep in range(args.reps) if "TraceLock" in args.configs]
         jobs += [pool.submit(run_one, config, name, rep, args.out)
-                 for config, options in CONFIGS.items() if config != "TraceLock" and config in args.configs
-                 for name in fixtures for rep in range(1 if options is None else args.reps)]
+                 for rep in range(args.reps) for name in fixtures  # one repeat at a time, so a budget stop stays balanced
+                 for config, options in CONFIGS.items()
+                 if config != "TraceLock" and config in args.configs and (options is not None or rep == 0)]
         for job in jobs:
             job.result()
 

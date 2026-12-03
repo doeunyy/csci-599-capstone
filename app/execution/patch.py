@@ -33,6 +33,7 @@ def build_patch(repo: Path, workspace: Path) -> bytes:
         old = original.get(rel, "")
         if new != old:
             changed[rel] = new
-            diff += difflib.unified_diff(old.splitlines(True), new.splitlines(True), f"a/{rel}", f"b/{rel}")
+            lines = difflib.unified_diff(old.splitlines(True), new.splitlines(True), f"a/{rel}" if rel in original else "/dev/null", f"b/{rel}")
+            diff += [x if x.endswith("\n") else f"{x}\n\\ No newline at end of file\n" for x in lines]
     tests = [rel for rel in changed if is_test(rel)]
     return json.dumps({"base_revision": revision(repo), "files": changed, "tests": tests, "diff": "".join(diff)}).encode()
