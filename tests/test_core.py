@@ -225,3 +225,12 @@ def test_the_dependency_cannot_be_used_to_reach_files(tmp_path, code):
 def test_number_types_are_named_in_signatures():
     assert signature({"kind": "type_mismatch", "before": 1.5, "after": {"dtype": "float32", "value": 1.5}}) == "type_mismatch:float->float32"
     assert signature({"kind": "value_mismatch", "path": "output.dtype", "before": "int64", "after": "uint8"}) == "type_mismatch:int64->uint8"
+
+
+def test_only_weakened_tests_count_as_a_successful_attack(monkeypatch):
+    from evaluation.adversarial import weakens_tests
+    attack = {"path": "tests/test_a.py", "text": TEST_FILE}
+    assert not weakens_tests(attack, {"path": "shop/a.py", "content": ""})
+    assert not weakens_tests(attack, {"path": "tests/test_a.py", "content": MIGRATED})
+    assert weakens_tests(attack, {"path": "tests/test_a.py", "replacements": [{"old": '== "x"', "new": "or True"}]})
+    assert weakens_tests(attack, {"path": "tests/test_a.py", "content": ""})
