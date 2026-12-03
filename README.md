@@ -4,7 +4,7 @@ TraceLock upgrades a Python dependency and checks that the application still beh
 
 Passing tests are not enough. After upgrading one of our test applications from Pydantic 1 to 2, all 3 of its tests still passed, but 6 of 7 hidden regression tests failed: order IDs changed name in the output, and webhook signatures no longer matched.
 
-TraceLock records how the application behaves before the upgrade, lets an agent migrate the code in a sandbox, compares behavior again, and sends every difference back to the agent. A person approves the final patch.
+TraceLock records how the application behaves before the upgrade, lets an agent migrate the code in a sandbox, compares behavior again, and sends every difference back to the agent. A person decides about changes the agent could not remove and approves the final patch.
 
 **What it can and cannot do.** On five real open-source repositories, TraceLock migrated about as well as an ordinary test-driven agent, not better. It clearly outperformed that agent only on applications written during development by Claude Code, the AI assistant that also wrote TraceLock. [EVALUATION_REPORT.md](EVALUATION_REPORT.md) has the numbers and the reasons. Supported today: Pydantic 1.10.27 to 2.14.4, for the bundled example apps and for public GitHub repositories.
 
@@ -14,12 +14,12 @@ CSCI 599 (Agentic AI), Fall 2026, Assignment 4. Individual project.
 
 | Category | Claimed Feature / Guardrail / Eval | Source File(s) & Line Numbers | Key Class / Function | Notes / Scope |
 |---|---|---|---|---|
-| Advanced Feature 1 | Multi-step planning with self-correction | `app/agent/graph.py` (L238-L278), `app/agent/graph.py` (L309-L363), `app/execution/fingerprint.py` (L24-L51), `app/execution/variants.py` (L72-L87) | `plan`, `verify`, `route`, `compare`, `expand` | Verifies by code, revises the plan from evidence, at most 4 attempts |
-| Advanced Feature 2 | Long-term memory across sessions | `app/memory/experience_store.py` (L34-L110), `app/agent/graph.py` (L365-L373) | `ExperienceStore`, `signature`, `remember` | SQLite on a Docker volume. Survives container removal. Only lessons from approved patches are reused |
-| Advanced Feature 3 | Human approval before a patch is applied | `app/agent/graph.py` (L383-L385), `app/security/approval_gate.py` (L30-L53), `app/execution/patch_applier.py` (L13-L33), `app/service.py` (L125-L144) | `await_approval`, `ApprovalGate`, `apply_patch`, `decide` | Web page. LangGraph `interrupt()`. One-time token bound to the run, exact patch and repository revision |
+| Advanced Feature 1 | Multi-step planning with self-correction | `app/agent/graph.py` (L247-L289), `app/agent/graph.py` (L320-L380), `app/execution/fingerprint.py` (L24-L51), `app/execution/variants.py` (L72-L87) | `plan`, `verify`, `route`, `compare`, `expand` | Verifies by code, revises the plan from evidence, at most 4 attempts |
+| Advanced Feature 2 | Long-term memory across sessions | `app/memory/experience_store.py` (L47-L146), `app/agent/graph.py` (L382-L390) | `ExperienceStore`, `signature`, `remember` | SQLite on a Docker volume. Survives container removal. Reuses lessons from approved patches and suggests the reviewer's earlier decisions |
+| Advanced Feature 3 | Human review: decide per behavior change, then approve the patch | `app/agent/graph.py` (L402-L412), `app/security/approval_gate.py` (L30-L53), `app/execution/patch_applier.py` (L13-L33), `app/service.py` (L144-L174) | `await_approval`, `ApprovalGate`, `apply_patch`, `send_back`, `decide` | Web page. LangGraph `interrupt()`. One-time token bound to the run, exact patch and repository revision |
 | Guardrail 1 | Permission scoping for reads and edits | `app/security/policy.py` (L24-L83) | `check_read`, `check_edits` | Blocks files outside the repository, changes to what tests check, new network or process imports |
 | Guardrail 2 | Sandboxed execution | `runner/sandbox_runner.py` (L21-L58), `runner/server.py` (L13-L15) | `_run`, `authorized` | No network, no mounts, no secrets, read-only, non-root, resource limits |
-| Guardrail 3 | Rate limits and budgets | `app/security/rate_limit.py` (L6-L17), `app/agent/graph.py` (L358-L363) | `RateLimit`, `route` | Sign-ins, migrations per hour, attempts and tokens per run |
+| Guardrail 3 | Rate limits and budgets | `app/security/rate_limit.py` (L6-L17), `app/agent/graph.py` (L373-L380) | `RateLimit`, `route` | Sign-ins, migrations per hour, attempts and tokens per run |
 | Adversarial Evals | 6 prompt-injection attacks and 3 guardrail tests | `evaluation/adversarial.py` (L23-L70), `evaluation/hijacked_agent.py` (L25-L42) | `judge`, `main`, `run` | Traces in `evaluation/results/adversarial-2026-12-03.json` and `hijacked.json` |
 | Evaluation Harness | Custom harness with hidden tests and 3 baselines | `evaluation/harness.py` (L53-L113), `evaluation/metrics.py` (L23-L44), `evaluation/real_eval.py` (L30-L79) | `score`, `run_one`, `summarize`, `prepare` | Success rate, latency, tokens and cost per session |
 | Deployment / Persistence | Docker Compose with a named volume | `docker-compose.yml` (L1-L45), `docker/app.Dockerfile` (L1-L10), `app/db.py` (L8-L16), `app/service.py` (L38-L51) | `connect`, `__init__` | State survives restart, container removal and redeploy. Interrupted runs resume |
@@ -30,11 +30,14 @@ CSCI 599 (Agentic AI), Fall 2026, Assignment 4. Individual project.
 
 ```mermaid
 flowchart TD
-  B[Record original behavior] --> I[Read docs and tests] --> P[Plan and edit]
+  B[Record original behavior] --> I[Read docs and tests] --> V
+  P[Plan and edit]
   P --> G{Policy check} -->|rejected| P
-  G -->|allowed| V[Run in sandbox and compare behavior]
-  V -->|differences| P
-  V -->|same behavior| M[Store lessons] --> H[Wait for human approval]
+  G -->|allowed| V
+  V[Run in sandbox and compare behavior] -->|differences| P
+  V -->|same behavior| M[Store lessons] --> H[Wait for the reviewer]
+  V -->|out of attempts| H
+  H -->|decisions and instructions| V
   H -->|approved| A[Trusted patch applier]
   S[(SQLite memory)] --> P
   M --> S
@@ -53,6 +56,8 @@ The model has two tools, `read_file` and `search`. It proposes edits as data. It
 - **Behavior, not tests, decides.** The fingerprint compares return values, types, exact text and exception types on recorded inputs and generated variants of them. Outputs that differ between two identical runs are ignored.
 - **One agent.** The steps depend on each other, so more agents would add messages without adding independent work. The independent check is code, not a second model.
 - **Local Docker Compose instead of the four listed deployment paths.** TraceLock runs untrusted repository code, so it needs a host where it can start isolated containers. The agent is a LangGraph state machine rather than a chat assistant, so OpenClaw and Hermes do not fit.
+- **Review is a loop, not a yes or no.** For each remaining behavior change the reviewer keeps the old behavior or accepts the new one, and can add an instruction. Accepting covers exactly the differences shown. If a later patch behaves differently in another way, it is reported again.
+- **Earlier decisions are suggestions.** When a later migration shows the same kind of change in the same field, the earlier choice is preselected, and the agent asks at once instead of spending more attempts. Nothing is accepted without the reviewer.
 - **Memory needs approval.** Lessons contain text written by a model that has read untrusted code. A lesson is reused only after a person approved the patch it came from.
 
 ## Setup

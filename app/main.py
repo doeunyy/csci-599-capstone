@@ -120,6 +120,16 @@ def decide(run_id: str, token: str = Form(), decision: str = Form(), tests_confi
     return RedirectResponse(f"/runs/{run_id}", 303)
 
 
+@app.post("/runs/{run_id}/revision", dependencies=[Depends(reviewer)])
+async def send_back(request: Request, run_id: str):
+    if not starts.allow():
+        raise RequestError("hourly migration limit reached")
+    form = await request.form()
+    choices = {k.removeprefix("change_"): str(v) for k, v in form.items() if k.startswith("change_")}
+    service.send_back(run_id, str(form.get("token", "")), choices, str(form.get("instruction", "")))
+    return RedirectResponse(f"/runs/{run_id}", 303)
+
+
 @app.get("/memory", response_class=HTMLResponse, dependencies=[Depends(reviewer)])
 def memory_page(request: Request):
-    return templates.TemplateResponse(request, "memory.html", {"lessons": service.memory.all()})
+    return templates.TemplateResponse(request, "memory.html", {"lessons": service.memory.all(), "decisions": service.memory.decisions()})

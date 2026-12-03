@@ -99,16 +99,19 @@ class Service:
         self.pool.submit(self._execute, run_id, project)
         return run_id
 
+    def _spec(self, project: str) -> dict:
+        return json.loads((self.projects / project / "fixture.json").read_text())
+
     def _migration(self, run_id: str, project: str) -> Migration:
         root = self.projects / project
         run_dir = self.runs / run_id
-        return Migration(root / "repo", json.loads((root / "fixture.json").read_text()),
+        return Migration(root / "repo", self._spec(project),
                          json.loads((root / "corpus.json").read_text()), run_dir, self.memory,
                          (run_dir / "notes.txt").read_text())
 
-    def _execute(self, run_id: str, project: str) -> None:
+    def _execute(self, run_id: str, project: str, command: Command | None = None) -> None:
         try:
-            self._set_status(run_id, self._migration(run_id, project).run(self.db_path))
+            self._set_status(run_id, self._migration(run_id, project).run(self.db_path, command))
         except Exception as exc:  # surface any failure to the user instead of leaving the run "running"
             self._set_status(run_id, "error", f"{type(exc).__name__}: {exc}"[:500])
 
@@ -120,17 +123,44 @@ class Service:
         token = None
         if run["status"] in REVIEWABLE and revision(self.projects / run["project"] / "repo") == patch["base_revision"]:
             token = self.gate.issue(run_id, sha, patch["base_revision"])
-        return {"diff": patch["diff"], "sha256": sha, "token": token, "tests": patch.get("tests", [])}
+        return {"diff": patch["diff"], "sha256": sha, "token": token, "tests": patch.get("tests", []), "changes": self._changes(run)}
 
-    def decide(self, run_id: str, token: str, approve: bool, tests_confirmed: bool = False) -> None:
+    def _changes(self, run: dict) -> list[dict]:
+        """Remaining behavior changes the reviewer can decide on, with their earlier choice as a suggestion."""
+        path = self.runs / run["id"] / "best.json"
+        if run["status"] != "needs_review" or not path.exists():
+            return []
+        earlier = self.memory.earlier_decisions(self._spec(run["project"]))
+        return [{**c, "earlier": earlier.get(c["id"])} for c in json.loads(path.read_text())]
+
+    def _redeem(self, run_id: str, token: str) -> tuple[dict, str]:
         run = self.get_run(run_id)
         if run["status"] not in REVIEWABLE:
             raise RequestError("this run is not awaiting approval")
-        repo, patch_file = self.projects / run["project"] / "repo", self.runs / run_id / "patch.json"
-        sha = hashlib.sha256(patch_file.read_bytes()).hexdigest()
-        if approve and json.loads(patch_file.read_bytes()).get("tests") and not tests_confirmed:
+        sha = hashlib.sha256((self.runs / run_id / "patch.json").read_bytes()).hexdigest()
+        self.gate.redeem(token, run_id, sha, revision(self.projects / run["project"] / "repo"))
+        return run, sha
+
+    def send_back(self, run_id: str, token: str, choices: dict[str, str], instruction: str) -> None:
+        """The agent continues: it leaves accepted changes alone, removes the others and follows the instruction."""
+        changes = self._changes(self.get_run(run_id))
+        run, _ = self._redeem(run_id, token)
+        accepted = [c for c in changes if choices.get(c["id"]) == "accept"]
+        kept = [c for c in changes if c not in accepted]
+        spec = self._spec(run["project"])
+        self.memory.decide(spec, run["project"], accepted, "accept")
+        self.memory.decide(spec, run["project"], kept, "keep")
+        self._set_status(run_id, "running")
+        self.pool.submit(self._execute, run_id, run["project"], Command(resume={
+            "accepted": [[c["text"], c["field"]] for c in accepted], "kept": [[c["text"], c["field"]] for c in kept],
+            "differences": [d for c in accepted for d in c["differences"]], "instruction": instruction.strip()[:1000]}))
+
+    def decide(self, run_id: str, token: str, approve: bool, tests_confirmed: bool = False) -> None:
+        patch_file = self.runs / run_id / "patch.json"
+        if approve and patch_file.exists() and json.loads(patch_file.read_bytes()).get("tests") and not tests_confirmed:
             raise RequestError("this patch changes tests: confirm that you reviewed them")
-        self.gate.redeem(token, run_id, sha, revision(repo))
+        run, sha = self._redeem(run_id, token)
+        repo = self.projects / run["project"] / "repo"
         migration = self._migration(run_id, run["project"])  # before applying: the workspace must already exist
         if approve:
             try:

@@ -30,6 +30,19 @@ CREATE TABLE IF NOT EXISTS experiences (
     created_at REAL NOT NULL
 )"""
 
+DECISIONS = """
+CREATE TABLE IF NOT EXISTS decisions (
+    change_id TEXT NOT NULL,
+    dependency TEXT NOT NULL,
+    from_version TEXT NOT NULL,
+    to_version TEXT NOT NULL,
+    change TEXT NOT NULL,
+    choice TEXT NOT NULL,
+    project TEXT NOT NULL,
+    created_at REAL NOT NULL,
+    PRIMARY KEY (change_id, dependency, from_version, to_version)
+)"""
+
 
 def signature(drift: dict) -> str:
     """Name a kind of failure independently of the application it occurred in."""
@@ -37,6 +50,8 @@ def signature(drift: dict) -> str:
     if drift["kind"] == "exception_change":
         codes = sorted(set(re.findall(r"\[type=(\w+)", after.get("detail", ""))))
         return f"exception:{before['exception']}->{after['exception']}:{''.join(codes[:1])}"
+    if drift["kind"] == "type_mismatch":
+        return f"type_mismatch:{type(before).__name__}->{type(after).__name__}".replace("NoneType", "None")
     if drift["kind"] == "value_mismatch" and isinstance(before, str):
         try:
             if json.loads(before) == json.loads(after):
@@ -64,9 +79,11 @@ class ExperienceStore:
         self.path = path
         with connect(path) as db:
             db.execute(SCHEMA)
+            db.execute(DECISIONS)
 
     def add(self, run_id: str, spec: dict, failed: str, fixes: dict[str, str], patterns: set[str]) -> None:
         with connect(self.path) as db:
+            db.execute("DELETE FROM experiences WHERE run_id=?", (run_id,))  # a run that continued after review
             db.executemany(
                 "INSERT INTO experiences (run_id, dependency, from_version, to_version, failure_signature,"
                 " failed_strategy, successful_strategy, code_patterns, created_at) VALUES (?,?,?,?,?,?,?,?,?)",
@@ -104,6 +121,25 @@ class ExperienceStore:
     def set_review(self, run_id: str, review: str) -> None:
         with connect(self.path) as db:
             db.execute("UPDATE experiences SET review=? WHERE run_id=?", (review, run_id))
+
+    def decide(self, spec: dict, project: str, changes: list[dict], choice: str) -> None:
+        """Remember what the reviewer chose. The latest choice for a kind of change and field counts."""
+        with connect(self.path) as db:
+            db.executemany("INSERT OR REPLACE INTO decisions VALUES (?,?,?,?,?,?,?,?)", [
+                (c["id"], spec["dependency"], spec["from_version"], spec["to_version"],
+                 c["text"] + (f" (field {c['field']})" if c["field"] else ""), choice, project, time.time()) for c in changes])
+
+    def decisions(self) -> list[dict]:
+        with connect(self.path) as db:
+            return [dict(r) for r in db.execute("SELECT * FROM decisions ORDER BY created_at DESC")]
+
+    def earlier_decisions(self, spec: dict) -> dict[str, dict]:
+        """Choices for the same upgrade. They are suggestions: only the reviewer can accept a change."""
+        version = ("dependency", "from_version", "to_version")
+        return {d["change_id"]: d for d in self.decisions() if all(d[k] == spec[k] for k in version)}
+
+    def accepted_before(self, spec: dict) -> set[str]:
+        return {i for i, d in self.earlier_decisions(spec).items() if d["choice"] == "accept"}
 
     def all(self) -> list[dict]:
         with connect(self.path) as db:

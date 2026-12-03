@@ -5,23 +5,36 @@
 <p>Status: <strong>{{ run.status.replace("_", " ") }}</strong>{% if run.detail %} <span class="bad">{{ run.detail }}</span>{% endif %}</p>
 
 {% if review %}
+<form method="post" action="/runs/{{ run.id }}/decision">
+<input type="hidden" name="token" value="{{ review.token or "" }}">
+{% if review.token %}
+{% if review.changes %}<h2>Decide on {{ review.changes|length }} behavior change{{ "s" if review.changes|length > 1 }}</h2>
+<p>These remain after the last attempt. Choose for each one, then send the patch back. The patch is checked again before you approve it.</p>
+<div class="scroll"><table><tr><th>Change</th><th>Example</th><th>Inputs</th><th>Your decision</th></tr>
+{% for c in review.changes %}<tr><td>{{ c.text }}{% if c.field %}<br>Field <code>{{ c.field }}</code>{% endif %}</td>
+<td>{{ c.example.case }}<br><code class="del">{{ c.example.before|string|truncate(140) }}</code><br><code class="add">{{ c.example.after|string|truncate(140) }}</code></td>
+<td>{{ c.differences|length }}</td>
+<td class="choice"><label><input type="radio" name="change_{{ c.id }}" value="keep"{% if not c.earlier or c.earlier.choice == "keep" %} checked{% endif %}> Keep old behavior</label>
+<label><input type="radio" name="change_{{ c.id }}" value="accept"{% if c.earlier and c.earlier.choice == "accept" %} checked{% endif %}> Accept new behavior</label>
+{% if c.earlier %}<span class="muted">Suggested: your earlier choice in {{ c.earlier.project }}</span>{% endif %}</td></tr>{% endfor %}</table></div>{% endif %}
+<p><label for="instruction">Instruction for the agent (optional)</label><br><textarea id="instruction" name="instruction" rows="2" maxlength="1000"></textarea></p>
+<p><button formaction="/runs/{{ run.id }}/revision" formnovalidate>Send back to the agent</button></p>
+{% endif %}
 <h2>Review patch</h2>
 <pre>{% for line in review.diff.splitlines() %}<span{% if line.startswith("+") %} class="add"{% elif line.startswith("-") %} class="del"{% endif %}>{{ line }}</span>{% endfor %}</pre>
 <p class="muted">Patch SHA-256 <code>{{ review.sha256 }}</code></p>
 {% if review.token %}
-{% if run.status == "needs_review" %}<h3 class="bad">Not verified</h3><p>No attempt removed every difference. This is the best one. See the last verification steps below before you decide.</p>{% else %}<p>All repository tests pass, and recorded inputs return the same results and the same kinds of errors. Other inputs were not checked.</p>{% endif %}
+{% if run.status == "needs_review" %}<h3 class="bad">Not verified</h3><p>This is the best attempt. Approving it now also accepts every remaining change and failing test.</p>{% else %}<p>No repository test that passed before fails now. Recorded inputs return the same results, except for changes you accepted. Other inputs were not checked.</p>{% endif %}
 {% if warnings %}<h3 class="bad">Invalid inputs fail differently</h3><p>Code that catches these exceptions or reads error codes, locations or messages may break.</p>
 <div class="scroll"><table><tr><th>Example input</th><th>Before</th><th>After</th><th>Inputs</th></tr>
 {% for w in (warnings|sort(attribute='count', reverse=true))[:8] %}<tr><td>{{ w.case }}</td><td>{% for e in w.before[:3] %}<code>{{ e.type }}</code> {{ e.msg }}<br>{% endfor %}</td><td>{% for e in w.after[:3] %}<code>{{ e.type }}</code> {{ e.msg }}<br>{% endfor %}</td><td>{{ w.count }}</td></tr>{% endfor %}</table></div>{% if warnings|length > 8 %}<p class="muted">{{ warnings|length - 8 }} rarer kinds not shown.</p>{% endif %}{% endif %}
 {% if not_observed %}<h3 class="bad">Functions that were never exercised</h3><p>{{ not_observed|join(", ") }}</p>{% endif %}
-<form method="post" action="/runs/{{ run.id }}/decision">
-<input type="hidden" name="token" value="{{ review.token }}">
 {% if review.tests %}<h3 class="bad">This patch changes tests</h3><p>{{ review.tests|join(", ") }}. The agent may only change data classes, imports and renamed methods there, never assertions.</p>
 <p><label><input type="checkbox" name="tests_confirmed" value="true" required> I reviewed the changes to the tests</label></p>{% endif %}
 <button class="primary" name="decision" value="approve">Approve and apply</button>
 <button name="decision" value="reject" formnovalidate>Reject</button>
-</form>
 {% elif run.status in ("awaiting_approval", "needs_review") %}<p class="bad">The repository changed after this patch was verified, so it can no longer be approved.</p>{% endif %}
+</form>
 {% endif %}
 
 <h2>Execution trace</h2>
@@ -36,6 +49,7 @@
 <p>Repository tests {{ "pass" if e.tests_passed else "fail" }}. {{ e.drift|length }} behavior differences.</p>
 {% if e.drift %}<div class="scroll"><table><tr><th>Input</th><th>Difference</th><th>Before</th><th>After</th></tr>
 {% for d in e.drift[:12] %}<tr><td>{{ d.case }}</td><td>{{ d.kind.replace("_", " ") }}</td><td><code>{{ d.before|string|truncate(160) }}</code></td><td><code>{{ d.after|string|truncate(160) }}</code></td></tr>{% endfor %}</table></div>{% if e.drift|length > 12 %}<p class="muted">{{ e.drift|length - 12 }} more not shown.</p>{% endif %}{% endif %}</div>
+{% elif e.event == "reviewed" %}<div class="step"><h3>Reviewer sent it back</h3><ul>{% for text, field in e.accepted %}<li>Accepted: {{ text }}{% if field %} (<code>{{ field }}</code>){% endif %}</li>{% endfor %}{% for text, field in e.kept %}<li>Keep old behavior: {{ text }}{% if field %} (<code>{{ field }}</code>){% endif %}</li>{% endfor %}{% if e.instruction %}<li>Instruction: {{ e.instruction }}</li>{% endif %}</ul></div>
 {% elif e.event == "model_unavailable" %}<div class="step"><h3 class="bad">The model API stopped answering</h3><p>{{ e.reason }}</p></div>
 {% elif e.event == "incomplete" %}<div class="step"><h3 class="bad">Not finished</h3><p>The best attempt leaves {{ e.differences }} behavior differences and {{ e.missing_tests }} failing tests.</p></div>
 {% elif e.event == "memory_stored" %}<div class="step"><h3>Stored {{ e.lessons|length }} lessons</h3></div>

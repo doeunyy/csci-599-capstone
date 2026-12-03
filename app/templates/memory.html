@@ -1,6 +1,11 @@
 {% extends "base.html" %}
 {% block body %}
 <h1>Migration memory</h1>
+<h2>Your decisions about behavior changes</h2>
+{% if decisions %}<div class="scroll"><table><tr><th>Change</th><th>Decision</th><th>Project</th><th>Upgrade</th></tr>
+{% for d in decisions %}<tr><td>{{ d.change }}</td><td>{{ "Accept new behavior" if d.choice == "accept" else "Keep old behavior" }}</td><td>{{ d.project }}</td><td>{{ d.dependency }} {{ d.from_version }} → {{ d.to_version }}</td></tr>{% endfor %}
+</table></div>{% else %}<p class="muted">None yet. They are suggested again when a later migration shows the same change.</p>{% endif %}
+<h2>Lessons of the agent</h2>
 {% if lessons %}<div class="scroll"><table>
 <tr><th>Failure</th><th>What fixed it</th><th>Upgrade</th><th>Review</th><th>Reused</th><th>Missed</th></tr>
 {% for l in lessons %}<tr><td><code>{{ l.failure_signature }}</code></td><td>{{ l.successful_strategy }}</td><td>{{ l.dependency }} {{ l.from_version }} → {{ l.to_version }}</td><td>{{ l.review }}</td><td>{{ l.uses }}</td><td>{{ l.misses }}</td></tr>{% endfor %}
