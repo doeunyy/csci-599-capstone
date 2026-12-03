@@ -1,8 +1,11 @@
 import pytest
 
-from app.execution.fingerprint import compare, error_detail_changes
+from app.execution.fingerprint import compare, error_changes, split_drift
 from app.execution.coverage import synthesize, uncovered
+from app.execution.manifest import upgrade
 from app.execution.variants import expand
+from runner.sandbox_runner import image
+from app.importer import ImportRefused, import_repository, requirements
 from app.security.policy import PolicyViolation, check_edits, check_read
 
 SOURCES = {"shop/service.py": "import hashlib\nfrom shop.models import Order"}
@@ -80,5 +83,47 @@ def test_changed_error_details_warn_but_do_not_block():
     def failing(code):
         return {"c": {**obs(exception="ValidationError"), "errors": [{"loc": ["a"], "type": code, "msg": "m"}]}}
     assert compare(failing("value_error.str.regex"), failing("string_pattern_mismatch")) == []
-    assert error_detail_changes(failing("value_error.str.regex"), failing("string_pattern_mismatch"))[0]["count"] == 1
-    assert error_detail_changes(failing("same"), failing("same")) == []
+    assert error_changes(failing("value_error.str.regex"), failing("string_pattern_mismatch"), [])[0]["count"] == 1
+    assert error_changes(failing("same"), failing("same"), []) == []
+
+
+def test_variants_also_change_keyword_arguments():
+    cases = expand([{"id": "a", "call": "m:C", "args": [], "kwargs": {"n": 2}}])
+    assert {"n": "2"} in [c["kwargs"] for c in cases] and {} in [c["kwargs"] for c in cases[1:]]
+
+
+@pytest.mark.parametrize("before, after", [
+    ("pydantic==1.10.27\n", "pydantic==2.14.4\n"),
+    ('dependencies = ["pydantic~=1.0"]', 'dependencies = ["pydantic>=2.0"]'),
+    ('"pydantic[email]>=1.8,<2", "pydantic-settings>=1"', '"pydantic[email]>=2.0", "pydantic-settings>=1"'),
+    ('pydantic = "^1.9"\n', 'pydantic = ">=2.0"\n'),
+])
+def test_version_limit_is_raised(before, after):
+    assert upgrade({"pyproject.toml": before}, "pydantic", "2.14.4") == {"pyproject.toml": after}
+    assert upgrade({"pyproject.toml": after}, "pydantic", "2.14.4") == {}
+
+
+@pytest.mark.parametrize("requirement", ["--index-url=http://x", "evil @ https://x/y.whl", "a;b", "../x", "$(id)", "a b"])
+def test_environment_requirements_cannot_inject(requirement):
+    with pytest.raises(ValueError):
+        image({"dependency": "pydantic", "version": "2.14.4", "requirements": [requirement]})
+
+
+def test_only_changes_to_working_inputs_block():
+    before = {"worked": obs(1), "variant": obs(exception="TypeError"), "recorded": obs(exception="ValidationError")}
+    after = {"worked": obs(exception="ValidationError"), "variant": obs(1), "recorded": obs(1)}
+    blocking, warning = split_drift(compare(before, after), before, {"worked", "recorded"})
+    assert [d["case"] for d in blocking] == ["worked", "recorded"] and [d["case"] for d in warning] == ["variant"]
+    assert error_changes(before, after, warning)[0]["after"][0]["type"] == "accepted"
+
+
+def test_requirements_come_from_the_repository_without_urls_or_the_dependency_itself():
+    files = {"pyproject.toml": '[project]\ndependencies = ["pydantic~=1.0", "attrs>=20", "x @ https://evil/x.whl"]\n'
+                               '[project.optional-dependencies]\ntest = ["pytest", "shapely"]\ndocs = ["mkdocs"]'}
+    assert requirements(files) == ["attrs>=20", "shapely"]
+
+
+@pytest.mark.parametrize("url", ["https://evil.example/a/b", "https://github.com/a/b/../../c", "file:///etc", "https://github.com@evil/a/b"])
+def test_only_github_repositories_can_be_imported(tmp_path, url):
+    with pytest.raises(ImportRefused):
+        import_repository(url, "", tmp_path)

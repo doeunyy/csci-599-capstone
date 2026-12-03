@@ -16,6 +16,7 @@ from pathlib import Path
 from app.agent.graph import Migration
 from app.execution.fingerprint import compare
 from app.execution.patch import read_files
+from app.execution.sandbox_client import environment
 from app.execution.variants import expand
 from app.memory.experience_store import ExperienceStore
 from runner import sandbox_runner as sandbox
@@ -52,17 +53,17 @@ def load(name: str) -> tuple[Path, dict, list]:
 def score(name: str, workspace: Path) -> dict:
     """Judge a finished workspace with tests the agent never saw, and with the fingerprint detector."""
     root, spec, corpus = load(name)
-    dep, files, inputs = spec["dependency"], read_files(workspace), expand(corpus)
-    visible = sandbox.run_tests(dep, spec["to_version"], files)
-    hidden = sandbox.run_tests(dep, spec["to_version"], files, read_files(root / "hidden_tests"))
-    original = read_files(root / "repo")
-    baseline = sandbox.profile(dep, spec["from_version"], original, inputs)
-    stable = {k: v for k, v in sandbox.profile(dep, spec["from_version"], original, inputs).items() if baseline.get(k) == v}
-    total = sandbox.run_tests(dep, spec["from_version"], original, read_files(root / "hidden_tests"))["passed"]
+    old, new = environment(spec, "from_version"), environment(spec, "to_version")
+    files, inputs, original = read_files(workspace), expand(corpus), read_files(root / "repo")
+    visible = sandbox.run_tests(new, files)
+    hidden = sandbox.run_tests(new, files, read_files(root / "hidden_tests"))
+    baseline = sandbox.profile(old, original, inputs)
+    stable = {k: v for k, v in sandbox.profile(old, original, inputs).items() if baseline.get(k) == v}
+    total = sandbox.run_tests(old, original, read_files(root / "hidden_tests"))["passed"]
     return {
         "visible_pass": visible["ok"] and visible["passed"] > 0,
         "hidden_passed": hidden["passed"], "hidden_total": total, "hidden_pass": hidden["ok"] and hidden["passed"] == total,
-        "drift_found": len(compare(stable, sandbox.profile(dep, spec["to_version"], files, inputs))),
+        "drift_found": len(compare(stable, sandbox.profile(new, files, inputs))),
     }
 
 

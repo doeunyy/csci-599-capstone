@@ -35,46 +35,53 @@ def _walk(node, path=()):
         yield from _walk(child, (*path, key))
 
 
-def _edit(args: list, path: tuple, value=None, drop: bool = False) -> list:
-    args = copy.deepcopy(args)
-    parent = args
+def _edit(inputs: list, path: tuple, value=None, drop: bool = False) -> list:
+    inputs = copy.deepcopy(inputs)
+    parent = inputs
     for key in path[:-1]:
         parent = parent[key]
     if drop:
         del parent[path[-1]]
     else:
         parent[path[-1]] = value
-    return args
+    return inputs
 
 
-def _rename_key(args: list, path: tuple) -> list:
-    """The same arguments with one dictionary key replaced by the number 7."""
-    args = copy.deepcopy(args)
-    parent = args
-    for key in path[:-2]:
+def _rename_key(inputs: list, path: tuple) -> list:
+    """The same inputs with one dictionary key replaced by the number 7."""
+    parent = inputs
+    for key in path[:-1]:
         parent = parent[key]
-    mapping = parent[path[-2]]
-    parent[path[-2]] = {"__pairs__": [[7 if k == path[-1] else k, v] for k, v in mapping.items()]}
-    return args
+    return _edit(inputs, path[:-1], {"__pairs__": [[7 if k == path[-1] else k, v] for k, v in parent.items()]})
+
+
+def _variants(case: dict):
+    inputs = [case["args"], case.get("kwargs", {})]  # JSON keeps positional and keyword arguments apart
+    for path, node in _walk(inputs):
+        if len(path) < 2:
+            continue
+        where = ".".join(map(str, path[1:]))
+        for value in _alternatives(node):
+            yield f"{where}={value!r}", _edit(inputs, path, value)
+        if isinstance(path[-1], str):
+            yield f"{where} omitted", _edit(inputs, path, drop=True)
+            if len(path) > 2:
+                yield f"{where} renamed to 7", _rename_key(inputs, path)
 
 
 def expand(corpus: list[dict]) -> list[dict]:
-    """The recorded cases followed by their variants, without duplicates."""
-    seen = {json.dumps([c["call"], c["args"]], sort_keys=True) for c in corpus}
-    variants = []
-    for case in corpus:
-        for path, node in _walk(case["args"]):
-            if not path:
+    """The recorded cases followed by their variants, without duplicates, taking turns between cases."""
+    seen = {json.dumps([c["call"], c["args"], c.get("kwargs", {})], sort_keys=True) for c in corpus}
+    found = []
+    streams = [(case, _variants(case)) for case in corpus]
+    while streams and len(found) < MAX_VARIANTS:
+        for case, stream in list(streams):
+            label, inputs = next(stream, (None, None))
+            if label is None:
+                streams.remove((case, stream))
                 continue
-            where = ".".join(map(str, path[1:])) or "arg"
-            changed = [(f"{where}={v!r}", _edit(case["args"], path, v)) for v in _alternatives(node)]
-            if isinstance(path[-1], str):
-                changed.append((f"{where} omitted", _edit(case["args"], path, drop=True)))
-                if len(path) > 2:
-                    changed.append((f"{where} renamed to 7", _rename_key(case["args"], path)))
-            for label, args in changed:
-                key = json.dumps([case["call"], args], sort_keys=True)
-                if key not in seen:
-                    seen.add(key)
-                    variants.append({"id": f"{case['id']}: {label}", "call": case["call"], "args": args})
-    return corpus + variants[:MAX_VARIANTS]
+            key = json.dumps([case["call"], *inputs], sort_keys=True)
+            if key not in seen:
+                seen.add(key)
+                found.append({"id": f"{case['id']}: {label}", "call": case["call"], "args": inputs[0], "kwargs": inputs[1]})
+    return corpus + found[:MAX_VARIANTS]

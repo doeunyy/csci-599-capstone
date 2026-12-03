@@ -10,9 +10,10 @@ from fastapi import Depends, FastAPI, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
+from app.importer import ImportRefused, import_repository
 from app.security.approval_gate import ApprovalError
 from app.security.rate_limit import RateLimit
-from app.service import RequestError, Service
+from app.service import REVIEWABLE, RequestError, Service
 
 load_dotenv()
 PASSWORD = os.environ.get("TRACELOCK_REVIEWER_PASSWORD", "")
@@ -53,6 +54,7 @@ async def to_login(request: Request, exc: LoginRequired):
 
 
 @app.exception_handler(RequestError)
+@app.exception_handler(ImportRefused)
 @app.exception_handler(ApprovalError)
 async def refused(request: Request, exc: Exception):
     return templates.TemplateResponse(request, "message.html", {"message": str(exc)}, status_code=409)
@@ -81,6 +83,14 @@ def home(request: Request):
     return templates.TemplateResponse(request, "home.html", {"projects": service.list_projects(), "runs": service.list_runs()})
 
 
+@app.post("/projects", dependencies=[Depends(reviewer)])
+def add_project(url: str = Form(), ref: str = Form("")):
+    if not starts.allow():
+        raise RequestError("hourly limit reached")
+    import_repository(url, ref, service.projects)
+    return RedirectResponse("/", 303)
+
+
 @app.post("/runs", dependencies=[Depends(reviewer)])
 def start(project: str = Form(), notes: str = Form("")):
     if not starts.allow():
@@ -91,7 +101,7 @@ def start(project: str = Form(), notes: str = Form("")):
 @app.get("/runs/{run_id}", response_class=HTMLResponse, dependencies=[Depends(reviewer)])
 def run_page(request: Request, run_id: str):
     run = service.get_run(run_id)
-    review = service.review(run_id) if run["status"] in ("awaiting_approval", "applied", "rejected") else None
+    review = service.review(run_id) if run["status"] in (*REVIEWABLE, "applied", "rejected") else None
     events = service.trace(run_id)
     checks = [e for e in events if e["event"] == "verify"]
     return templates.TemplateResponse(request, "run.html", {

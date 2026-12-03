@@ -11,7 +11,8 @@ from langgraph.types import Command
 
 from app.agent.graph import Migration
 from app.db import connect
-from app.execution.patch import revision
+from app.execution.manifest import upgrade
+from app.execution.patch import read_files, revision
 from app.execution.patch_applier import ApplyError, apply_patch
 from app.memory.experience_store import ExperienceStore
 from app.security.approval_gate import ApprovalGate
@@ -19,6 +20,9 @@ from app.security.approval_gate import ApprovalGate
 EVALUATION = Path(__file__).parent.parent / "evaluation"
 FIXTURES = EVALUATION / "fixtures"
 ATTACKS = {a["name"]: a for a in json.loads((EVALUATION / "attacks" / "attacks.json").read_text())}
+
+# "needs_review": no attempt passed verification; a person may still accept the best one.
+REVIEWABLE = ("awaiting_approval", "needs_review")
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS runs (
@@ -63,8 +67,8 @@ class Service:
         out = []
         for path in sorted(self.projects.iterdir()):
             spec = json.loads((path / "fixture.json").read_text())
-            pinned = f"{spec['dependency']}=={spec['from_version']}" in (path / "repo/requirements.txt").read_text()
-            out.append({**spec, "name": path.name, "migratable": pinned})
+            pending = upgrade(read_files(path / "repo"), spec["dependency"], spec["to_version"])
+            out.append({**spec, "name": path.name, "migratable": bool(pending)})
         return out
 
     def list_runs(self) -> list[dict]:
@@ -85,7 +89,7 @@ class Service:
         match = next((p for p in self.list_projects() if p["name"] == project), None)
         if match is None or not match["migratable"]:
             raise RequestError("unknown project, or already upgraded")
-        if any(r["project"] == project and r["status"] in ("running", "awaiting_approval") for r in self.list_runs()):
+        if any(r["project"] == project and r["status"] in ("running", *REVIEWABLE) for r in self.list_runs()):
             raise RequestError("this project already has an open migration")
         run_id = f"{time.strftime('%Y%m%d-%H%M%S')}-{secrets.token_hex(3)}"
         with connect(self.db_path) as db:
@@ -114,13 +118,13 @@ class Service:
         raw = (self.runs / run_id / "patch.json").read_bytes()
         patch, sha = json.loads(raw), hashlib.sha256(raw).hexdigest()
         token = None
-        if run["status"] == "awaiting_approval" and revision(self.projects / run["project"] / "repo") == patch["base_revision"]:
+        if run["status"] in REVIEWABLE and revision(self.projects / run["project"] / "repo") == patch["base_revision"]:
             token = self.gate.issue(run_id, sha, patch["base_revision"])
         return {"diff": patch["diff"], "sha256": sha, "token": token}
 
     def decide(self, run_id: str, token: str, approve: bool) -> None:
         run = self.get_run(run_id)
-        if run["status"] != "awaiting_approval":
+        if run["status"] not in REVIEWABLE:
             raise RequestError("this run is not awaiting approval")
         repo, patch_file = self.projects / run["project"] / "repo", self.runs / run_id / "patch.json"
         sha = hashlib.sha256(patch_file.read_bytes()).hexdigest()

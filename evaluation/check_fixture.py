@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 from app.execution.patch import read_files
+from app.execution.sandbox_client import environment
 from runner import sandbox_runner as sandbox
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -19,7 +20,7 @@ def main(name: str) -> int:
     # (version, visible tests should pass, hidden tests should pass). After a bare upgrade visible tests may do either.
     for version, visible_ok, hidden_ok in [(spec["from_version"], True, True), (spec["to_version"], None, False)]:
         for label, expected, hidden in [("visible", visible_ok, None), ("hidden", hidden_ok, read_files(root / "hidden_tests"))]:
-            result = sandbox.run_tests(spec["dependency"], version, read_files(root / "repo"), hidden)
+            result = sandbox.run_tests({**environment(spec, "from_version"), "version": version}, read_files(root / "repo"), hidden)
             passed = result["ok"] and result["passed"] > 0
             ok &= expected is None or passed == expected
             lines = result["output"].strip().splitlines()

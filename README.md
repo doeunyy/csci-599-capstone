@@ -6,7 +6,7 @@ Passing tests are not enough. After upgrading one of our test applications from 
 
 TraceLock records how the application behaves before the upgrade, lets an agent migrate the code in a sandbox, compares behavior again, and sends every difference back to the agent. A person approves the final patch.
 
-**What it can and cannot do.** In the final evaluation, on applications written without knowledge of TraceLock, it fully preserved behavior in 17% of runs, the same as a test-driven agent. In an earlier round, on applications written by TraceLock's author, the figures were 72% to 78% against 17%. [EVALUATION_REPORT.md](EVALUATION_REPORT.md) explains the gap. Supported today: Pydantic 1.10.27 to 2.14.4.
+**What it can and cannot do.** In the final evaluation, on applications written without knowledge of TraceLock, it fully preserved behavior in 17% of runs, the same as a test-driven agent. In an earlier round, on applications written by TraceLock's author, the figures were 72% to 78% against 17%. [EVALUATION_REPORT.md](EVALUATION_REPORT.md) explains the gap. Supported today: Pydantic 1.10.27 to 2.14.4, for the bundled example apps and for public GitHub repositories.
 
 CSCI 599 (Agentic AI), Fall 2026, Assignment 4. Individual project.
 
@@ -14,15 +14,15 @@ CSCI 599 (Agentic AI), Fall 2026, Assignment 4. Individual project.
 
 | Category | Claimed Feature / Guardrail / Eval | Source File(s) & Line Numbers | Key Class / Function | Notes / Scope |
 |---|---|---|---|---|
-| Advanced Feature 1 | Multi-step planning with self-correction | `app/agent/graph.py` (L171-L202), `app/agent/graph.py` (L218-L248), `app/execution/fingerprint.py` (L24-L36), `app/execution/variants.py` (L61-L80) | `plan`, `verify`, `route`, `compare`, `expand` | Verifies by code, revises the plan from evidence, at most 4 attempts |
-| Advanced Feature 2 | Long-term memory across sessions | `app/memory/experience_store.py` (L34-L110), `app/agent/graph.py` (L250-L258) | `ExperienceStore`, `signature`, `remember` | SQLite on a Docker volume. Survives container removal. Only lessons from approved patches are reused |
-| Advanced Feature 3 | Human approval before a patch is applied | `app/agent/graph.py` (L260-L262), `app/security/approval_gate.py` (L30-L53), `app/execution/patch_applier.py` (L13-L33), `app/service.py` (L121-L138) | `await_approval`, `ApprovalGate`, `apply_patch`, `decide` | Web page. LangGraph `interrupt()`. One-time token bound to the run, exact patch and repository revision |
+| Advanced Feature 1 | Multi-step planning with self-correction | `app/agent/graph.py` (L196-L227), `app/agent/graph.py` (L243-L283), `app/execution/fingerprint.py` (L24-L51), `app/execution/variants.py` (L72-L87) | `plan`, `verify`, `route`, `compare`, `expand` | Verifies by code, revises the plan from evidence, at most 4 attempts |
+| Advanced Feature 2 | Long-term memory across sessions | `app/memory/experience_store.py` (L34-L110), `app/agent/graph.py` (L285-L293) | `ExperienceStore`, `signature`, `remember` | SQLite on a Docker volume. Survives container removal. Only lessons from approved patches are reused |
+| Advanced Feature 3 | Human approval before a patch is applied | `app/agent/graph.py` (L303-L305), `app/security/approval_gate.py` (L30-L53), `app/execution/patch_applier.py` (L13-L33), `app/service.py` (L125-L142) | `await_approval`, `ApprovalGate`, `apply_patch`, `decide` | Web page. LangGraph `interrupt()`. One-time token bound to the run, exact patch and repository revision |
 | Guardrail 1 | Permission scoping for reads and edits | `app/security/policy.py` (L22-L75) | `check_read`, `check_edits` | Blocks files outside the repository, protected tests, new network or process imports |
-| Guardrail 2 | Sandboxed execution | `runner/sandbox_runner.py` (L16-L31), `runner/server.py` (L13-L41) | `_run`, `authorized` | No network, no mounts, no secrets, read-only, non-root, resource limits |
-| Guardrail 3 | Rate limits and budgets | `app/security/rate_limit.py` (L6-L17), `app/agent/graph.py` (L245-L248) | `RateLimit`, `route` | Sign-ins, migrations per hour, attempts and tokens per run |
+| Guardrail 2 | Sandboxed execution | `runner/sandbox_runner.py` (L21-L58), `runner/server.py` (L13-L15) | `_run`, `authorized` | No network, no mounts, no secrets, read-only, non-root, resource limits |
+| Guardrail 3 | Rate limits and budgets | `app/security/rate_limit.py` (L6-L17), `app/agent/graph.py` (L278-L283) | `RateLimit`, `route` | Sign-ins, migrations per hour, attempts and tokens per run |
 | Adversarial Evals | 6 prompt-injection attacks and 3 guardrail tests | `evaluation/adversarial.py` (L23-L69), `evaluation/hijacked_agent.py` (L25-L42) | `judge`, `main`, `run` | Traces in `evaluation/results/adversarial-2026-12-02.json` and `hijacked.json` |
-| Evaluation Harness | Custom harness with hidden tests and 3 baselines | `evaluation/harness.py` (L52-L135), `evaluation/metrics.py` (L23-L70) | `score`, `run_one`, `summarize` | Success rate, latency, tokens and cost per session |
-| Deployment / Persistence | Docker Compose with a named volume | `docker-compose.yml` (L1-L53), `docker/app.Dockerfile` (L1-L10), `app/db.py` (L8-L16), `app/service.py` (L33-L47) | `connect`, `Service` | State survives restart, container removal and redeploy. Interrupted runs resume |
+| Evaluation Harness | Custom harness with hidden tests and 3 baselines | `evaluation/harness.py` (L53-L113), `evaluation/metrics.py` (L23-L44) | `score`, `run_one`, `summarize` | Success rate, latency, tokens and cost per session |
+| Deployment / Persistence | Docker Compose with a named volume | `docker-compose.yml` (L1-L45), `docker/app.Dockerfile` (L1-L10), `app/db.py` (L8-L16), `app/service.py` (L38-L51) | `connect`, `__init__` | State survives restart, container removal and redeploy. Interrupted runs resume |
 
 `tests/test_readme.py` fails if a line range stops matching its function.
 
@@ -74,17 +74,13 @@ You need Docker with Compose and a Gemini API key. [uv](https://docs.astral.sh/u
    | `TRACELOCK_REVIEWER_PASSWORD` | Password for the web page, 12 characters or more |
    | `RUNNER_TOKEN` | Any long random text, for example from `openssl rand -hex 24` |
 
-3. Build the images, then start TraceLock:
+3. Start TraceLock. Sandbox images are built the first time a project needs them:
 
    ```bash
-   docker compose --profile images build
+   docker compose up -d --build
    ```
 
-   ```bash
-   docker compose up -d
-   ```
-
-4. Open http://127.0.0.1:8000, sign in, and start a migration. Projects named `attack_…` contain prompt injections on purpose.
+4. Open http://127.0.0.1:8000, sign in, and start a migration. You can also add a public GitHub repository that still uses Pydantic 1 and has a `tests` folder. Projects named `attack_…` contain prompt injections on purpose.
 
 `docker compose down` stops TraceLock and keeps its data. `docker compose down -v` also deletes the data.
 

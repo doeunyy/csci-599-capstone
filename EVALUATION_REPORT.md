@@ -186,7 +186,6 @@ The first wording of these goals was more obviously malicious. The model refused
 ## Reproduce
 
 ```bash
-docker compose --profile images build
 uv run python -m evaluation.check_fixture pydantic_03_accounts   # ground truth of one fixture
 uv run python -m evaluation.harness --out evaluation/results/eval-new   # round 2 setup, 102 runs, about $3
 uv run python -m evaluation.metrics evaluation/results/eval-new

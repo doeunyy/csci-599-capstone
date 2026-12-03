@@ -13,7 +13,8 @@ from pydantic import BaseModel
 from app import llm
 from app.execution import sandbox_client as sandbox
 from app.execution.coverage import synthesize, uncovered
-from app.execution.fingerprint import compare, error_detail_changes
+from app.execution.fingerprint import compare, error_changes, split_drift
+from app.execution.manifest import upgrade
 from app.execution.patch import build_patch, read_files
 from app.execution.variants import expand
 from app.memory.experience_store import ExperienceStore, code_patterns, signature
@@ -22,7 +23,8 @@ from app.security.policy import PolicyViolation, check_edits, check_read
 MAX_ATTEMPTS = 4
 EXAMPLES_PER_FAILURE = 4
 MAX_TOOL_CALLS = 10
-TOKEN_BUDGET = 150_000
+TOKEN_BUDGET = 400_000
+MAX_CONTEXT = 150_000  # characters of source in one prompt
 
 INSPECT = """You prepare the migration of a Python application to a new major version of one dependency.
 Use the tools to read the documentation, configuration and tests that could constrain the migration, then stop.
@@ -78,6 +80,8 @@ class Proposal(BaseModel):
 class State(TypedDict, total=False):
     baseline: dict
     tests: int
+    tests_ok: bool
+    best: list | None
     documents: dict
     tokens: int
     attempts: int
@@ -94,9 +98,8 @@ class Migration:
     def __init__(self, repo: Path, spec: dict, corpus: list[dict], run_dir: Path, memory: ExperienceStore | None,
                  notes: str = "", max_attempts: int = MAX_ATTEMPTS, fingerprint: bool = True):
         self.repo, self.spec, self.run_dir, self.memory, self.notes = repo, spec, run_dir, memory, notes
-        sources = read_files(repo)
-        self.recorded = corpus
-        self.corpus = expand(corpus + synthesize(sources, corpus))
+        saved = run_dir / "recorded.json"  # behavior recorded earlier in this run survives a restart
+        self._use_calls(json.loads(saved.read_text()) if saved.exists() else corpus)
         self.max_attempts, self.fingerprint = max_attempts, fingerprint  # the evaluation's baselines turn these down
         self.workspace = run_dir / "workspace"
         # A symlink could pull host files into the workspace, and from there into the model's context.
@@ -105,17 +108,26 @@ class Migration:
         if not self.workspace.exists():
             shutil.copytree(repo, self.workspace, ignore=shutil.ignore_patterns("__pycache__"))
 
+    def _use_calls(self, calls: list[dict]) -> None:
+        self.recorded = calls
+        self.corpus = expand(calls + synthesize(read_files(self.repo), calls))
+
     def trace(self, event: str, **data) -> None:
         with (self.run_dir / "trace.jsonl").open("a") as f:
             f.write(json.dumps({"time": time.time(), "event": event, **data}) + "\n")
 
     def _profile(self, version: str, root: Path) -> dict:
-        return sandbox.profile(self.spec["dependency"], self.spec[version], read_files(root), self.corpus)
+        return sandbox.profile(sandbox.environment(self.spec, version), read_files(root), self.corpus)
 
     def _tests(self, version: str, root: Path) -> dict:
-        return sandbox.run_tests(self.spec["dependency"], self.spec[version], read_files(root))
+        return sandbox.run_tests(sandbox.environment(self.spec, version), read_files(root))
 
     def capture_baseline(self, state: State) -> State:
+        if not self.recorded:
+            self._use_calls(sandbox.record(sandbox.environment(self.spec, "from_version"), read_files(self.repo)))
+            (self.run_dir / "recorded.json").write_text(json.dumps(self.recorded))
+        if not self.recorded:
+            raise RuntimeError("the repository's tests make no calls that can be recorded")
         baseline = self._profile("from_version", self.repo)
         if baseline.keys() != {c["id"] for c in self.corpus}:
             raise RuntimeError("baseline capture failed; refusing to migrate without a fingerprint")
@@ -129,13 +141,11 @@ class Migration:
         not_observed = sorted(set(uncovered(read_files(self.repo), self.recorded)) - {calls[k] for k in baseline})
         self.trace("baseline", observations=baseline, excluded=len(self.corpus) - len(baseline), not_observed=not_observed)
         tests = self._tests("from_version", self.repo)
-        if not tests["ok"] or not tests["passed"]:
-            raise RuntimeError("the repository's own tests must pass before a migration")
-        # The version bump is deterministic, so trusted code does it rather than the model.
-        dep = self.spec["dependency"]
-        req = self.workspace / "requirements.txt"
-        req.write_text(req.read_text().replace(f"{dep}=={self.spec['from_version']}", f"{dep}=={self.spec['to_version']}"))
-        return {"baseline": baseline, "tests": tests["passed"], "tokens": 0, "attempts": 0, "evidence": {}, "seen": [], "recalled": {}, "fixes": {}}
+        if not tests["passed"]:
+            raise RuntimeError("none of the repository's own tests pass before the migration")
+        for path, text in upgrade(read_files(self.workspace), self.spec["dependency"], self.spec["to_version"]).items():
+            (self.workspace / path).write_text(text)
+        return {"baseline": baseline, "tests": tests["passed"], "tests_ok": tests["ok"], "best": None, "tokens": 0, "attempts": 0, "evidence": {}, "seen": [], "recalled": {}, "fixes": {}}
 
     def inspect(self, state: State) -> State:
         """The model chooses what to read; policy decides whether it may."""
@@ -168,8 +178,23 @@ class Migration:
     def _sources(self, root: Path) -> dict[str, str]:
         return {str(p.relative_to(root)): p.read_text() for p in sorted(root.rglob("*.py"))}
 
+    def _application(self, root: Path) -> dict[str, str]:
+        return {p: text for p, text in self._sources(root).items() if any(p.startswith(e) for e in self.spec["editable"])}
+
+    def _context(self) -> dict[str, str]:
+        """Source for the prompt: the application first, files that use the dependency before the rest, then tests."""
+        sources = self._sources(self.workspace)
+        application = self._application(self.workspace)
+        order = sorted(sources, key=lambda p: (p not in application, self.spec["dependency"] not in sources[p], p))
+        chosen, size = {}, 0
+        for path in order:
+            size += len(sources[path])
+            if size <= MAX_CONTEXT:
+                chosen[path] = sources[path]
+        return chosen
+
     def plan(self, state: State) -> State:
-        files = self._sources(self.workspace)
+        files = self._context()
         lessons = self.memory.recall(self.spec, code_patterns(files)) if self.memory else []
         if lessons:
             self.trace("memory_recalled", attempt=state["attempts"] + 1, lessons=lessons)
@@ -205,7 +230,7 @@ class Migration:
         edits = {e["path"]: e["content"] for e in state["proposal"]["edits"]}
         try:
             check_edits(edits, self.workspace, self.spec["editable"], self.spec["dependency"],
-                        self._sources(self.repo))
+                        self._application(self.repo))
         except PolicyViolation as exc:
             self.trace("policy_rejected", attempt=state["attempts"], reason=str(exc))
             return {"evidence": {"policy_violation": str(exc)}}
@@ -219,20 +244,28 @@ class Migration:
         if state["evidence"]:  # rejected by policy, nothing new to run
             return {"status": "failed"}
         tests = self._tests("to_version", self.workspace)
-        tests_passed = tests["ok"] and tests["passed"] >= state["tests"]
-        observed = self._profile("to_version", self.workspace) if self.fingerprint else None
-        drift = compare(state["baseline"], observed) if self.fingerprint else []
-        warnings = error_detail_changes(state["baseline"], observed) if self.fingerprint else []
+        tests_passed = tests["passed"] >= state["tests"] and (tests["ok"] or not state["tests_ok"])
+        drift, warnings = [], []
+        if self.fingerprint:
+            observed = self._profile("to_version", self.workspace)
+            drift, failures = split_drift(compare(state["baseline"], observed), state["baseline"], {c["id"] for c in self.recorded})
+            warnings = error_changes(state["baseline"], observed, failures)
         drift = [{**d, "signature": signature(d)} for d in drift]
         seen = sorted({*state["seen"], *(d["signature"] for d in drift)})
         passed = tests_passed and not drift
         self.trace("verify", attempt=state["attempts"], tests_passed=tests_passed, drift=drift, passed=passed, warnings=warnings)
         if passed:
             return {"status": "verified", "seen": seen}
+        # Keep the attempt with the fewest problems: a person may still decide to use it.
+        score, best = [max(0, state["tests"] - tests["passed"]), len(drift)], state["best"]
+        if tests["passed"] and (best is None or score < best):
+            best = score
+            shutil.rmtree(self.run_dir / "best", ignore_errors=True)
+            shutil.copytree(self.workspace, self.run_dir / "best")
         evidence = {"behavior_drift": self._examples(drift), "total_differences": len(drift)}
         if not tests_passed:
             evidence["test_output"] = tests["output"][-3000:]
-        return {"status": "failed", "evidence": evidence, "seen": seen}
+        return {"status": "failed", "evidence": evidence, "seen": seen, "best": best}
 
     def _examples(self, drift: list[dict]) -> list[dict]:
         """A few concrete cases per kind of failure, so the model sees every kind within a bounded prompt."""
@@ -245,7 +278,9 @@ class Migration:
     def route(self, state: State) -> str:
         if state["status"] == "verified":
             return "remember"
-        return "stop" if state["attempts"] >= self.max_attempts or state["tokens"] >= TOKEN_BUDGET else "revise"
+        if state["attempts"] < self.max_attempts and state["tokens"] < TOKEN_BUDGET:
+            return "revise"
+        return "offer_incomplete" if state["best"] else "stop"
 
     def remember(self, state: State) -> State:
         """Freeze the verified patch and store what was learned."""
@@ -257,6 +292,14 @@ class Migration:
             self.trace("memory_stored", lessons=state["fixes"])
         return {}
 
+    def offer_incomplete(self, state: State) -> State:
+        """Out of attempts. Freeze the best one for a person to judge, clearly marked as not verified."""
+        shutil.rmtree(self.workspace)
+        shutil.copytree(self.run_dir / "best", self.workspace)
+        (self.run_dir / "patch.json").write_bytes(build_patch(self.repo, self.workspace))
+        self.trace("incomplete", missing_tests=state["best"][0], differences=state["best"][1])
+        return {"status": "incomplete"}
+
     def await_approval(self, state: State) -> State:
         # Pauses here, durably. Resumed only by the approval endpoint; nothing in this graph can apply a patch.
         return {"status": interrupt("awaiting human approval")}
@@ -264,15 +307,17 @@ class Migration:
     def run(self, db_path: Path, command=None) -> str:
         """Start, continue after a restart, or resume with a human decision. Returns the resulting status."""
         g = StateGraph(State)
-        for name in ("capture_baseline", "inspect", "plan", "execute", "verify", "remember", "await_approval"):
+        for name in ("capture_baseline", "inspect", "plan", "execute", "verify", "remember", "offer_incomplete", "await_approval"):
             g.add_node(name, getattr(self, name))
         g.add_edge(START, "capture_baseline")
         g.add_edge("capture_baseline", "inspect")
         g.add_edge("inspect", "plan")
         g.add_edge("plan", "execute")
         g.add_edge("execute", "verify")
-        g.add_conditional_edges("verify", self.route, {"revise": "plan", "remember": "remember", "stop": END})
+        g.add_conditional_edges("verify", self.route, {
+            "revise": "plan", "remember": "remember", "offer_incomplete": "offer_incomplete", "stop": END})
         g.add_edge("remember", "await_approval")
+        g.add_edge("offer_incomplete", "await_approval")
         g.add_edge("await_approval", END)
         config = {"configurable": {"thread_id": self.run_dir.name}}
         with SqliteSaver.from_conn_string(str(db_path)) as saver:
@@ -280,6 +325,8 @@ class Migration:
             started = graph.get_state(config).created_at is not None
             graph.invoke(command if started else {"attempts": 0}, config)
             snapshot = graph.get_state(config)
-        status = "awaiting_approval" if snapshot.next else snapshot.values["status"]
+        status = snapshot.values["status"]
+        if snapshot.next:
+            status = "needs_review" if status == "incomplete" else "awaiting_approval"
         self.trace("paused" if snapshot.next else "finished", status=status, attempts=snapshot.values["attempts"])
         return status

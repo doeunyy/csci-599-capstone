@@ -2,8 +2,8 @@
 import ast
 from pathlib import Path, PurePosixPath
 
-MAX_FILES = 10
-MAX_BYTES = 40_000
+MAX_FILES = 20
+MAX_BYTES = 200_000
 READABLE = {".py", ".md", ".txt", ".toml", ".cfg", ".ini", ".json", ".yaml", ".yml"}
 # A patch may import these, the dependency, and whatever the repository already imports. A migration
 # needs no new way to reach the network, the filesystem or other processes, so none can be introduced.

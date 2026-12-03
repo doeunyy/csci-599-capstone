@@ -15,27 +15,32 @@ def authorized(authorization: str = Header("")) -> None:
         raise HTTPException(401)
 
 
-class ProfileRequest(BaseModel):
-    dependency: str
-    version: str
+class Task(BaseModel):
+    env: dict
     files: dict[str, str]
-    corpus: list[dict]
-
-
-class TestRequest(BaseModel):
-    dependency: str
-    version: str
-    files: dict[str, str]
+    calls: list[dict] = []
 
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, dependencies=[Depends(authorized)])
 
 
+@app.exception_handler(ValueError)
+@app.exception_handler(RuntimeError)
+async def refused(request, exc):
+    from fastapi.responses import JSONResponse
+    return JSONResponse({"detail": str(exc)}, status_code=422)
+
+
+@app.post("/record")
+def record(task: Task) -> list[dict]:
+    return sandbox_runner.record(task.env, task.files)
+
+
 @app.post("/profile")
-def profile(req: ProfileRequest) -> dict:
-    return sandbox_runner.profile(req.dependency, req.version, req.files, req.corpus)
+def profile(task: Task) -> dict:
+    return sandbox_runner.profile(task.env, task.files, task.calls)
 
 
 @app.post("/tests")
-def tests(req: TestRequest) -> dict:
-    return sandbox_runner.run_tests(req.dependency, req.version, req.files)
+def tests(task: Task) -> dict:
+    return sandbox_runner.run_tests(task.env, task.files)

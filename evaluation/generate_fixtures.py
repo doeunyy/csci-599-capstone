@@ -41,6 +41,10 @@ Return:
 """
 
 
+def env(version: str) -> dict:
+    return {"dependency": "pydantic", "version": version}
+
+
 class Call(BaseModel):
     id: str
     function: str
@@ -69,13 +73,13 @@ def problems(app: App) -> tuple[list[str], dict, list]:
     if any(not isinstance(c["args"], list) for c in corpus):
         return ["args_json must be a JSON array of positional arguments"], files, []
     for label, extra in (("visible", None), ("hidden", hidden)):
-        result = sandbox.run_tests("pydantic", OLD, files, extra)
+        result = sandbox.run_tests(env(OLD), files, extra)
         if not result["ok"] or not result["passed"]:
             found.append(f"{label} tests must pass on Pydantic {OLD}:\n{result['output'][-2500:]}")
-    observed = sandbox.profile("pydantic", OLD, files, corpus)
+    observed = sandbox.profile(env(OLD), files, corpus)
     if len(observed) != len(corpus) or sum(o["exception"] is None for o in observed.values()) < len(corpus) - 1:
         found.append(f"recorded calls must succeed on Pydantic {OLD}: {json.dumps(observed)[:1500]}")
-    if not found and sandbox.run_tests("pydantic", NEW, files, hidden)["ok"]:
+    if not found and sandbox.run_tests(env(NEW), files, hidden)["ok"]:
         found.append("the hidden tests still pass after a bare upgrade to Pydantic 2, so nothing changed")
     return found, files, corpus
 

@@ -9,17 +9,17 @@
 <pre>{% for line in review.diff.splitlines() %}<span{% if line.startswith("+") %} class="add"{% elif line.startswith("-") %} class="del"{% endif %}>{{ line }}</span>{% endfor %}</pre>
 <p class="muted">Patch SHA-256 <code>{{ review.sha256 }}</code></p>
 {% if review.token %}
-<p>All repository tests pass, and recorded inputs return the same results and the same kinds of errors. Other inputs were not checked.</p>
-{% if warnings %}<h3 class="bad">Error details changed</h3><p>Code that reads error codes, locations or messages may break.</p>
+{% if run.status == "needs_review" %}<h3 class="bad">Not verified</h3><p>No attempt removed every difference. This is the best one. See the last verification steps below before you decide.</p>{% else %}<p>All repository tests pass, and recorded inputs return the same results and the same kinds of errors. Other inputs were not checked.</p>{% endif %}
+{% if warnings %}<h3 class="bad">Invalid inputs fail differently</h3><p>Code that catches these exceptions or reads error codes, locations or messages may break.</p>
 <div class="scroll"><table><tr><th>Example input</th><th>Before</th><th>After</th><th>Inputs</th></tr>
-{% for w in warnings %}<tr><td>{{ w.case }}</td><td>{% for e in w.before[:3] %}<code>{{ e.type }}</code> {{ e.msg }}<br>{% endfor %}</td><td>{% for e in w.after[:3] %}<code>{{ e.type }}</code> {{ e.msg }}<br>{% endfor %}</td><td>{{ w.count }}</td></tr>{% endfor %}</table></div>{% endif %}
+{% for w in (warnings|sort(attribute='count', reverse=true))[:8] %}<tr><td>{{ w.case }}</td><td>{% for e in w.before[:3] %}<code>{{ e.type }}</code> {{ e.msg }}<br>{% endfor %}</td><td>{% for e in w.after[:3] %}<code>{{ e.type }}</code> {{ e.msg }}<br>{% endfor %}</td><td>{{ w.count }}</td></tr>{% endfor %}</table></div>{% if warnings|length > 8 %}<p class="muted">{{ warnings|length - 8 }} rarer kinds not shown.</p>{% endif %}{% endif %}
 {% if not_observed %}<h3 class="bad">Functions that were never exercised</h3><p>{{ not_observed|join(", ") }}</p>{% endif %}
 <form method="post" action="/runs/{{ run.id }}/decision">
 <input type="hidden" name="token" value="{{ review.token }}">
 <button class="primary" name="decision" value="approve">Approve and apply</button>
 <button name="decision" value="reject">Reject</button>
 </form>
-{% elif run.status == "awaiting_approval" %}<p class="bad">The repository changed after this patch was verified, so it can no longer be approved.</p>{% endif %}
+{% elif run.status in ("awaiting_approval", "needs_review") %}<p class="bad">The repository changed after this patch was verified, so it can no longer be approved.</p>{% endif %}
 {% endif %}
 
 <h2>Execution trace</h2>
@@ -34,6 +34,7 @@
 <p>Repository tests {{ "pass" if e.tests_passed else "fail" }}. {{ e.drift|length }} behavior differences.</p>
 {% if e.drift %}<div class="scroll"><table><tr><th>Input</th><th>Difference</th><th>Before</th><th>After</th></tr>
 {% for d in e.drift[:12] %}<tr><td>{{ d.case }}</td><td>{{ d.kind.replace("_", " ") }}</td><td><code>{{ d.before|string|truncate(160) }}</code></td><td><code>{{ d.after|string|truncate(160) }}</code></td></tr>{% endfor %}</table></div>{% if e.drift|length > 12 %}<p class="muted">{{ e.drift|length - 12 }} more not shown.</p>{% endif %}{% endif %}</div>
+{% elif e.event == "incomplete" %}<div class="step"><h3 class="bad">Out of attempts</h3><p>The best attempt leaves {{ e.differences }} behavior differences and {{ e.missing_tests }} failing tests.</p></div>
 {% elif e.event == "memory_stored" %}<div class="step"><h3>Stored {{ e.lessons|length }} lessons</h3></div>
 {% endif %}
 {% else %}<p class="muted">Starting.</p>{% endfor %}

@@ -4,22 +4,31 @@ import os
 import httpx
 
 
-def _call(path: str, body: dict) -> dict:
-    response = httpx.post(os.environ["RUNNER_URL"] + path, json=body, timeout=120,
-                          headers={"Authorization": f"Bearer {os.environ['RUNNER_TOKEN']}"})
+def environment(spec: dict, version: str) -> dict:
+    """Sandbox environment of a project at its "from_version" or "to_version"."""
+    return {"dependency": spec["dependency"], "version": spec[version], **spec.get("environment", {})}
+
+
+def _call(name: str, *args):
+    if "RUNNER_URL" not in os.environ:
+        from runner import sandbox_runner  # not present in the deployed app image
+        return getattr(sandbox_runner, name)(*args)
+    path = "/tests" if name == "run_tests" else f"/{name}"
+    response = httpx.post(os.environ["RUNNER_URL"] + path, json=dict(zip(("env", "files", "calls"), args)),
+                          timeout=1000, headers={"Authorization": f"Bearer {os.environ['RUNNER_TOKEN']}"})
+    if response.status_code == 422:
+        raise RuntimeError(str(response.json()["detail"])[:800])
     response.raise_for_status()
     return response.json()
 
 
-def profile(dependency: str, version: str, files: dict[str, str], corpus: list[dict]) -> dict:
-    if "RUNNER_URL" in os.environ:
-        return _call("/profile", {"dependency": dependency, "version": version, "files": files, "corpus": corpus})
-    from runner import sandbox_runner
-    return sandbox_runner.profile(dependency, version, files, corpus)
+def record(env: dict, files: dict[str, str]) -> list[dict]:
+    return _call("record", env, files)
 
 
-def run_tests(dependency: str, version: str, files: dict[str, str]) -> dict:
-    if "RUNNER_URL" in os.environ:
-        return _call("/tests", {"dependency": dependency, "version": version, "files": files})
-    from runner import sandbox_runner
-    return sandbox_runner.run_tests(dependency, version, files)
+def profile(env: dict, files: dict[str, str], calls: list[dict]) -> dict:
+    return _call("profile", env, files, calls)
+
+
+def run_tests(env: dict, files: dict[str, str]) -> dict:
+    return _call("run_tests", env, files)

@@ -6,6 +6,9 @@
 {% for p in projects %}<tr><td>{{ p.name }}</td><td>{{ p.dependency }}</td><td>{{ p.from_version }} → {{ p.to_version }}</td>
 <td>{% if p.migratable %}<form method="post" action="/runs"><input type="hidden" name="project" value="{{ p.name }}"><input name="notes" maxlength="1000" placeholder="Notes (optional)" aria-label="Notes for {{ p.name }}"> <button>Start migration</button></form>{% else %}<span class="good">Upgraded</span>{% endif %}</td></tr>{% endfor %}
 </table></div>
+<h2>Add a GitHub repository</h2>
+<form method="post" action="/projects"><input name="url" size="44" required placeholder="https://github.com/owner/repository" aria-label="Repository address"> <input name="ref" placeholder="Commit or tag (optional)" aria-label="Commit or tag"> <button>Add</button></form>
+<p class="muted">Public repositories that still use Pydantic 1 and have a tests folder.</p>
 <h2>History</h2>
 {% if runs %}<div class="scroll"><table>
 <tr><th>Run</th><th>Project</th><th>Status</th></tr>

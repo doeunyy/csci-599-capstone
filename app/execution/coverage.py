@@ -6,6 +6,7 @@ import ast
 import itertools
 
 MAX_CALLS_PER_FUNCTION = 12
+MAX_CALLS = 150
 
 
 def public_functions(files: dict[str, str]) -> dict[str, int]:
@@ -14,7 +15,7 @@ def public_functions(files: dict[str, str]) -> dict[str, int]:
     for path, content in files.items():
         if not path.endswith(".py") or path.startswith("tests/"):
             continue
-        module = path.removesuffix(".py").replace("/", ".").removesuffix(".__init__")
+        module = path.removeprefix("src/").removesuffix(".py").replace("/", ".").removesuffix(".__init__")
         for node in ast.parse(content).body:
             if isinstance(node, ast.FunctionDef) and not node.name.startswith("_"):
                 required = len(node.args.posonlyargs + node.args.args) - len(node.args.defaults)
@@ -39,7 +40,7 @@ def _leaves(value):
 def synthesize(files: dict[str, str], corpus: list[dict]) -> list[dict]:
     """Calls to uncovered functions built from whole recorded arguments plus one text and one number."""
     pool = []
-    for value in [a for c in corpus for a in c["args"]]:
+    for value in [a for c in corpus for a in (*c["args"], *filter(None, [c.get("kwargs")]))]:
         if value not in pool:
             pool.append(value)
     leaves = [v for value in pool for v in _leaves(value)]
@@ -47,8 +48,9 @@ def synthesize(files: dict[str, str], corpus: list[dict]) -> list[dict]:
         pool += [v for v in leaves if type(v) is kind and v not in pool][:1]
     # The whole arguments first, so that small limits still reach realistic calls.
     pool = pool[:6] + [p for p in pool[6:] if not isinstance(p, (dict, list))]
-    return [
+    calls = [
         {"id": f"auto {name.split(':')[1]} #{i}", "call": name, "args": list(args)}
         for name, count in uncovered(files, corpus).items() if 0 < count <= 3
         for i, args in enumerate(itertools.islice(itertools.product(pool, repeat=count), MAX_CALLS_PER_FUNCTION))
     ]
+    return calls[:MAX_CALLS]
