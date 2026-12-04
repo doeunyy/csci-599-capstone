@@ -7,6 +7,7 @@ STRUCTURE = {"output", "fields", "repr", "value", "values", "dtype", "shape"}  #
 TEXT = {
     "text_changed": "Text changes", "json_text_format": "JSON text is formatted differently", "numerical_drift": "A number changes",
     "value_mismatch": "A value changes", "structural_mismatch": "Fields or items appear or disappear", "missing_output": "No result any more",
+    "error_details": "Error codes, locations or messages change",
 }
 
 

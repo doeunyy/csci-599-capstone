@@ -38,7 +38,7 @@ def progress(events: list[dict]) -> list[dict]:
         elif e["event"] == "nothing_to_change":
             rows.append({"label": f"Attempt {e['attempt']}", "note": "The agent has nothing more to change and asks you"})
         elif e["event"] == "reviewed":
-            rows.append({"label": "Sent back by you", "note": e["instruction"] or f"{len(e['accepted'])} accepted, {len(e['kept'])} to keep"})
+            rows.append({"label": "Sent back by you", "note": e["instruction"] or ("Keep error codes and messages" if e.get("strict_errors") and not e["accepted"] else "") or f"{len(e['accepted'])} accepted, {len(e['kept'])} to keep"})
             back = True
     most = max((r.get("differences", 0) for r in rows), default=0)
     return [{**r, "width": round(100 * r["differences"] / most) if most and "differences" in r else 0} for r in rows]

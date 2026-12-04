@@ -1,5 +1,9 @@
 {% extends "base.html" %}
 {% block body %}
+{% if repositories %}<h1>Your repositories</h1>
+<div class="scroll"><table><tr><th>Project</th><th>Upgrades that change behavior</th><th>Checked</th></tr>
+{% for p in repositories %}<tr><td><a href="/projects/{{ p.name }}">{{ p.name }}</a></td><td>{% if p.risky %}<span class="bad">{{ p.risky|join(", ") }}</span>{% elif p.watch.checked_at %}<span class="good">None</span>{% else %}<span class="muted">Not scanned</span>{% endif %}</td>
+<td class="muted">{{ p.watch.status or ({"created_at": p.watch.checked_at}|started if p.watch.checked_at else "") }}{% if p.watch.every_s %} · daily{% endif %}</td></tr>{% endfor %}</table></div>{% endif %}
 <h1>New migration</h1>
 <form method="post" action="/runs" class="row">
 <label class="grow">Project<select name="project" required>
@@ -19,5 +23,5 @@
 <label class="grow">Address<input name="url" required placeholder="https://github.com/owner/repository"></label>
 <label>Commit or tag (optional)<input name="ref"></label>
 <button>Add</button></form>
-<p class="muted">Public repositories that limit Pydantic or NumPy to version 1 and have a tests folder.</p>
+<p class="muted">Public repositories with one Python package and a tests folder.</p>
 {% endblock %}

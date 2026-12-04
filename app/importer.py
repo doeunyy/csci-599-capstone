@@ -57,27 +57,41 @@ def _text_files(archive: bytes) -> dict[str, str]:
     return files
 
 
-def _declared(files: dict[str, str]) -> list[str]:
+def _declared(files: dict[str, str], runtime_only: bool = False) -> list[str]:
     """Requirement strings from pyproject.toml, setup.py and requirements files."""
     found = []
     project = tomllib.loads(files.get("pyproject.toml", ""))
     found += project.get("project", {}).get("dependencies", [])
-    extras = {**project.get("project", {}).get("optional-dependencies", {}), **project.get("dependency-groups", {})}
-    found += [r for name, group in extras.items() if "test" in name or name == "dev" for r in group if isinstance(r, str)]
     flit = project.get("tool", {}).get("flit", {}).get("metadata", {})
-    found += flit.get("requires", []) + flit.get("requires-extra", {}).get("test", [])
+    found += flit.get("requires", [])
     poetry = project.get("tool", {}).get("poetry", {})
-    for group in (poetry.get("dependencies", {}), poetry.get("dev-dependencies", {}),
-                  *(g.get("dependencies", {}) for g in poetry.get("group", {}).values())):
-        found += [name for name in group if name != "python"]  # Poetry limits use another syntax; the date decides
+    groups = [poetry.get("dependencies", {})]
+    if not runtime_only:
+        extras = {**project.get("project", {}).get("optional-dependencies", {}), **project.get("dependency-groups", {})}
+        found += [r for name, group in extras.items() if "test" in name or name == "dev" for r in group if isinstance(r, str)]
+        found += flit.get("requires-extra", {}).get("test", [])
+        groups += [poetry.get("dev-dependencies", {}), *(g.get("dependencies", {}) for g in poetry.get("group", {}).values())]
+    found += [name for group in groups for name in group if name != "python"]  # Poetry limits use another syntax; the date decides
     if "setup.py" in files:
+        wanted = ("install_requires",) if runtime_only else ("install_requires", "tests_require", "extras_require")
         for node in ast.walk(ast.parse(files["setup.py"])):
-            if isinstance(node, ast.keyword) and node.arg in ("install_requires", "tests_require", "extras_require"):
+            if isinstance(node, ast.keyword) and node.arg in wanted:
                 found += [c.value for c in ast.walk(node.value) if isinstance(c, ast.Constant) and isinstance(c.value, str)]
     for path, text in files.items():
-        if re.fullmatch(r"requirements[\w.-]*\.txt", path):
+        if re.fullmatch(r"requirements\.txt" if runtime_only else r"requirements[\w.-]*\.txt", path):
             found += [line.split("#")[0].strip() for line in text.splitlines() if line.strip() and line[0] not in "#-"]
     return found
+
+
+def runtime_names(files: dict[str, str]) -> list[str]:
+    """Normalized names of the packages the application itself needs."""
+    names = set()
+    for text in _declared(files, runtime_only=True):
+        try:
+            names.add(re.sub(r"[-_.]+", "-", Requirement(text).name).lower())
+        except InvalidRequirement:
+            continue
+    return sorted(names - {"pytest", "python"})
 
 
 def requirements(files: dict[str, str], dependency: str = "pydantic") -> list[str]:
@@ -108,8 +122,6 @@ def import_repository(url: str, ref: str, projects: Path) -> str:
     if not packages or not any(p.startswith("tests/") for p in files):
         raise ImportRefused("need a Python package and a tests folder at the top of the repository")
     dependency = next((d for d, (_, new) in UPGRADES.items() if upgrade(files, d, new)), None)
-    if dependency is None:
-        raise ImportRefused(f"this revision does not limit {' or '.join(UPGRADES)} to version 1")
     name = f"{match[1]}-{match[2]}-{sha[:7]}".lower()
     target = projects / name
     if target.exists():
@@ -118,10 +130,10 @@ def import_repository(url: str, ref: str, projects: Path) -> str:
         for rel, text in files.items():
             (target / "repo" / rel).parent.mkdir(parents=True, exist_ok=True)
             (target / "repo" / rel).write_text(text)
+        known = {"dependency": dependency, "from_version": UPGRADES[dependency][0], "to_version": UPGRADES[dependency][1]} if dependency else {}
         (target / "fixture.json").write_text(json.dumps({
-            "name": name, "dependency": dependency, "from_version": UPGRADES[dependency][0], "to_version": UPGRADES[dependency][1], "editable": packages,
-            "source": f"https://github.com/{match[1]}/{match[2]}/tree/{sha}",
-            "environment": {"python": "3.11" if when < "2024" else "3.12", "as_of": when, "requirements": requirements(files, dependency)},
+            "name": name, **known, "editable": packages, "source": f"https://github.com/{match[1]}/{match[2]}/tree/{sha}",
+            "environment": {"python": "3.11" if when < "2024" else "3.12", "as_of": when, "requirements": requirements(files, dependency or "")},
         }, indent=2))
         (target / "corpus.json").write_text("[]")  # behavior is recorded from the repository's own tests
     except Exception:

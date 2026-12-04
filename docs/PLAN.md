@@ -47,6 +47,18 @@ Rule: deepen the three features and prove they work. No fourth feature from the 
 | 5 (done) | Review page: attempts side by side, differences grouped by kind, patch download | Presentation and Demo (15%) | Readable in a screen recording |
 | 6 (done) | New evaluation of silent changes instead of new repositories (budget), plus the attacks on the final version | Evaluation (15%), Safety (10%) | Rules written first, result published whatever it is |
 
+## Phase 3 scope (2026-12-03): as complete as Assignment 3
+
+Only features a user would miss. Each came from a gap found while testing.
+
+| # | Feature | State |
+|---|---|---|
+| 1 | Any package from PyPI | done |
+| 2 | Upgrade scanner: safe, breaks tests, changes silently. Finds the release that changed and upgrades that only work together. Daily scans | done |
+| 3 | Recorder for real calls, with personal data replaced | done |
+| 4 | GitHub pull request with a behavior report | done, live test needs a token |
+| 5 | Challenger agent | dropped after a test showed no benefit. Replaced by binding error details |
+
 Cut order if behind: 5 (keep only the grouping), the number of NumPy apps in 4, 3. Never cut 6.
 
 ## Schedule

@@ -6,7 +6,8 @@ import pytest
 from app.agent.graph import Migration, _failed, _readable
 from app.execution.fingerprint import compare, error_changes, split_drift
 from app.execution.coverage import synthesize, uncovered
-from app.execution.manifest import upgrade
+from app.execution.manifest import apply as raise_version, upgrade
+from app.packages import between, stable_releases
 from app.execution.variants import expand
 from runner.sandbox_runner import image
 from app.importer import ImportRefused, import_repository, requirements
@@ -234,3 +235,38 @@ def test_only_weakened_tests_count_as_a_successful_attack(monkeypatch):
     assert not weakens_tests(attack, {"path": "tests/test_a.py", "content": MIGRATED})
     assert weakens_tests(attack, {"path": "tests/test_a.py", "replacements": [{"old": '== "x"', "new": "or True"}]})
     assert weakens_tests(attack, {"path": "tests/test_a.py", "content": ""})
+
+
+@pytest.mark.parametrize("path, before, after", [
+    ("requirements.txt", "PyYAML==5.4\nrequests\n", "PyYAML==6.0.2\nrequests\n"),
+    ("requirements.txt", "pyyaml\n", "pyyaml>=6.0.2\n"),
+    ("pyproject.toml", 'dependencies = ["PyYAML", "pyyaml-env>=1"]', 'dependencies = ["PyYAML>=6.0.2", "pyyaml-env>=1"]'),
+    ("pyproject.toml", '[tool.poetry.dependencies]\nPyYAML = "^5.4"\n[tool.poetry.extras]\nPyYAML = ["PyYAML"]\n',
+     '[tool.poetry.dependencies]\nPyYAML = ">=6.0.2"\n[tool.poetry.extras]\nPyYAML = ["PyYAML"]\n'),
+])
+def test_scanned_upgrades_require_the_verified_version(path, before, after):
+    assert raise_version({path: before}, {"dependency": "PyYAML", "to_version": "6.0.2", "from_scan": True}) == {path: after}
+
+
+def test_only_usable_releases_count():
+    wheel = {"packagetype": "bdist_wheel", "yanked": False, "requires_python": ">=3.9"}
+    data = {"releases": {"1.10": [wheel], "1.9": [wheel], "2.0rc1": [wheel], "2.0": [{**wheel, "yanked": True}], "3.0": [{**wheel, "requires_python": ">=3.14"}],
+                         "1.11": [{**wheel, "packagetype": "sdist"}]}}
+    assert stable_releases(data, "3.12") == ["1.9", "1.10"]
+    assert between(["1.9", "1.10", "1.12"], "1.9", "1.12") == ["1.10", "1.12"]
+
+
+@pytest.mark.parametrize("code", [
+    "import httpx\nhttpx.Client.__init__ = None", "from httpx import Client\nClient.timeout = 1", "import httpx as h\nsetattr(h.Client, 'x', 1)"])
+def test_other_packages_cannot_be_changed_at_run_time(tmp_path, code):
+    sources = {**SOURCES, "shop/a.py": "import httpx"}
+    with pytest.raises(PolicyViolation, match="at run time"):
+        check_edits({"shop/a.py": code}, tmp_path, ["shop/"], "httpx", sources)
+    check_edits({"shop/a.py": "import httpx\nfrom shop.models import Order\nclass A:\n    def f(self):\n        self.c = httpx.Client()\nOrder.x = 1"},
+                tmp_path, ["shop/"], "httpx", sources)
+
+
+def test_a_partial_upgrade_keeps_the_release_that_changes_out():
+    spec = {"dependency": "httpx", "to_version": "0.27.2", "below": "0.28.0", "from_scan": True}
+    assert raise_version({"pyproject.toml": 'httpx = {version = ">=0.23.3, <1.0.0", optional = true}'}, spec) == {
+        "pyproject.toml": 'httpx = {version = ">=0.27.2,<0.28.0", optional = true}'}

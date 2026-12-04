@@ -5,6 +5,8 @@
 <h1>{{ run.project }}</h1>
 <p>{{ project.dependency }} {{ project.from_version }} → {{ project.to_version }} · {% include "status.html" %}{% if run.detail %} <span class="bad">{{ run.detail }}</span>{% endif %}</p>
 
+{% if run.status == "applied" and project.source %}{% if pull_request %}<p><a href="{{ pull_request }}">Pull request on GitHub</a></p>
+{% else %}<form method="post" action="/runs/{{ run.id }}/pull-request"><p>The patch is approved and applied to TraceLock's copy.</p><button class="primary">Open pull request on GitHub</button></form>{% endif %}{% endif %}
 {% if progress %}<h2>Progress</h2>
 <div class="scroll"><table><tr><th>Step</th><th>Repository tests</th><th class="num">Behavior differences</th><th class="bars"></th></tr>
 {% for p in progress %}<tr><td class="step">{{ p.label }}</td>{% if p.note %}<td colspan="3" class="muted">{{ p.note }}</td>{% else %}
@@ -39,6 +41,7 @@
 {% if run.status == "needs_review" %}<p><strong class="bad">Not verified.</strong> This is the best attempt. Approving it now also accepts every remaining change and failing test.</p>{% else %}<p><strong class="good">Verified.</strong> No repository test that passed before fails now. Recorded inputs return the same results, except for changes you accepted. Other inputs were not checked.</p>{% endif %}
 {% if review.tests %}<p><strong class="bad">This patch changes tests:</strong> {{ review.tests|join(", ") }}. The agent may only change data classes, imports and renamed methods there, never assertions.</p>
 <p><label><input type="checkbox" name="tests_confirmed" value="true" required> I reviewed the changes to the tests</label></p>{% endif %}
+{% if warnings %}<p><label><input type="checkbox" name="strict_errors" value="true"> When sent back, also keep error codes, locations and messages as they were, because other code reads them</label></p>{% endif %}
 <p><label for="instruction">Instruction for the agent, if you send it back (optional)</label><br><textarea id="instruction" name="instruction" rows="2" maxlength="1000"></textarea></p>
 <button class="primary" name="decision" value="approve">Approve and apply</button>
 <button formaction="/runs/{{ run.id }}/revision" formnovalidate>Send back to the agent</button>
@@ -59,7 +62,7 @@
 <p>Repository tests {{ "pass" if e.tests_passed else "fail" }}. {{ e.drift|length }} behavior differences{% if e.groups %} of {{ e.groups|length }} kind{{ "s" if e.groups|length > 1 }}{% endif %}.</p>
 {% if e.groups %}<div class="scroll"><table><tr><th>Change</th><th>Example input</th><th>Before</th><th>After</th><th class="num">Inputs</th></tr>
 {% for g in e.groups[:8] %}<tr><td>{{ g.text }}{% if g.field %}<br><code>{{ g.field }}</code>{% endif %}</td><td>{{ g.example.case }}</td><td><code class="del">{{ g.example.before|brief }}</code></td><td><code class="add">{{ g.example.after|brief }}</code></td><td class="num">{{ g.differences|length }}</td></tr>{% endfor %}</table></div>{% if e.groups|length > 8 %}<p class="muted">{{ e.groups|length - 8 }} rarer kinds not shown.</p>{% endif %}{% endif %}</details>
-{% elif e.event == "reviewed" %}<details open><summary><h3>You sent it back</h3></summary><ul>{% for text, field in e.accepted %}<li>Accepted: {{ text }}{% if field %} (<code>{{ field }}</code>){% endif %}</li>{% endfor %}{% for text, field in e.kept %}<li>Keep old behavior: {{ text }}{% if field %} (<code>{{ field }}</code>){% endif %}</li>{% endfor %}{% if e.instruction %}<li>Instruction: {{ e.instruction }}</li>{% endif %}</ul></details>
+{% elif e.event == "reviewed" %}<details open><summary><h3>You sent it back</h3></summary><ul>{% for text, field in e.accepted %}<li>Accepted: {{ text }}{% if field %} (<code>{{ field }}</code>){% endif %}</li>{% endfor %}{% for text, field in e.kept %}<li>Keep old behavior: {{ text }}{% if field %} (<code>{{ field }}</code>){% endif %}</li>{% endfor %}{% if e.strict_errors %}<li>Keep error codes, locations and messages</li>{% endif %}{% if e.instruction %}<li>Instruction: {{ e.instruction }}</li>{% endif %}</ul></details>
 {% elif e.event == "nothing_to_change" %}<details><summary><h3>The agent has nothing more to change and asks you</h3></summary></details>
 {% elif e.event == "model_unavailable" %}<details open><summary><h3 class="bad">The model API stopped answering</h3></summary><p>{{ e.reason }}</p></details>
 {% elif e.event == "incomplete" %}<details open><summary><h3 class="bad">Not finished</h3></summary><p>The best attempt leaves {{ e.differences }} behavior differences and {{ e.missing_tests }} failing tests.</p></details>

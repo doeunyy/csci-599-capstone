@@ -31,6 +31,11 @@ async def refused(request, exc):
     return JSONResponse({"detail": str(exc)}, status_code=422)
 
 
+@app.post("/installed")
+def installed(task: Task) -> dict:
+    return sandbox_runner.installed(task.env)
+
+
 @app.post("/record")
 def record(task: Task) -> list[dict]:
     return sandbox_runner.record(task.env, task.files)

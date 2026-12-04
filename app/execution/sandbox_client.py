@@ -13,6 +13,21 @@ def environment(spec: dict, version: str) -> dict:
     return {"dependency": spec["dependency"], "version": spec[version], **extra}
 
 
+def environment_with(spec: dict, name: str, version: str, others: dict[str, str] | None = None) -> dict:
+    """The project's current environment with one package, and optionally others, at another version."""
+    env = dict(spec.get("environment", {}))
+    pins = {p.split("==")[0]: p for p in env.get("extra", [])}
+    if spec.get("dependency"):
+        pins[spec["dependency"]] = f"{spec['dependency']}=={spec['from_version']}"
+    pins |= {n: f"{n}=={v}" for n, v in (others or {}).items()}
+    pins.pop(name, None)
+    return {**env, "dependency": name, "version": version, "extra": sorted(pins.values())}
+
+
+def installed(env: dict) -> dict:
+    return _call("installed", env, {})
+
+
 def _call(name: str, *args):
     if "RUNNER_URL" not in os.environ:
         from runner import sandbox_runner  # not present in the deployed app image

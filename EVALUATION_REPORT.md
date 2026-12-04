@@ -50,6 +50,17 @@ Runs where every hidden test passes:
 - Generation also stopped once with an API timeout. The last three applications were created after the runs on `silent_pydantic_3_clinic`, with the agent unchanged.
 - TraceLock received 4 to 6 recorded calls per application. We checked afterwards that no call made by a hidden test is among them or among the inputs derived from them.
 
+### Would a second agent that searches for failing inputs help?
+
+We checked before building one (2026-12-03, no model calls). All patches from earlier rounds were compared again with the current verifier.
+
+| Patches that failed hidden tests | Flagged by the verifier | Missed |
+|---|---|---|
+| From ordinary agents that reported success | 67 of 67 | 0 |
+| Accepted by earlier TraceLock versions | 10 of 49 | 39 |
+
+We looked at why the hidden tests of the 39 fail. Most check error codes or messages that Pydantic 2 changed. The NumPy ones use names the library removed, and a few read attributes such as `FieldInfo.required`. None of the failures we read was an input the verifier lacked, so we did not build the agent. Instead the reviewer can now make error details binding. In one trial on `pydantic_10_weather` the agent reduced the changed kinds from 9 to 1 in four more attempts, and 4 instead of 3 of 8 hidden tests passed.
+
 ## Round 4: a second library, NumPy 1.26.4 to 2.4.0
 
 **Setup.** Rules written before the applications existed: [evaluation/NUMPY.md](evaluation/NUMPY.md). Agent version `5e6076402625`, 2026-12-03, 44 runs, $0.62. Raw data: `evaluation/results/eval-numpy`.

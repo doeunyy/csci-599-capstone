@@ -130,6 +130,16 @@ def decode(value):
     return [decode(v) for v in value] if isinstance(value, list) else value
 
 
+def installed() -> dict:
+    from importlib import metadata
+    modules = {}
+    for module, names in metadata.packages_distributions().items():
+        for name in names:
+            modules.setdefault(re.sub(r"[-_.]+", "-", name).lower(), []).append(module)
+    return {re.sub(r"[-_.]+", "-", d.metadata["Name"]).lower(): {"version": d.version} for d in metadata.distributions()
+            if d.metadata["Name"]} | {name: {"version": metadata.version(name), "modules": sorted(m)} for name, m in modules.items()}
+
+
 def record() -> dict:
     seen, nesting = {}, [0]
 
@@ -183,5 +193,5 @@ def profile() -> dict:
     return observations
 
 
-json.dump(record() if task["mode"] == "record" else profile(), result_out)
+json.dump({"record": record, "profile": profile, "installed": installed}[task["mode"]](), result_out)
 result_out.flush()

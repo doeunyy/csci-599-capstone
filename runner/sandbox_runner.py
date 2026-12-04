@@ -11,7 +11,9 @@ import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).parent
-DEPENDENCIES = {"pydantic", "numpy"}
+PACKAGE = re.compile(r"[A-Za-z0-9]([\w.-]*[A-Za-z0-9])?")
+VERSION = re.compile(r"\d+(\.\d+)*(\.?post\d+)?")
+MAX_IMAGES = 60
 TIMEOUT_S = 120
 MAX_OUTPUT = 20_000_000
 # A package name with optional extras and version limits. No URLs, paths, options or shell syntax.
@@ -20,16 +22,22 @@ REQUIREMENT = re.compile(r"[A-Za-z0-9][\w.-]*(\[[\w,-]+\])?([<>=!~]=?[\w.*]+(,[<
 
 def image(env: dict) -> str:
     """Return the image for an environment, building it once. `env` may come from an untrusted repository."""
-    dependency, version = env["dependency"], env["version"]
+    dependency, version = env.get("dependency"), env.get("version")  # without them: the project's own environment
     python, as_of = env.get("python", "3.12"), env.get("as_of", "2100-01-01")
     requirements = sorted(env.get("requirements", []))
-    if dependency not in DEPENDENCIES or not re.fullmatch(r"\d+(\.\d+){1,3}", version):
-        raise ValueError(f"dependency not allowlisted: {dependency}=={version}")
+    if dependency and not (PACKAGE.fullmatch(dependency) and VERSION.fullmatch(version or "")):
+        raise ValueError(f"not a released package version: {dependency}=={version}")
+    pins = [f"{dependency}=={version}"] if dependency else []
+    for pin in env.get("extra", []):  # other packages at an exact version
+        name, _, release = pin.partition("==")
+        if not (PACKAGE.fullmatch(name) and VERSION.fullmatch(release)):
+            raise ValueError(f"not a released package version: {pin}")
+        pins.append(pin)
     if not re.fullmatch(r"3\.\d{1,2}", python) or not re.fullmatch(r"\d{4}-\d\d-\d\d", as_of):
         raise ValueError("invalid environment")
     if bad := [r for r in requirements if not REQUIREMENT.fullmatch(r)]:
         raise ValueError(f"requirements not accepted: {bad}")
-    args = {"PYTHON": python, "AS_OF": as_of, "REQUIREMENTS": " ".join(requirements), "DEPENDENCY": f"{dependency}=={version}"}
+    args = {"PYTHON": python, "AS_OF": as_of, "REQUIREMENTS": " ".join(requirements), "DEPENDENCY": " ".join(pins) or "pytest"}
     recipe = json.dumps(args).encode() + (ROOT / "harness" / "run.py").read_bytes() + (ROOT / "sandbox.Dockerfile").read_bytes()
     tag = f"tracelock-sandbox:{hashlib.sha256(recipe).hexdigest()[:16]}"
     if subprocess.run(["docker", "image", "inspect", tag], capture_output=True).returncode:
@@ -39,7 +47,15 @@ def image(env: dict) -> str:
             capture_output=True, text=True, timeout=900)
         if build.returncode:
             raise RuntimeError(f"could not build the environment: {build.stderr[-800:]}")
+        _forget_old_images()
     return tag
+
+
+def _forget_old_images() -> None:
+    """Environments can be rebuilt at any time, so only the newest ones are kept. Images in use are skipped by Docker."""
+    listed = subprocess.run(["docker", "images", "tracelock-sandbox", "--format", "{{.Repository}}:{{.Tag}}"], capture_output=True, text=True)
+    for tag in listed.stdout.split()[MAX_IMAGES:]:
+        subprocess.run(["docker", "rmi", tag], capture_output=True)
 
 
 def _run(env: dict, task: dict) -> subprocess.CompletedProcess:
@@ -63,6 +79,11 @@ def _result(process: subprocess.CompletedProcess) -> dict:
         return json.loads(process.stdout[:MAX_OUTPUT])
     except json.JSONDecodeError:
         return {}
+
+
+def installed(env: dict) -> dict:
+    """Installed packages by normalized name: version and the modules they provide."""
+    return _result(_run(env, {"mode": "installed", "files": {}}))
 
 
 def record(env: dict, files: dict[str, str]) -> list[dict]:

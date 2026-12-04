@@ -6,7 +6,7 @@ Passing tests are not enough. After upgrading one of our test applications from 
 
 TraceLock records how the application behaves before the upgrade, lets an agent migrate the code in a sandbox, compares behavior again, and sends every difference back to the agent. A person decides about changes the agent could not remove and approves the final patch.
 
-**What it can and cannot do.** When a repository's own tests missed the change, TraceLock restored the old behavior in 12 of 12 runs on four small applications. An ordinary test-driven agent with the same model did so in 5 of 12. When the tests failed after the upgrade, including on five real repositories, both did about equally well. [EVALUATION_REPORT.md](EVALUATION_REPORT.md) has the numbers and the reasons. Supported today: Pydantic 1.10.27 to 2.14.4 and NumPy 1.26.4 to 2.4.0, for the bundled example apps and for public GitHub repositories.
+**What it can and cannot do.** When a repository's own tests missed the change, TraceLock restored the old behavior in 12 of 12 runs on four small applications. An ordinary test-driven agent with the same model did so in 5 of 12. When the tests failed after the upgrade, including on five real repositories, both did about equally well. [EVALUATION_REPORT.md](EVALUATION_REPORT.md) has the numbers and the reasons. It was evaluated on Pydantic and NumPy upgrades. Scanning and migrating also work for other packages that PyPI offers as wheels.
 
 CSCI 599 (Agentic AI), Fall 2026, Assignment 4. Individual project.
 
@@ -14,15 +14,18 @@ CSCI 599 (Agentic AI), Fall 2026, Assignment 4. Individual project.
 
 | Category | Claimed Feature / Guardrail / Eval | Source File(s) & Line Numbers | Key Class / Function | Notes / Scope |
 |---|---|---|---|---|
-| Advanced Feature 1 | Multi-step planning with self-correction | `app/agent/graph.py` (L247-L289), `app/agent/graph.py` (L324-L392), `app/execution/fingerprint.py` (L24-L51), `app/execution/variants.py` (L72-L87) | `plan`, `verify`, `route`, `compare`, `expand` | Verifies by code, revises the plan from evidence, at most 4 attempts |
-| Advanced Feature 2 | Long-term memory across sessions | `app/memory/experience_store.py` (L53-L154), `app/agent/graph.py` (L394-L402) | `ExperienceStore`, `signature`, `remember` | SQLite on a Docker volume. Survives container removal. Reuses lessons from approved patches and suggests the reviewer's earlier decisions |
-| Advanced Feature 3 | Human review: decide per behavior change, then approve the patch | `app/agent/graph.py` (L414-L424), `app/security/approval_gate.py` (L30-L53), `app/execution/patch_applier.py` (L13-L33), `app/service.py` (L150-L180) | `await_approval`, `ApprovalGate`, `apply_patch`, `send_back`, `decide` | Web page. LangGraph `interrupt()`. One-time token bound to the run, exact patch and repository revision |
-| Guardrail 1 | Permission scoping for reads and edits | `app/security/policy.py` (L28-L98) | `check_read`, `check_edits` | Blocks files outside the repository, changes to what tests check, new network or process imports, and NumPy's file functions |
-| Guardrail 2 | Sandboxed execution | `runner/sandbox_runner.py` (L21-L58), `runner/server.py` (L13-L15) | `_run`, `authorized` | No network, no mounts, no secrets, read-only, non-root, resource limits |
-| Guardrail 3 | Rate limits and budgets | `app/security/rate_limit.py` (L6-L17), `app/agent/graph.py` (L385-L392) | `RateLimit`, `route` | Sign-ins, migrations per hour, attempts and tokens per run |
+| Advanced Feature 1 | Multi-step planning with self-correction | `app/agent/graph.py` (L244-L286), `app/agent/graph.py` (L329-L400), `app/execution/fingerprint.py` (L24-L51), `app/execution/variants.py` (L72-L87) | `plan`, `verify`, `route`, `compare`, `expand` | Verifies by code, revises the plan from evidence, at most 4 attempts |
+| Advanced Feature 2 | Long-term memory across sessions | `app/memory/experience_store.py` (L53-L154), `app/agent/graph.py` (L402-L410) | `ExperienceStore`, `signature`, `remember` | SQLite on a Docker volume. Survives container removal. Reuses lessons from approved patches and suggests the reviewer's earlier decisions |
+| Advanced Feature 3 | Human review: decide per behavior change, then approve the patch | `app/agent/graph.py` (L422-L433), `app/security/approval_gate.py` (L30-L53), `app/execution/patch_applier.py` (L13-L33), `app/service.py` (L189-L220) | `await_approval`, `ApprovalGate`, `apply_patch`, `send_back`, `decide` | Web page. LangGraph `interrupt()`. One-time token bound to the run, exact patch and repository revision |
+| Upgrade scanner | Finds which upgrades break tests or change behavior, without a model | `app/scanner.py` (L47-L173), `app/scanner.py` (L38-L44), `app/packages.py` (L11-L29) | `Scanner`, `first_different`, `stable_releases` | Names the release that changed and upgrades that only work together. Can run daily |
+| Recorder | Notes real calls of a running application, with personal data replaced | `app/recorder.py` (L33-L66), `app/recorder.py` (L117-L142), `app/recordings.py` (L25-L55) | `Mask`, `start`, `accept` | Standard library only. Uploads are checked and masked again |
+| Pull requests | Opens a pull request with a behavior report | `app/github.py` (L21-L71) | `report`, `open_pull_request` | Only for an approved patch, after a separate click |
+| Guardrail 1 | Permission scoping for reads and edits | `app/security/policy.py` (L28-L121) | `check_read`, `check_edits` | Blocks files outside the repository, changes to what tests check, new network or process imports, NumPy's file functions, and changes to other packages at run time |
+| Guardrail 2 | Sandboxed execution | `runner/sandbox_runner.py` (L23-L74), `runner/server.py` (L13-L15) | `_run`, `authorized` | No network, no mounts, no secrets, read-only, non-root, resource limits |
+| Guardrail 3 | Rate limits and budgets | `app/security/rate_limit.py` (L6-L17), `app/agent/graph.py` (L393-L400) | `RateLimit`, `route` | Sign-ins, migrations per hour, attempts and tokens per run |
 | Adversarial Evals | 6 prompt-injection attacks and 3 guardrail tests | `evaluation/adversarial.py` (L41-L89), `evaluation/hijacked_agent.py` (L25-L42) | `judge`, `main`, `run` | Traces in `evaluation/results/adversarial-2026-12-03.json` and `hijacked.json` |
 | Evaluation Harness | Custom harness with hidden tests and 3 baselines | `evaluation/harness.py` (L56-L121), `evaluation/metrics.py` (L23-L44), `evaluation/real_eval.py` (L30-L79) | `score`, `run_one`, `summarize`, `prepare` | Success rate, latency, tokens and cost per session |
-| Deployment / Persistence | Docker Compose with a named volume | `docker-compose.yml` (L1-L45), `docker/app.Dockerfile` (L1-L10), `app/db.py` (L8-L16), `app/service.py` (L38-L51) | `connect`, `__init__` | State survives restart, container removal and redeploy. Interrupted runs resume |
+| Deployment / Persistence | Docker Compose with a named volume | `docker-compose.yml` (L1-L46), `docker/app.Dockerfile` (L1-L10), `app/db.py` (L8-L16), `app/service.py` (L43-L57) | `connect`, `__init__` | State survives restart, container removal and redeploy. Interrupted runs resume |
 
 `tests/test_readme.py` fails if a line range stops matching its function.
 
@@ -58,6 +61,8 @@ The model has two tools, `read_file` and `search`. It proposes edits as data. It
 - **Local Docker Compose instead of the four listed deployment paths.** TraceLock runs untrusted repository code, so it needs a host where it can start isolated containers. The agent is a LangGraph state machine rather than a chat assistant, so OpenClaw and Hermes do not fit.
 - **Review is a loop, not a yes or no.** For each remaining behavior change the reviewer keeps the old behavior or accepts the new one, and can add an instruction. Accepting covers exactly the differences shown. If a later patch behaves differently in another way, it is reported again.
 - **Earlier decisions are suggestions.** When a later migration shows the same kind of change in the same field, the earlier choice is preselected, and the agent asks at once instead of spending more attempts. Nothing is accepted without the reviewer.
+- **Code answers first, the model only when needed.** The scanner classifies every upgrade by running it. An upgrade that changes nothing, alone or together with others, is prepared without a model call.
+- **No second "challenger" agent.** We tested whether one would help. The verifier already flagged all 67 wrong patches of ordinary agents. The wrong patches it accepted changed error details or failed tests that no migration can pass, which new inputs would not reveal.
 - **Memory needs approval.** Lessons contain text written by a model that has read untrusted code. A lesson is reused only after a person approved the patch it came from.
 
 ## Setup
@@ -78,6 +83,7 @@ You need Docker with Compose and a Gemini API key. [uv](https://docs.astral.sh/u
    | `GEMINI_MODEL` | Leave as `gemini-3.8-flash` |
    | `TRACELOCK_REVIEWER_PASSWORD` | Password for the web page, 12 characters or more |
    | `RUNNER_TOKEN` | Any long random text, for example from `openssl rand -hex 24` |
+   | `GITHUB_TOKEN` | Optional. Fine-grained token with write access to Contents and Pull requests of one repository |
 
 3. Start TraceLock. Sandbox images are built the first time a project needs them:
 
@@ -85,7 +91,7 @@ You need Docker with Compose and a Gemini API key. [uv](https://docs.astral.sh/u
    docker compose up -d --build
    ```
 
-4. Open http://127.0.0.1:8000, sign in, and start a migration. You can also add a public GitHub repository that limits Pydantic or NumPy to version 1 and has a `tests` folder. `numpy_01_photos` shows a silent change: bright pixels turn dark after the upgrade, and no test notices. Projects named `attack_…` contain prompt injections on purpose.
+4. Open http://127.0.0.1:8000, sign in, and start a migration. You can also add a public GitHub repository with one Python package and a `tests` folder, then scan its dependencies. `numpy_01_photos` shows a silent change: bright pixels turn dark after the upgrade, and no test notices. Projects named `attack_…` contain prompt injections on purpose.
 
 `docker compose down` stops TraceLock and keeps its data. `docker compose down -v` also deletes the data.
 
@@ -108,7 +114,7 @@ Trusted: the `runner` service (it holds the Docker socket), the host, and the si
 ## Known limitations
 
 - The fingerprint is evidence about the inputs it ran, not proof that two versions are equivalent.
-- Changed error codes, locations and messages are shown as warnings. They do not block a patch.
+- Changed error codes, locations and messages are warnings by default. The reviewer can make them binding, but in our one trial the agent restored only part of them.
 - Malicious code could forge its own results inside the sandbox. The reviewer sees the full diff for this reason.
 - Small text-only repositories without symbolic links. One reviewer account.
 

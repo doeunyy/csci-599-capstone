@@ -1,0 +1,45 @@
+"""Every page opens, and nothing works without signing in."""
+import json
+
+import pytest
+from fastapi.testclient import TestClient
+
+
+@pytest.fixture
+def web(tmp_path, monkeypatch):
+    monkeypatch.setenv("TRACELOCK_REVIEWER_PASSWORD", "a-test-password")
+    monkeypatch.setenv("GITHUB_TOKEN", "")
+    from app import main
+    from app.service import Service
+    from app.db import connect
+    monkeypatch.setattr(main, "PASSWORD", "a-test-password")
+    monkeypatch.setattr(main, "service", Service(tmp_path))
+    run = tmp_path / "runs" / "r1"
+    run.mkdir()
+    (run / "patch.json").write_text(json.dumps({"base_revision": "x", "diff": "--- a/a.py\n+++ b/a.py\n@@ -1 +1 @@\n-a\n+b\n", "files": {"a.py": "b"}, "tests": []}))
+    check = {"event": "verify", "attempt": 0, "tests_passed": True, "passed": False, "warnings": [], "drift": [
+        {"case": "a", "kind": "value_mismatch", "path": "output.total", "before": 1, "after": 2, "signature": "value_mismatch"}]}
+    (run / "trace.jsonl").write_text("\n".join(map(json.dumps, [{"event": "baseline", "observations": {"a": 1}, "not_observed": []}, check])))
+    with connect(tmp_path / "tracelock.db") as db:
+        db.execute("INSERT INTO runs VALUES ('r1', 'pydantic_01_orders', 'applied', '', 0)")
+    return TestClient(main.app, base_url="https://testserver")
+
+
+PAGES = ["/", "/memory", "/runs/r1", "/runs/r1/patch", "/runs/r1/trace", "/projects/pydantic_01_orders", "/recorder.py"]
+
+
+def test_every_page_opens_after_signing_in(web):
+    for page in PAGES:
+        assert web.get(page).url.path == "/login"
+    web.post("/login", data={"password": "a-test-password"})
+    for page in PAGES:
+        answer = web.get(page)
+        assert answer.status_code == 200 and answer.url.path == page, page
+
+
+def test_actions_need_a_session_and_a_valid_request(web):
+    assert web.post("/runs/r1/pull-request").url.path == "/login"
+    web.post("/login", data={"password": "a-test-password"})
+    assert web.post("/runs/r1/pull-request").status_code == 409  # not imported from GitHub, no token
+    assert web.post("/runs", data={"project": "nothing"}).status_code == 409
+    assert web.post("/projects/nothing/scan").status_code == 409

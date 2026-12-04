@@ -23,7 +23,8 @@ def run(tmp_path, monkeypatch):
 
     def profile(env, files, calls):
         fixed = "fixed" in files["shop/a.py"] or env == "from_version"
-        return {c["id"]: OLD if fixed else NEW for c in calls}
+        code = {"output": None, "exception": "E", "errors": [{"loc": [], "type": env, "msg": ""}]}
+        return {c["id"]: code if c["call"].endswith("reject") else OLD if fixed else NEW for c in calls}
 
     def generate(system, prompt, schema):
         prompts.append(json.loads(prompt))
@@ -41,9 +42,12 @@ def run(tmp_path, monkeypatch):
     monkeypatch.setattr(graph.llm, "generate", generate)
     memory = ExperienceStore(tmp_path / "memory.db")
 
-    def start(name="run", command=None):
+    def start(name="run", command=None, instruction_first=False):
+        if instruction_first:
+            start()
+            return start(command=back(instruction="keep totals as numbers"))
         (tmp_path / name).mkdir(exist_ok=True)
-        corpus = [{"id": "a", "call": "shop.a:total", "args": []}]
+        corpus = [{"id": "a", "call": "shop.a:total", "args": []}, {"id": "b", "call": "shop.a:reject", "args": []}]
         return graph.Migration(repo, SPEC, corpus, tmp_path / name, memory).run(tmp_path / "state.db", command)
 
     start.prompts, start.memory, start.folder = prompts, memory, tmp_path
@@ -85,6 +89,20 @@ def test_the_agent_asks_when_it_has_followed_the_instruction(run):
     before = len(run.prompts)
     assert run(command=back(instruction="change totals to text once")) == "needs_review"
     assert len(run.prompts) == before + 2 and '"nothing_to_change"' in (run.folder / "run" / "trace.jsonl").read_text()
+
+
+def test_error_details_become_binding_when_the_reviewer_says_so(run):
+    assert run(instruction_first=True) == "awaiting_approval"  # changed error codes alone are a warning
+    command = back()
+    command.resume["strict_errors"] = True
+    assert run(command=command) == "needs_review"
+    assert json.loads((run.folder / "run" / "best.json").read_text())[0]["signature"] == "error_details"
+
+
+def test_an_upgrade_that_changes_nothing_needs_no_model(run, monkeypatch):
+    monkeypatch.setattr(graph.sandbox, "profile", lambda env, files, calls: {c["id"]: OLD for c in calls})
+    monkeypatch.setattr(graph.llm, "use_tools", None)
+    assert run() == "awaiting_approval" and run.prompts == []
 
 
 def test_earlier_decisions_ask_the_reviewer_early_but_accept_nothing(run):

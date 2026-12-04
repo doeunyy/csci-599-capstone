@@ -37,6 +37,32 @@ def _raise_limit(text: str, dependency: str, version: str) -> str:
     return re.sub(rf'^({name}\s*=\s*(?:\{{.*?version\s*=\s*)?)"([\^~<>=]*\d[^"]*)"', poetry, text, flags=re.M)
 
 
+def _set_minimum(text: str, dependency: str, version: str, below: str = "") -> str:
+    """Require at least the verified version: pins become the new version, other limits a lower bound."""
+    limit = f">={version}" + (f",<{below}" if below else "")
+    name = re.escape(dependency).replace("\\-", "[-_.]")
+
+    def replace(match: re.Match) -> str:
+        spec = match[2].strip()
+        return match[1] + (f"=={version}" if spec.startswith("==") and "," not in spec else limit)
+
+    text = re.sub(rf"(?<![\w.-])({name}(?:\[[\w, -]*\])?)(\s*(?:[~<>!=]=?)\s*[\w.*]+(?:\s*,\s*[~<>=!]=?\s*[\w.*]+)*)", replace, text, flags=re.I)
+    text = re.sub(rf"^({name})[ \t]*$", rf"\1{limit}", text, flags=re.M | re.I)  # a bare name in requirements.txt
+    if "[tool.poetry" not in text:  # there, a bare name in a list is an extra, not a requirement
+        text = re.sub(rf"""(["']){name}\1(?=\s*[,\]])""", lambda m: f"{m[1]}{dependency}{limit}{m[1]}", text, flags=re.I)
+    return re.sub(rf'^({name}\s*=\s*(?:\{{.*?version\s*=\s*)?)"([\^~<>=]*\d[^"]*|\*)"', rf'\1"{limit}"', text, flags=re.M | re.I)
+
+
+def apply(files: dict[str, str], spec: dict) -> dict[str, str]:
+    """Manifest files that must change for this upgrade."""
+    if not spec.get("from_scan"):
+        return upgrade(files, spec["dependency"], spec["to_version"])
+    new = {path: text for path, text in files.items() if MANIFESTS.search(path)}
+    for name, version, below in [(spec["dependency"], spec["to_version"], spec.get("below", "")), *((n, v, "") for n, v in spec.get("together", {}).items())]:
+        new = {path: _set_minimum(text, name, version, below) for path, text in new.items()}
+    return {path: text for path, text in new.items() if text != files[path]}
+
+
 def upgrade(files: dict[str, str], dependency: str, version: str) -> dict[str, str]:
     """Manifest files whose limit on the dependency excludes the new major version, with the limit raised."""
     new = {path: _raise_limit(text, dependency, version) for path, text in files.items() if MANIFESTS.search(path)}

@@ -1,0 +1,173 @@
+"""Find out which dependency upgrades are safe for a project, without a model.
+
+Every newer release is installed in a sandbox. Then the project's tests run and its recorded behavior is compared.
+"""
+import json
+import threading
+import time
+from pathlib import Path
+
+from app.db import connect
+from app.execution import behavior
+from app.execution import sandbox_client as sandbox
+from app.execution.changes import group
+from app.execution.patch import read_files
+from app.importer import runtime_names
+from app.packages import between, releases
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS upgrades (
+    project TEXT NOT NULL, dependency TEXT NOT NULL, module TEXT NOT NULL, from_version TEXT NOT NULL, to_version TEXT NOT NULL,
+    outcome TEXT NOT NULL, tests_before INTEGER NOT NULL, tests_after INTEGER NOT NULL, changes TEXT NOT NULL,
+    last_same TEXT NOT NULL DEFAULT '', first_different TEXT NOT NULL DEFAULT '', checked_at REAL NOT NULL,
+    together TEXT NOT NULL DEFAULT '{}', PRIMARY KEY (project, dependency)
+);
+CREATE TABLE IF NOT EXISTS watches (
+    project TEXT PRIMARY KEY, every_s REAL NOT NULL, checked_at REAL NOT NULL DEFAULT 0, status TEXT NOT NULL DEFAULT ''
+)"""
+DAY_S = 24 * 3600
+SAFE, BREAKS, SILENT, UNKNOWN = "safe", "breaks tests", "changes behavior silently", "could not be checked"
+
+
+def classify(tests_before: int, tests_after: int, blocking: list[dict]) -> str:
+    if tests_after < tests_before:
+        return BREAKS
+    return SILENT if blocking else SAFE
+
+
+def first_different(versions: list[str], differs) -> tuple[str, str]:
+    """(last release that behaves the same, first one that does not). The last release in the list is known to differ."""
+    low, high = 0, len(versions) - 1
+    while low < high:
+        middle = (low + high) // 2
+        low, high = (low, middle) if differs(versions[middle]) else (middle + 1, high)
+    return versions[low - 1] if low else "", versions[low]
+
+
+class Scanner:
+    def __init__(self, db_path: Path, projects: Path):
+        self.db_path, self.projects, self.running = db_path, projects, threading.Lock()
+        with connect(db_path) as db:
+            for statement in SCHEMA.split(";"):
+                db.execute(statement)
+            if "together" not in {r["name"] for r in db.execute("PRAGMA table_info(upgrades)")}:  # created by an earlier version
+                db.execute("ALTER TABLE upgrades ADD COLUMN together TEXT NOT NULL DEFAULT '{}'")
+            db.execute("UPDATE watches SET status=''")  # a scan interrupted by a restart runs again when due
+
+    def results(self, project: str) -> list[dict]:
+        with connect(self.db_path) as db:
+            rows = [dict(r) for r in db.execute("SELECT * FROM upgrades WHERE project=?", (project,))]
+        order = [SILENT, BREAKS, UNKNOWN, SAFE]
+        return sorted(({**r, "changes": json.loads(r["changes"]), "together": json.loads(r["together"])} for r in rows), key=lambda r: (order.index(r["outcome"]), r["dependency"]))
+
+    def watch(self, project: str) -> dict:
+        with connect(self.db_path) as db:
+            row = db.execute("SELECT * FROM watches WHERE project=?", (project,)).fetchone()
+        return dict(row) if row else {"project": project, "every_s": 0, "checked_at": 0, "status": ""}
+
+    def set_watch(self, project: str, every_s: float) -> None:
+        with connect(self.db_path) as db:
+            db.execute("INSERT INTO watches (project, every_s) VALUES (?,?) ON CONFLICT(project) DO UPDATE SET every_s=excluded.every_s",
+                       (project, every_s))
+
+    def _status(self, project: str, text: str, done: bool = False) -> None:
+        with connect(self.db_path) as db:
+            db.execute("INSERT INTO watches (project, every_s) VALUES (?,0) ON CONFLICT(project) DO NOTHING", (project,))
+            db.execute("UPDATE watches SET status=?, checked_at=CASE WHEN ? THEN ? ELSE checked_at END WHERE project=?",
+                       (text, done, time.time(), project))
+
+    def due(self, now: float) -> list[str]:
+        with connect(self.db_path) as db:
+            return [r["project"] for r in db.execute(
+                "SELECT project FROM watches WHERE every_s>0 AND status='' AND checked_at+every_s<=?", (now,))]
+
+    def forget(self, project: str, dependency: str) -> None:
+        with connect(self.db_path) as db:
+            db.execute("DELETE FROM upgrades WHERE project=? AND dependency=?", (project, dependency))
+
+    def keep_watching(self, pause_s: float = 600) -> None:
+        """Scan watched projects when they are due. Runs in its own thread."""
+        while True:
+            for project in self.due(time.time()):
+                self.scan(project)
+            time.sleep(pause_s)
+
+    def scan(self, project: str, again: bool = False) -> None:
+        """Check every direct dependency with a release that was not checked yet, or all of them again."""
+        with self.running:  # one scan at a time, so that migrations keep their share of the machine
+            try:
+                self._scan(project, again)
+                self._status(project, "", done=True)
+            except Exception as exc:
+                self._status(project, f"failed: {type(exc).__name__}: {exc}"[:300], done=True)
+
+    def _scan(self, project: str, again: bool) -> None:
+        self._status(project, "recording current behavior")
+        root = self.projects / project
+        spec, files = json.loads((root / "fixture.json").read_text()), read_files(root / "repo")
+        current = dict(spec.get("environment", {}))
+        if spec.get("dependency"):
+            current |= {"dependency": spec["dependency"], "version": spec["from_version"]}
+        packages = sandbox.installed(current)
+        recorded = json.loads((root / "corpus.json").read_text())
+        recorded += sandbox.record(current, files) if spec.get("source") or not recorded else []
+        corpus = behavior.widen(files, recorded)
+        baseline = behavior.stable_baseline(current, files, corpus, recorded) if corpus else {}
+        before = sandbox.run_tests(current, files)["passed"]
+        if not before and not baseline:
+            raise RuntimeError("no test passes and no behavior could be recorded")
+        python = current.get("python", "3.12")
+
+        def check(name: str, version: str, others: dict[str, str] | None = None) -> tuple[str, int, list[dict]]:
+            env = sandbox.environment_with(spec, name, version, others)
+            after = sandbox.run_tests(env, files)["passed"]
+            blocking, _ = behavior.differences(baseline, sandbox.profile(env, files, corpus), recorded) if corpus else ([], [])
+            return classify(before, after, blocking), after, blocking
+
+        with connect(self.db_path) as db:
+            known = {r["dependency"]: (r["from_version"], r["to_version"]) for r in db.execute("SELECT * FROM upgrades WHERE project=?", (project,))}
+        new = False
+        for name in runtime_names(files):
+            package = packages.get(name)
+            newer = between(releases(name, python), package["version"], "99999") if package else []
+            if not newer or not again and known.get(name) == (package["version"], newer[-1]):
+                continue
+            new = True
+            self._status(project, f"checking {name} {newer[-1]}")
+            row = {"last_same": "", "first_different": ""}
+            try:
+                outcome, after, blocking = check(name, newer[-1])
+                if outcome != SAFE:
+                    self._status(project, f"finding the release of {name} that changed")
+                    row["last_same"], row["first_different"] = first_different(newer, lambda v: check(name, v)[0] != SAFE)
+            except RuntimeError as exc:
+                outcome, after, blocking = UNKNOWN, 0, []
+                row["last_same"] = ""
+                self._status(project, f"{name}: {exc}"[:200])
+            with connect(self.db_path) as db:
+                db.execute("INSERT OR REPLACE INTO upgrades VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'{}')", (
+                    project, name, (package.get("modules") or [name])[0], package["version"], newer[-1], outcome, before, after,
+                    json.dumps(group(blocking)[:8]), row["last_same"], row["first_different"], time.time()))
+        if new:
+            self._find_companions(project, check)
+
+    def _find_companions(self, project: str, check) -> None:
+        """Some upgrades only work together with others. Find the smallest set of safe upgrades that makes one safe."""
+        found = self.results(project)
+        safe = {u["dependency"]: u["to_version"] for u in found if u["outcome"] == SAFE}
+        for u in found:
+            if u["outcome"] not in (BREAKS, SILENT) or u["together"] or not safe:
+                continue
+            self._status(project, f"trying {u['dependency']} together with others")
+            try:
+                if check(u["dependency"], u["to_version"], safe)[0] != SAFE:
+                    continue
+                needed = dict(safe)
+                for name in safe:
+                    fewer = {n: v for n, v in needed.items() if n != name}
+                    if check(u["dependency"], u["to_version"], fewer)[0] == SAFE:
+                        needed = fewer
+            except RuntimeError:  # these versions cannot be installed together
+                continue
+            with connect(self.db_path) as db:
+                db.execute("UPDATE upgrades SET together=? WHERE project=? AND dependency=?", (json.dumps(needed), project, u["dependency"]))

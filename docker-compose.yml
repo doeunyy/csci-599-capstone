@@ -9,6 +9,7 @@ services:
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.8-flash}
       TRACELOCK_REVIEWER_PASSWORD: ${TRACELOCK_REVIEWER_PASSWORD:?set in .env}
       RUNNER_TOKEN: ${RUNNER_TOKEN:?set in .env}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
       RUNNER_URL: http://runner:9000
       TRACELOCK_DATA: /data
     volumes: ["tracelock-data:/data"]

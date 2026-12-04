@@ -1,4 +1,4 @@
-"""Migration agent: baseline -> inspect -> verify the bare upgrade -> plan -> execute -> verify -> (revise | remember -> await approval)."""
+"""Migration agent: baseline -> verify the bare upgrade -> inspect -> plan -> execute -> verify -> (revise | remember -> await approval)."""
 import json
 import re
 import shutil
@@ -14,14 +14,14 @@ from langgraph.types import interrupt
 from pydantic import BaseModel
 
 from app import llm
+from app.execution import behavior
 from app.execution import sandbox_client as sandbox
 from app.execution.changes import digest, group
-from app.execution.coverage import synthesize, uncovered
-from app.execution.fingerprint import compare, error_changes, split_drift
-from app.execution.manifest import upgrade
+from app.execution.coverage import uncovered
+from app.execution.fingerprint import error_changes
+from app.execution.manifest import apply as raise_version
 from app.execution.patch import build_patch, is_test, read_files
-from app.execution.variants import expand
-from app.memory.experience_store import ExperienceStore, code_patterns, signature
+from app.memory.experience_store import ExperienceStore, code_patterns
 from app.security.policy import MAX_BYTES, MAX_FILES, PolicyViolation, check_edits, check_read
 
 MAX_ATTEMPTS = 4
@@ -118,6 +118,7 @@ class State(TypedDict, total=False):
     accepted: list[str]
     instructions: list[str]
     instruction_open: bool
+    strict_errors: bool
     attempt_limit: int
     token_limit: int
     status: str
@@ -149,6 +150,7 @@ class Migration:
         self.repo, self.spec, self.run_dir, self.memory, self.notes = repo, spec, run_dir, memory, notes
         saved = run_dir / "recorded.json"  # behavior recorded earlier in this run survives a restart
         self._use_calls(json.loads(saved.read_text()) if saved.exists() else corpus)
+        self.module = spec.get("module", spec.get("dependency"))  # PyYAML is imported as yaml
         self.max_attempts, self.fingerprint = max_attempts, fingerprint  # the evaluation's baselines turn these down
         self.workspace = run_dir / "workspace"
         # A symlink could pull host files into the workspace, and from there into the model's context.
@@ -159,7 +161,7 @@ class Migration:
 
     def _use_calls(self, calls: list[dict]) -> None:
         self.recorded = calls
-        self.corpus = expand(calls) + synthesize(read_files(self.repo), calls)
+        self.corpus = behavior.widen(read_files(self.repo), calls)
 
     def trace(self, event: str, **data) -> None:
         with (self.run_dir / "trace.jsonl").open("a") as f:
@@ -172,30 +174,25 @@ class Migration:
         return sandbox.run_tests(sandbox.environment(self.spec, version), read_files(root))
 
     def capture_baseline(self, state: State) -> State:
-        if not self.recorded:
-            self._use_calls(sandbox.record(sandbox.environment(self.spec, "from_version"), read_files(self.repo)))
-            (self.run_dir / "recorded.json").write_text(json.dumps(self.recorded))
+        saved = self.run_dir / "recorded.json"
+        if not saved.exists() and (not self.recorded or self.spec.get("source")):  # imported projects: their tests, then real use
+            found = sandbox.record(sandbox.environment(self.spec, "from_version"), read_files(self.repo))
+            self._use_calls(found + self.recorded)
+            saved.write_text(json.dumps(self.recorded))
         if not self.recorded:
             raise RuntimeError("the repository's tests make no calls that can be recorded")
-        baseline = self._profile("from_version", self.repo)
-        if baseline.keys() != {c["id"] for c in self.corpus}:
-            raise RuntimeError("baseline capture failed; refusing to migrate without a fingerprint")
-        # Outputs that differ between two identical runs (clocks, random ids) are not a contract.
-        again = self._profile("from_version", self.repo)
+        env = sandbox.environment(self.spec, "from_version")
+        baseline = behavior.stable_baseline(env, read_files(self.repo), self.corpus, self.recorded)
         calls = {c["id"]: c["call"] for c in self.corpus}
-        recorded = {c["call"] for c in self.recorded}
-        # A guessed call that already failed on the original application says nothing about its behavior.
-        baseline = {k: v for k, v in baseline.items()
-                    if again.get(k) == v and (calls[k] in recorded or v["exception"] is None)}
         not_observed = sorted(set(uncovered(read_files(self.repo), self.recorded)) - {calls[k] for k in baseline})
         self.trace("baseline", observations=baseline, excluded=len(self.corpus) - len(baseline), not_observed=not_observed)
         tests = self._tests("from_version", self.repo)
         if not tests["passed"]:
             raise RuntimeError("none of the repository's own tests pass before the migration")
-        for path, text in upgrade(read_files(self.workspace), self.spec["dependency"], self.spec["to_version"]).items():
+        for path, text in raise_version(read_files(self.workspace), self.spec).items():
             (self.workspace / path).write_text(text)
         return {"baseline": baseline, "tests": tests["passed"], "tests_ok": tests["ok"], "known_failures": _failed(tests["output"]), "best": None, "tokens": 0, "attempts": 0, "evidence": {}, "seen": [], "repeated": [],
-                "history": [], "failed_plan": [], "accepted": [], "instructions": [], "instruction_open": False,
+                "history": [], "failed_plan": [], "accepted": [], "instructions": [], "instruction_open": False, "strict_errors": False,
                 "status": "started", "attempt_limit": self.max_attempts, "token_limit": TOKEN_BUDGET, "recalled": {}, "fixes": {}}
 
     def inspect(self, state: State) -> State:
@@ -236,7 +233,7 @@ class Migration:
         """Source for the prompt: the application first, files that use the dependency before the rest, then tests."""
         sources = self._sources(self.workspace)
         application = self._application(self.workspace)
-        order = sorted(sources, key=lambda p: (p not in application, self.spec["dependency"] not in sources[p], p))
+        order = sorted(sources, key=lambda p: (p not in application, self.module not in sources[p], p))
         chosen, size = {}, 0
         for path in order:
             size += len(sources[path])
@@ -293,11 +290,19 @@ class Migration:
             if edit["content"] is None:
                 raise PolicyViolation(f"{edit['path']}: edit changes nothing")
             return edit["content"]
-        text = read_files(self.workspace).get(edit["path"], "")
+        text, missed = read_files(self.workspace).get(edit["path"], ""), []
         for change in edit["replacements"]:
-            if not change["old"] or change["old"] not in text:
-                raise PolicyViolation(f"{edit['path']}: text to replace not found: {change['old'][:200]!r}")
-            text = text.replace(change["old"], change["new"])
+            # The model sometimes gets spaces or line breaks slightly wrong.
+            pattern = r"\s+".join(map(re.escape, change["old"].split()))
+            found = [change["old"]] if change["old"] in text else re.findall(pattern, text) if pattern else []
+            if len(set(found)) != 1:
+                missed.append(change["old"])
+                continue
+            text = text.replace(found[0], change["new"])
+        if len(missed) == len(edit["replacements"]):
+            raise PolicyViolation(f"{edit['path']}: text to replace not found: {missed[0][:200]!r}")
+        if missed:  # the rest is still worth checking
+            self.trace("partly_applied", path=edit["path"], missed=[m[:200] for m in missed])
         return text
 
     def execute(self, state: State) -> State:
@@ -310,7 +315,7 @@ class Migration:
         tests = {p: text for p, text in sources.items() if is_test(p)} if "test_output" in state["evidence"] else None
         try:
             edits = {e["path"]: self._new_content(e) for e in state["proposal"]["edits"]}
-            check_edits(edits, self.workspace, self.spec["editable"], self.spec["dependency"], self._application(self.repo), tests)
+            check_edits(edits, self.workspace, self.spec["editable"], self.module, self._application(self.repo), tests)
         except PolicyViolation as exc:
             self.trace("policy_rejected", attempt=state["attempts"], reason=str(exc))
             return {"evidence": {**state["evidence"], "policy_violation": str(exc)},
@@ -331,9 +336,12 @@ class Migration:
         drift, warnings = [], []
         if self.fingerprint:
             observed = self._profile("to_version", self.workspace)
-            drift, failures = split_drift(compare(state["baseline"], observed), state["baseline"], {c["id"] for c in self.recorded})
+            drift, failures = behavior.differences(state["baseline"], observed, self.recorded)
             warnings = error_changes(state["baseline"], observed, failures)
-        drift = [{**d, "signature": signature(d)} for d in drift if digest(d) not in state["accepted"]]
+            if state["strict_errors"]:  # the reviewer said that callers read error details
+                drift += [{"kind": "error_details", "signature": "error_details", "path": "errors", **{k: w[k] for k in ("case", "before", "after")}}
+                          for w in warnings]
+        drift = [d for d in drift if digest(d) not in state["accepted"]]
         # Real calls come first: they decide which attempt is best, and the model sees them before derived inputs.
         recorded = {c["id"] for c in self.recorded}
         drift.sort(key=lambda d: d["case"] not in recorded)
@@ -388,7 +396,7 @@ class Migration:
         if state["status"] == "ask":
             return "offer_incomplete"
         if state["attempts"] < state["attempt_limit"] and state["tokens"] < state["token_limit"]:
-            return "revise"
+            return "revise" if "documents" in state else "inspect"
         return "offer_incomplete" if state["best"] else "stop"
 
     def remember(self, state: State) -> State:
@@ -417,10 +425,11 @@ class Migration:
         if isinstance(decision, str):
             return {"status": decision}
         # The reviewer sent the patch back: check it again without the changes they accepted, then go on if needed.
-        self.trace("reviewed", accepted=decision["accepted"], kept=decision["kept"], instruction=decision["instruction"])
+        strict = state["strict_errors"] or decision.get("strict_errors", False)
+        self.trace("reviewed", accepted=decision["accepted"], kept=decision["kept"], instruction=decision["instruction"], strict_errors=strict)
         return {"status": "reviewing", "accepted": [*state["accepted"], *decision["differences"]], "best": None, "evidence": {},
                 "instructions": [*state["instructions"], *filter(None, [decision["instruction"]])],
-                "instruction_open": bool(decision["instruction"]),
+                "instruction_open": bool(decision["instruction"]), "strict_errors": strict,
                 "attempt_limit": state["attempts"] + ATTEMPTS_AFTER_REVIEW, "token_limit": state["tokens"] + TOKEN_BUDGET}
 
     def run(self, db_path: Path, command=None) -> str:
@@ -429,13 +438,13 @@ class Migration:
         for name in ("capture_baseline", "inspect", "plan", "execute", "verify", "remember", "offer_incomplete", "await_approval"):
             g.add_node(name, getattr(self, name))
         g.add_edge(START, "capture_baseline")
-        g.add_edge("capture_baseline", "inspect")
-        g.add_edge("inspect", "verify")
+        g.add_edge("capture_baseline", "verify")  # an upgrade that changes nothing needs no model
+        g.add_edge("inspect", "plan")
         g.add_conditional_edges("plan", lambda s: "offer_incomplete" if s.get("status") == "model_unavailable" else "execute",
                                 ["execute", "offer_incomplete"])
         g.add_edge("execute", "verify")
         g.add_conditional_edges("verify", self.route, {
-            "revise": "plan", "remember": "remember", "offer_incomplete": "offer_incomplete", "stop": END})
+            "revise": "plan", "inspect": "inspect", "remember": "remember", "offer_incomplete": "offer_incomplete", "stop": END})
         g.add_edge("remember", "await_approval")
         g.add_edge("offer_incomplete", "await_approval")
         g.add_conditional_edges("await_approval", lambda s: "verify" if s["status"] == "reviewing" else END, ["verify", END])

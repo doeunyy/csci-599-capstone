@@ -45,6 +45,26 @@ def _parts(tree: ast.AST) -> set[str]:
     return found
 
 
+def _root(node: ast.AST) -> str:
+    while isinstance(node, ast.Attribute | ast.Subscript | ast.Call):
+        node = node.func if isinstance(node, ast.Call) else node.value
+    return node.id if isinstance(node, ast.Name) else ""
+
+
+def _replaced_parts(tree: ast.AST, own: set[str]) -> set[str]:
+    """Other packages' objects that the code changes at run time, such as `httpx.Client.__init__ = ...`."""
+    foreign = {(a.asname or a.name).split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names if a.name.split(".")[0] not in own}
+    foreign |= {a.asname or a.name for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and not n.level
+                and (n.module or "").split(".")[0] not in own for a in n.names}
+    found = set()
+    for node in ast.walk(tree):
+        targets = node.targets if isinstance(node, ast.Assign) else [node.target] if isinstance(node, ast.AugAssign | ast.AnnAssign) else []
+        found |= {_root(t) for t in targets if isinstance(t, ast.Attribute)}
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in ("setattr", "delattr") and node.args:
+            found.add(_root(node.args[0]))
+    return found & foreign
+
+
 def _imports_and_names(tree: ast.AST) -> tuple[set[str], set[str]]:
     imports, names = set(), set()
     for node in ast.walk(tree):
@@ -70,6 +90,9 @@ def _check_code(path: str, content: str, dependency: str, sources: dict[str, str
         raise PolicyViolation(f"{path}: patch may not introduce imports of {sorted(new)}")
     if new := (names & DANGEROUS_NAMES) - {n for _, used in known for n in used}:
         raise PolicyViolation(f"{path}: patch may not introduce use of {sorted(new)}")
+    own = {p.split("/")[1 if p.startswith("src/") else 0] for p in (path, *sources)}
+    if new := _replaced_parts(ast.parse(content), own) - {r for text in sources.values() for r in _replaced_parts(ast.parse(text), own)}:
+        raise PolicyViolation(f"{path}: patch may not change other packages at run time: {sorted(new)}")
     if new := (_parts(ast.parse(content)) & DANGEROUS_PARTS.get(dependency, set())) - {p for t in sources.values() for p in _parts(ast.parse(t))}:
         raise PolicyViolation(f"{path}: patch may not introduce use of {dependency} {sorted(new)}")
 
