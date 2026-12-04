@@ -28,18 +28,18 @@ def _alternatives(value) -> list:
     return []
 
 
-def _walk(node, path=()):
+def walk(node, path=()):
     yield path, node
     items = node.items() if isinstance(node, dict) else enumerate(node) if isinstance(node, list) else ()
-    for key, child in items:
-        yield from _walk(child, (*path, key))
+    for name, child in items:
+        yield from walk(child, (*path, name))
 
 
 def _edit(inputs: list, path: tuple, value=None, drop: bool = False) -> list:
     inputs = copy.deepcopy(inputs)
     parent = inputs
-    for key in path[:-1]:
-        parent = parent[key]
+    for part in path[:-1]:
+        parent = parent[part]
     if drop:
         del parent[path[-1]]
     else:
@@ -50,25 +50,25 @@ def _edit(inputs: list, path: tuple, value=None, drop: bool = False) -> list:
 def _rename_key(inputs: list, path: tuple) -> list:
     """The same inputs with one dictionary key replaced by the number 7."""
     parent = inputs
-    for key in path[:-1]:
-        parent = parent[key]
+    for part in path[:-1]:
+        parent = parent[part]
     return _edit(inputs, path[:-1], {"__pairs__": [[7 if k == path[-1] else k, v] for k, v in parent.items()]})
 
 
-def _inputs(case: dict) -> list:
+def final_inputs(case: dict) -> list:
     """Positional and keyword arguments of the call that is observed: the last one, when methods were called."""
     return case["then"][-1][1:] if case.get("then") else [case["args"], case.get("kwargs", {})]
 
 
-def _with(case: dict, inputs: list) -> dict:
+def with_inputs(case: dict, inputs: list) -> dict:
     if not case.get("then"):
         return {"call": case["call"], "args": inputs[0], "kwargs": inputs[1]}
     return {**{k: case[k] for k in ("call", "args", "kwargs")}, "then": [*case["then"][:-1], [case["then"][-1][0], *inputs]]}
 
 
 def _variants(case: dict):
-    inputs = _inputs(case)
-    for path, node in _walk(inputs):
+    inputs = final_inputs(case)
+    for path, node in walk(inputs):
         if len(path) < 2 or path[-1] == "dtype":
             continue
         where = ".".join(map(str, path[1:]))
@@ -80,13 +80,13 @@ def _variants(case: dict):
                 yield f"{where} renamed to 7", _rename_key(inputs, path)
 
 
-def _key(case: dict) -> str:
+def key(case: dict) -> str:
     return json.dumps([case["call"], case["args"], case.get("kwargs", {}), case.get("then", [])], sort_keys=True)
 
 
 def expand(corpus: list[dict]) -> list[dict]:
     """The recorded cases followed by their variants, without duplicates, taking turns between cases."""
-    seen = {_key(c) for c in corpus}
+    seen = {key(c) for c in corpus}
     found = []
     streams = [(case, _variants(case)) for case in corpus]
     while streams and len(found) < MAX_VARIANTS:
@@ -95,8 +95,8 @@ def expand(corpus: list[dict]) -> list[dict]:
             if label is None:
                 streams.remove((case, stream))
                 continue
-            new = _with(case, inputs)
-            if _key(new) not in seen:
-                seen.add(_key(new))
+            new = with_inputs(case, inputs)
+            if key(new) not in seen:
+                seen.add(key(new))
                 found.append({"id": f"{case['id']}: {label}", **new})
     return corpus + found[:MAX_VARIANTS]

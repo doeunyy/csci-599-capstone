@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Activity</h1>
+{% if operation.checks %}<p>{{ operation.checks }} scheduled check{{ "s" if operation.checks != 1 }} in the last {{ operation.days }} days, {{ operation.failed }} failed. Longest pause between two: {{ (operation.longest_pause_s / 60)|round|int }} minutes.</p>
+{% else %}<p class="muted">No scheduled checks yet. Turn on daily scans or hourly pull request checks on a project's page.</p>{% endif %}
+<p class="muted">{% if alerts %}New findings of scheduled checks are sent to your webhook.{% else %}To get alerts about new findings, set ALERT_WEBHOOK_URL in .env.{% endif %}</p>
+{% if events %}<div class="scroll"><table><tr><th>Time</th><th>What</th><th>Project</th><th>Result</th><th class="num">Duration</th></tr>
+{% for e in events %}<tr><td class="step muted">{{ {"created_at": e.at}|started }}</td><td class="step">{{ e.kind }}{% if e.scheduled %} <span class="muted">(scheduled)</span>{% endif %}</td>
+<td><a href="/projects/{{ e.project }}">{{ e.project }}</a></td><td{% if e.failed %} class="bad"{% endif %}>{{ e.text|brief(400) }}{% if e.alerted %} <span class="muted">Alert sent</span>{% endif %}</td>
+<td class="num">{% if e.seconds %}{{ e.seconds|round|int }} s{% endif %}</td></tr>{% endfor %}</table></div>{% else %}<p class="muted">Nothing has happened yet.</p>{% endif %}
+{% endblock %}

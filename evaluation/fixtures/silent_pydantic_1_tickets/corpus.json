@@ -1,0 +1,89 @@
+[
+ {
+  "id": "call_1",
+  "call": "ticketsale.service:create_order",
+  "args": [
+   {
+    "order_id": "ORD-501",
+    "customer": {
+     "customer_id": "CUST-99",
+     "full_name": "Dave Miller",
+     "email": "dave@example.com",
+     "loyalty_points": 100
+    },
+    "items": [
+     {
+      "ticket_code": "TK-1",
+      "seat_number": "B12",
+      "base_price": 85.0,
+      "pass_code": 111
+     }
+    ],
+    "promo": "EARLYBIRD"
+   }
+  ]
+ },
+ {
+  "id": "call_2",
+  "call": "ticketsale.service:summarize_order",
+  "args": [
+   {
+    "order_id": "ORD-502",
+    "customer": {
+     "customer_id": "CUST-100",
+     "full_name": "Eva Green",
+     "email": "eva@example.com",
+     "metadata": {
+      "club": "music"
+     }
+    },
+    "items": [
+     {
+      "ticket_code": "TK-2",
+      "base_price": 100.0,
+      "discount_rate": 0.2,
+      "pass_code": 222
+     }
+    ],
+    "extra_fees": 10.0
+   }
+  ]
+ },
+ {
+  "id": "call_3",
+  "call": "ticketsale.service:batch_format_tickets",
+  "args": [
+   [
+    {
+     "ticket_code": "TK-3",
+     "base_price": 45.0,
+     "notes": "general",
+     "pass_code": 333
+    }
+   ]
+  ]
+ },
+ {
+  "id": "call_4",
+  "call": "ticketsale.service:create_order",
+  "args": [
+   {
+    "order_id": "ORD-504",
+    "customer": {
+     "customer_id": "CUST-104",
+     "full_name": "Grace Hopper",
+     "email": "grace@example.com"
+    },
+    "items": [
+     {
+      "ticket_code": "TK-4",
+      "base_price": 99.0,
+      "notes": "box",
+      "pass_code": 444
+     }
+    ],
+    "promo": "SPECIAL"
+   }
+  ]
+ }
+]

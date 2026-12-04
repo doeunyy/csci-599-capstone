@@ -1,0 +1,52 @@
+{
+ "repository": "pycasbin/sqlalchemy-adapter",
+ "project": "pycasbin-sqlalchemy-adapter-297c753",
+ "source": "https://github.com/pycasbin/sqlalchemy-adapter/tree/297c753a4292c34ad6243079a8110a07e24b08cd",
+ "as_of": "2024-07-08",
+ "tests": 44,
+ "calls": 12,
+ "dependencies": {
+  "casbin": 0,
+  "sqlalchemy": 151
+ },
+ "status": "",
+ "seconds": 19,
+ "upgrades": [
+  {
+   "project": "pycasbin-sqlalchemy-adapter-297c753",
+   "dependency": "casbin",
+   "module": "casbin",
+   "from_version": "1.36.3",
+   "to_version": "1.43.0",
+   "outcome": "tests pass, not used by any compared call",
+   "tests_before": 44,
+   "tests_after": 44,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796376600.318517,
+   "together": {},
+   "advisories": [],
+   "advice": "",
+   "secure_version": ""
+  },
+  {
+   "project": "pycasbin-sqlalchemy-adapter-297c753",
+   "dependency": "sqlalchemy",
+   "module": "sqlalchemy",
+   "from_version": "2.0.31",
+   "to_version": "2.1.9",
+   "outcome": "safe",
+   "tests_before": 44,
+   "tests_after": 44,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796376605.8375192,
+   "together": {},
+   "advisories": [],
+   "advice": "",
+   "secure_version": ""
+  }
+ ]
+}

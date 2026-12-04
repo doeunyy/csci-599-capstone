@@ -67,6 +67,7 @@ def pulls(tmp_path, monkeypatch):
             return SILENT, 3, [{"case": "a", "kind": "value_mismatch", "path": "output.total", "before": "@everyone `x`", "after": 2, "signature": "value_mismatch"}]
 
     GitHub.sent, GitHub.head = [], "h1"
+    monkeypatch.setattr(upgrade_prs, "advisories", lambda name, version: [{"id": "CVE-1", "fixed": "1.5"}, {"id": "CVE-2", "fixed": "3.0"}])
     monkeypatch.setattr(upgrade_prs, "Repository", GitHub)
     monkeypatch.setattr(upgrade_prs, "Original", Original)
     monkeypatch.setattr(upgrade_prs, "fetch", lambda url, ref: (
@@ -91,9 +92,10 @@ def test_a_pull_request_gets_one_comment_that_is_updated(pulls):
     GitHub.head = "h2"
     pulls.check_all("me/shop", "shop", comment=True)
     assert [(m, p) for m, p, _ in GitHub.sent] == [("POST", "/issues/1/comments"), ("PATCH", "/issues/comments/55")]
+    assert "CVE-1" in GitHub.sent[0][2] and "CVE-2" not in GitHub.sent[0][2]  # the second one is fixed only in a later release
     assert "although all tests pass" in GitHub.sent[0][2] and "@" not in GitHub.sent[0][2] and "`" not in GitHub.sent[0][2]
 
 
 def test_comments_explain_why_something_was_not_checked():
-    text = comment_text({"upgrades": {}, "outcome": UNKNOWN, "detail": "it adds or removes a package", "changes": []})
+    text = comment_text({"upgrades": {}, "outcome": UNKNOWN, "detail": "it adds or removes a package", "changes": [], "fixes": []})
     assert "adds or removes a package" in text and "|" not in text and SAFE not in text

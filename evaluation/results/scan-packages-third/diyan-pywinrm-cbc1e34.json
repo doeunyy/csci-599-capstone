@@ -1,0 +1,67 @@
+{
+ "repository": "diyan/pywinrm",
+ "project": "diyan-pywinrm-cbc1e34",
+ "source": "https://github.com/diyan/pywinrm/tree/cbc1e3475a516e2dabfc58925ed2bcd932856ccb",
+ "as_of": "2024-08-09",
+ "tests": 69,
+ "calls": 45,
+ "dependencies": {
+  "requests": 10,
+  "xmltodict": 5
+ },
+ "status": "",
+ "seconds": 26,
+ "upgrades": [
+  {
+   "project": "diyan-pywinrm-cbc1e34",
+   "dependency": "requests",
+   "module": "requests",
+   "from_version": "2.32.3",
+   "to_version": "2.34.2",
+   "outcome": "safe",
+   "tests_before": 69,
+   "tests_after": 69,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796376499.504164,
+   "together": {},
+   "advisories": [
+    {
+     "id": "CVE-2024-47081",
+     "source": "GHSA-9hjg-9r4m-mvj7",
+     "summary": "Requests vulnerable to .netrc credentials leak via malicious URLs",
+     "severity": "moderate",
+     "fixed": "2.32.4"
+    },
+    {
+     "id": "CVE-2026-25645",
+     "source": "GHSA-gc5v-m9x4-r6x2",
+     "summary": "Requests has Insecure Temp File Reuse in its extract_zipped_paths() utility function",
+     "severity": "moderate",
+     "fixed": "2.33.0"
+    }
+   ],
+   "advice": "safe",
+   "secure_version": "2.33.0"
+  },
+  {
+   "project": "diyan-pywinrm-cbc1e34",
+   "dependency": "xmltodict",
+   "module": "xmltodict",
+   "from_version": "0.13.0",
+   "to_version": "1.0.5",
+   "outcome": "safe",
+   "tests_before": 69,
+   "tests_after": 69,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796376508.247189,
+   "together": {},
+   "advisories": [],
+   "advice": "",
+   "secure_version": ""
+  }
+ ]
+}

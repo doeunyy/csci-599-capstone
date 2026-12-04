@@ -10,6 +10,7 @@ services:
       TRACELOCK_REVIEWER_PASSWORD: ${TRACELOCK_REVIEWER_PASSWORD:?set in .env}
       RUNNER_TOKEN: ${RUNNER_TOKEN:?set in .env}
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
       RUNNER_URL: http://runner:9000
       TRACELOCK_DATA: /data
     volumes: ["tracelock-data:/data"]

@@ -28,11 +28,16 @@ def web(tmp_path, monkeypatch):
     (repo / "corpus.json").write_text("[]")
     changes = [{"text": "A value changes", "field": "total", "differences": ["d"], "example": {"case": "a", "before": 1, "after": 2}}]
     main.service.pulls._save("me/shop", 7, {"head": "h", "base": "b", "upgrades": {"numpy": ("1.0", "2.0")}, "outcome": "changes behavior silently",
-        "detail": repo.name, "changes": changes, "tests_before": 3, "tests_after": 3, "inputs": 9, "different": 1}, 0)
+        "detail": repo.name, "changes": changes, "tests_before": 3, "tests_after": 3, "inputs": 9, "different": 1, "fixes": ["CVE-1"]}, 0)
+    main.service.scanner.store(repo.name, "numpy", "numpy", "1.0", "2.0", "changes behavior silently", 3, 3, [], "1.4", "1.5")
+    with connect(tmp_path / "tracelock.db") as db:
+        db.execute("INSERT INTO advisories VALUES (?,?,?,?)", (repo.name, "numpy", "1.0", json.dumps(
+            [{"id": "CVE-1", "source": "GHSA-1", "summary": "s", "severity": "high", "fixed": "1.6"}])))
+    main.service.activity.note("Dependency scan", repo.name, "nothing new", scheduled=True, seconds=3)
     return TestClient(main.app, base_url="https://testserver")
 
 
-PAGES = ["/", "/memory", "/runs/r1", "/runs/r1/patch", "/runs/r1/trace", "/projects/pydantic_01_orders", "/projects/me-shop-aaaaaaa", "/recorder.py"]
+PAGES = ["/", "/activity", "/memory", "/runs/r1", "/runs/r1/patch", "/runs/r1/trace", "/projects/pydantic_01_orders", "/projects/me-shop-aaaaaaa", "/recorder.py"]
 
 
 def test_every_page_opens_after_signing_in(web):
@@ -50,5 +55,6 @@ def test_actions_need_a_session_and_a_valid_request(web):
     assert web.post("/runs/r1/pull-request").status_code == 409  # not imported from GitHub, no token
     assert web.post("/runs", data={"project": "nothing"}).status_code == 409
     assert web.post("/projects/nothing/scan").status_code == 409
+    assert web.post("/projects/nothing/written-calls").status_code == 409
     assert web.post("/projects/pydantic_01_orders/pulls").status_code == 409  # not imported from GitHub
     assert web.post("/projects/me-shop-aaaaaaa/pulls/7/comment").status_code == 409  # no token

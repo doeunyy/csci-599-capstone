@@ -2,13 +2,17 @@
 from app.execution import sandbox_client as sandbox
 from app.execution.coverage import synthesize
 from app.execution.fingerprint import compare, split_drift
+from app.execution.optional_inputs import fill
 from app.execution.variants import expand
 from app.memory.experience_store import signature
 
 
+MAX_PASSES = 8
+
+
 def widen(files: dict[str, str], calls: list[dict]) -> list[dict]:
-    """Recorded calls, inputs derived from them, and guesses for functions no call reaches."""
-    return expand(calls) + synthesize(files, calls)
+    """Recorded calls, inputs derived from them, optional inputs they leave out, and guesses for functions no call reaches."""
+    return expand(calls) + fill(files, calls) + synthesize(files, calls)
 
 
 def stable_baseline(env: dict, files: dict[str, str], corpus: list[dict], recorded: list[dict]) -> tuple[dict, list[dict]]:
@@ -16,14 +20,28 @@ def stable_baseline(env: dict, files: dict[str, str], corpus: list[dict], record
 
     Clocks and random ids differ between identical runs. Calls that hang or take long are not repeated at all.
     """
-    first = {k: v for k, v in sandbox.profile(env, files, corpus).items() if not v.get("slow")}
-    if not first:
-        raise RuntimeError("baseline capture failed; refusing to continue without a fingerprint")
-    corpus = [c for c in corpus if c["id"] in first]
-    again = sandbox.profile(env, files, corpus)
+    first, again, settled = {}, {}, False
+    for _ in range(MAX_PASSES):  # leaving out one call that hangs can make another one hang
+        first, again = again, {k: v for k, v in sandbox.profile(env, files, corpus).items() if not v.get("slow")}
+        if not again:
+            raise RuntimeError("baseline capture failed; refusing to continue without a fingerprint")
+        finished = len(again) == len(corpus)
+        if finished and settled:
+            break
+        settled = finished
+        corpus = [c for c in corpus if c["id"] in again]
     calls, known = {c["id"]: c["call"] for c in corpus}, {c["call"] for c in recorded}
     # A guessed call that already failed on the original application says nothing about its behavior.
     return {k: v for k, v in first.items() if again.get(k) == v and (calls[k] in known or v["exception"] is None)}, corpus
+
+
+def observe(env: dict, files: dict[str, str], corpus: list[dict], baseline: dict) -> dict:
+    """Outcome per call after an upgrade. Calls that did not finish get a second chance alone: a busy machine is not a difference."""
+    seen = sandbox.profile(env, files, corpus)
+    missing = [c for c in corpus if c["id"] in baseline and c["id"] not in seen]
+    if seen and missing:
+        seen |= sandbox.profile(env, files, missing)
+    return seen
 
 
 def differences(baseline: dict, observed: dict, recorded: list[dict]) -> tuple[list[dict], list[dict]]:

@@ -74,7 +74,7 @@ def test_one_bad_call_does_not_stop_the_others(harness):
 
 def test_packages_that_a_call_uses_are_counted(harness):
     used = harness("reach", calls=[{"id": "a", "call": "shop.prices:total", "args": [[1]]}, {"id": "b", "call": "shop.cart:Cart", "args": ["x"]}])
-    assert used["shop"] == 2 and "pytest" not in used
+    assert "shop" in used["a"] and "shop" in used["b"] and "pytest" not in used["a"]
 
 
 def test_sets_have_one_description(harness):

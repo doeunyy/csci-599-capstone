@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% block body %}
 {% if repositories %}<h1>Your repositories</h1>
-<div class="scroll"><table><tr><th>Project</th><th>Upgrades that change behavior</th><th>Checked</th></tr>
+<div class="scroll"><table><tr><th>Project</th><th>Upgrades that change behavior</th><th>Known vulnerabilities</th><th>Checked</th></tr>
 {% for p in repositories %}<tr><td><a href="/projects/{{ p.name }}">{{ p.name }}</a></td><td>{% if p.risky %}<span class="bad">{{ p.risky|join(", ") }}</span>{% elif p.watch.checked_at %}<span class="good">None</span>{% else %}<span class="muted">Not scanned</span>{% endif %}</td>
+<td>{% if p.vulnerable %}<span class="bad">{{ p.vulnerable|join(", ") }}</span>{% elif p.watch.checked_at %}<span class="good">None</span>{% endif %}</td>
 <td class="muted">{{ p.watch.status or ({"created_at": p.watch.checked_at}|started if p.watch.checked_at else "") }}{% if p.watch.every_s %} · daily{% endif %}</td></tr>{% endfor %}</table></div>{% endif %}
 <h1>New migration</h1>
 <form method="post" action="/runs" class="row">

@@ -10,6 +10,7 @@ from pathlib import Path
 
 from langgraph.types import Command
 
+from app.agent import prober
 from app.agent.graph import Migration
 from app.db import connect
 from app.execution import sandbox_client as sandbox
@@ -17,9 +18,10 @@ from app.execution.manifest import apply as raise_version
 from app.execution.patch import read_files, revision
 from app.execution.patch_applier import ApplyError, apply_patch
 from app.github import SOURCE, PullRequestRefused, open_pull_request, report
+from app.importer import runtime_names
 from app.memory.experience_store import ExperienceStore
 from app.recordings import RecordingRefused, accept
-from app.scanner import Scanner
+from app.scanner import Original, Scanner
 from app.security.approval_gate import ApprovalGate
 from app.upgrade_prs import PullRequests
 
@@ -52,6 +54,7 @@ class Service:
             db.execute(SCHEMA)
         self.memory, self.gate = ExperienceStore(self.db_path), ApprovalGate(self.db_path)
         self.scanner = Scanner(self.db_path, self.projects)
+        self.activity = self.scanner.activity
         self.pulls = PullRequests(self.db_path, self.projects, self.scanner, os.environ.get("GITHUB_TOKEN", ""))
         self.pool = ThreadPoolExecutor(max_workers=2)
         for run in self.list_runs():  # continue work interrupted by a restart
@@ -103,6 +106,27 @@ class Service:
         corpus.write_text(json.dumps(calls, indent=1))
         return report
 
+    def write_calls(self, project: str) -> None:
+        """Let the agent write calls that use packages no recorded call reaches, then compare their upgrades. Runs in its own thread."""
+        started, scanner, corpus = time.time(), self.scanner, self.projects / project / "corpus.json"
+        try:
+            with scanner.running:
+                scanner.set_status(project, "the agent is writing calls")
+                files, calls = read_files(self.projects / project / "repo"), json.loads(corpus.read_text())
+                original = Original(self._spec(project), files, calls)
+                unused = {n: original.packages[n].get("modules", []) for n in runtime_names(files) if n in original.packages and not original.uses(n)}
+                written, rounds = prober.write_calls(original.current, files, unused, original.recorded)
+                corpus.write_text(json.dumps([*calls, *written], indent=1))
+                reached = sorted({n for r in rounds for n, uses in r["uses"].items() if uses})
+                scanner.set_status(project, "")
+            self.activity.note("Written calls", project, f"{len(written)} calls, now compared: {', '.join(reached) or 'nothing new'}", seconds=time.time() - started)
+        except Exception as exc:
+            scanner.set_status(project, f"failed: {type(exc).__name__}: {exc}"[:300])
+            self.activity.note("Written calls", project, f"failed: {type(exc).__name__}", failed=True)
+            return
+        if written:
+            scanner.scan(project, again=True)
+
     def call_count(self, project: str) -> int:
         return len(json.loads((self.projects / project / "corpus.json").read_text()))
 
@@ -129,6 +153,10 @@ class Service:
                 if not found["last_same"]:
                     raise RequestError("no newer release behaves the same")
                 found["to_version"], spec["below"] = found["last_same"], found["first_different"]
+            if scope == "secure":  # the smallest step that removes the known vulnerabilities
+                if found["advice"] != "migrate":
+                    raise RequestError("this upgrade is not needed to remove a vulnerability")
+                found["to_version"] = found["secure_version"]
             env = sandbox.environment_with(spec, dependency, found["from_version"])
             spec = {**spec, "from_scan": True, **{k: found[k] for k in ("dependency", "module", "from_version", "to_version")},
                     "environment": {k: v for k, v in env.items() if k not in ("dependency", "version")}}
@@ -143,6 +171,7 @@ class Service:
         (self.runs / run_id).mkdir()
         (self.runs / run_id / "notes.txt").write_text(notes[:1000])
         (self.runs / run_id / "spec.json").write_text(json.dumps(spec))
+        self.activity.note("Migration", project, f"started: {spec['dependency']} to {spec['to_version']}")
         self.pool.submit(self._execute, run_id, project)
         return run_id
 
@@ -158,9 +187,12 @@ class Service:
 
     def _execute(self, run_id: str, project: str, command: Command | None = None) -> None:
         try:
-            self._set_status(run_id, self._migration(run_id, project).run(self.db_path, command))
+            status = self._migration(run_id, project).run(self.db_path, command)
+            self._set_status(run_id, status)
+            self.activity.note("Migration", project, "waiting for approval" if status == "awaiting_approval" else "needs your decision" if status == "needs_review" else status)
         except Exception as exc:  # surface any failure to the user instead of leaving the run "running"
             self._set_status(run_id, "error", f"{type(exc).__name__}: {exc}"[:500])
+            self.activity.note("Migration", project, f"failed: {type(exc).__name__}", failed=True)
 
     def run_spec(self, run: dict) -> dict:
         path = self.runs / run["id"] / "spec.json"
@@ -227,6 +259,7 @@ class Service:
         self.memory.set_review(run_id, "approved" if approve else "rejected")
         migration.run(self.db_path, Command(resume=status))
         self._set_status(run_id, status)
+        self.activity.note("Migration", run["project"], f"{status} by the reviewer")
 
     def _use_new_version(self, run: dict) -> None:
         """From now on the project's environment has the upgraded package."""
@@ -259,6 +292,7 @@ class Service:
         except PullRequestRefused as exc:
             raise RequestError(str(exc)) from exc
         (self.runs / run_id / "pull_request.txt").write_text(url)
+        self.activity.note("Migration", run["project"], f"opened {url}")
         return url
 
     def trace(self, run_id: str) -> list[dict]:

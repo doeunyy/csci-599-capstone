@@ -1,0 +1,52 @@
+{
+ "repository": "absent1706/sqlalchemy-mixins",
+ "project": "absent1706-sqlalchemy-mixins-9877efd",
+ "source": "https://github.com/absent1706/sqlalchemy-mixins/tree/9877efd7d4c934d91d25f0e7a3075852dabf3a53",
+ "as_of": "2024-09-08",
+ "tests": 90,
+ "calls": 82,
+ "dependencies": {
+  "six": 0,
+  "sqlalchemy": 27
+ },
+ "status": "",
+ "seconds": 54,
+ "upgrades": [
+  {
+   "project": "absent1706-sqlalchemy-mixins-9877efd",
+   "dependency": "six",
+   "module": "six",
+   "from_version": "1.16.0",
+   "to_version": "1.17.0",
+   "outcome": "tests pass, not used by any compared call",
+   "tests_before": 90,
+   "tests_after": 90,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796376519.787253,
+   "together": {},
+   "advisories": [],
+   "advice": "",
+   "secure_version": ""
+  },
+  {
+   "project": "absent1706-sqlalchemy-mixins-9877efd",
+   "dependency": "sqlalchemy",
+   "module": "sqlalchemy",
+   "from_version": "2.0.34",
+   "to_version": "2.1.9",
+   "outcome": "safe",
+   "tests_before": 90,
+   "tests_after": 90,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796376535.380159,
+   "together": {},
+   "advisories": [],
+   "advice": "",
+   "secure_version": ""
+  }
+ ]
+}

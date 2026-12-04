@@ -3,6 +3,7 @@ import json
 import pytest
 
 from app import scanner
+from app.advisories import secure_version, summarize
 from app.scanner import BREAKS, SAFE, SILENT, TESTS_ONLY, Scanner, first_different
 
 
@@ -33,10 +34,11 @@ def scan(tmp_path, monkeypatch):
     monkeypatch.setattr(scanner, "releases", lambda name, python: ["9.0"] if name == "newest" else ["1.0", "1.1", "1.2"])
     monkeypatch.setattr(scanner.sandbox, "installed", lambda env: {n: {"version": "9.0" if n == "newest" else "1.0", "modules": [n]} for n in ("quiet", "loud", "fine", "unused", "newest")})
     monkeypatch.setattr(scanner.sandbox, "profile", profile)
-    monkeypatch.setattr(scanner.sandbox, "reach", lambda env, files, calls: {"quiet": 1, "loud": 1, "fine": 1})
+    monkeypatch.setattr(scanner, "advisories", lambda name, version: found.known.get(name, []))
+    monkeypatch.setattr(scanner.sandbox, "reach", lambda env, files, calls: {c["id"]: ["quiet", "loud", "fine"] for c in calls})
     monkeypatch.setattr(scanner.sandbox, "run_tests", lambda env, files: {"passed": 1 if outcome(env) == ("loud", True) else 3})
     found = Scanner(tmp_path / "t.db", tmp_path)
-    found.checked = checked
+    found.checked, found.known = checked, {}
     return found
 
 
@@ -77,3 +79,43 @@ def test_packages_that_only_tests_need_can_be_the_missing_companion(scan, tmp_pa
         "passed": 1 if env.get("dependency") == "loud" and env["version"] >= "1.2" and "test-helper==1.2" not in env["extra"] else 3})
     scan.scan("shop")
     assert next(u for u in scan.results("shop") if u["dependency"] == "loud")["together"] == {"test-helper": "1.2"}
+
+
+def test_vulnerabilities_are_combined_with_what_an_upgrade_changes(scan):
+    scan.known = {name: [{"id": "CVE-1", "severity": "", "fixed": fixed}] for name, fixed in {"quiet": "1.1", "loud": "1.2", "fine": "1.1", "newest": ""}.items()}
+    scan.scan("shop")
+    assert {u["dependency"]: u["advice"] for u in scan.results("shop")} == {"quiet": "partial", "loud": "migrate", "fine": "safe", "unused": ""}
+    assert "newest" in scan.vulnerable("shop")  # without a newer release there is nothing to upgrade to, but the reviewer must know
+    scan.known = {}
+    scan.scan("shop")
+    assert scan.vulnerable("shop") == {}
+
+
+def test_one_vulnerability_with_several_names_is_counted_once():
+    def entry(name, aliases, fixed):
+        return {"id": name, "aliases": aliases, "affected": [{"package": {"name": "X"}, "ranges": [{"type": "ECOSYSTEM", "events": [
+            {"introduced": "0"}, {"fixed": "1.0"}, {"introduced": "2.0"}, {"fixed": fixed}]}]}]}
+    found = summarize({"vulns": [entry("PYSEC-1", ["CVE-1"], "2.4"), entry("GHSA-1", ["CVE-1", "PYSEC-1"], "2.4"), entry("GHSA-2", [], "2.10")]}, "x", "2.1")
+    assert [(a["id"], a["source"], a["fixed"]) for a in found] == [("CVE-1", "GHSA-1", "2.4"), ("GHSA-2", "GHSA-2", "2.10")]
+    assert secure_version(found) == "2.10" and secure_version([*found, {"fixed": ""}]) == ""
+
+
+def test_scheduled_scans_alert_only_about_something_new(scan, monkeypatch):
+    sent = []
+    monkeypatch.setattr("app.activity.send_alert", lambda text: sent.append(text) or True)
+    scan.scan("shop", scheduled=True)
+    scan.scan("shop", scheduled=True)
+    scan.known = {"fine": [{"id": "CVE-1", "severity": "high", "fixed": "1.1"}]}
+    scan.scan("shop", scheduled=True)
+    assert len(sent) == 2 and "loud 1.2 breaks tests" in sent[0] and "CVE-1" in sent[1] and "loud" not in sent[1]
+
+
+def test_a_failed_scan_does_not_stop_the_schedule(scan, monkeypatch):
+    scan.set_watch("shop", 60)
+    working = scanner.sandbox.installed
+    monkeypatch.setattr(scanner.sandbox, "installed", lambda env: 1 / 0)
+    scan.scan("shop", scheduled=True)
+    assert scan.watch("shop")["status"].startswith("failed") and scan.due(1e12) == ["shop"]
+    monkeypatch.setattr(scanner.sandbox, "installed", working)
+    scan.scan("shop", scheduled=True)
+    assert scan.watch("shop")["status"] == "" and [e["failed"] for e in scan.activity.recent()] == [0, 1]

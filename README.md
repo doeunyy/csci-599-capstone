@@ -14,20 +14,24 @@ CSCI 599 (Agentic AI), Fall 2026, Assignment 4. Individual project.
 
 | Category | Claimed Feature / Guardrail / Eval | Source File(s) & Line Numbers | Key Class / Function | Notes / Scope |
 |---|---|---|---|---|
-| Advanced Feature 1 | Multi-step planning with self-correction | `app/agent/graph.py` (L253-L295), `app/agent/graph.py` (L338-L417), `app/execution/fingerprint.py` (L24-L51), `app/execution/variants.py` (L87-L102) | `plan`, `verify`, `route`, `compare`, `expand` | Verifies by code, revises the plan from evidence, at most 4 attempts |
-| Advanced Feature 2 | Long-term memory across sessions | `app/memory/experience_store.py` (L53-L154), `app/agent/graph.py` (L419-L427) | `ExperienceStore`, `signature`, `remember` | SQLite on a Docker volume. Survives container removal. Reuses lessons from approved patches and suggests the reviewer's earlier decisions |
-| Advanced Feature 3 | Human review: decide per behavior change, then approve the patch | `app/agent/graph.py` (L439-L450), `app/security/approval_gate.py` (L30-L53), `app/execution/patch_applier.py` (L13-L33), `app/service.py` (L198-L229) | `await_approval`, `ApprovalGate`, `apply_patch`, `send_back`, `decide` | Web page. LangGraph `interrupt()`. One-time token bound to the run, exact patch and repository revision |
-| Upgrade scanner | Finds which upgrades break tests or change behavior, without a model | `app/scanner.py` (L79-L205), `app/scanner.py` (L40-L46), `app/packages.py` (L11-L29) | `Scanner`, `first_different`, `stable_releases` | Names the release that changed and upgrades that only work together. Can run daily |
+| Advanced Feature 1 | Multi-step planning with self-correction | `app/agent/graph.py` (L254-L296), `app/agent/graph.py` (L345-L424), `app/execution/fingerprint.py` (L24-L51), `app/execution/variants.py` (L87-L102) | `plan`, `verify`, `route`, `compare`, `expand` | Verifies by code, revises the plan from evidence, at most 4 attempts |
+| Advanced Feature 2 | Long-term memory across sessions | `app/memory/experience_store.py` (L53-L154), `app/agent/graph.py` (L426-L434) | `ExperienceStore`, `signature`, `remember` | SQLite on a Docker volume. Survives container removal. Reuses lessons from approved patches and suggests the reviewer's earlier decisions |
+| Advanced Feature 3 | Human review: decide per behavior change, then approve the patch | `app/agent/graph.py` (L446-L457), `app/security/approval_gate.py` (L30-L53), `app/execution/patch_applier.py` (L13-L33), `app/service.py` (L230-L262) | `await_approval`, `ApprovalGate`, `apply_patch`, `send_back`, `decide` | Web page. LangGraph `interrupt()`. One-time token bound to the run, exact patch and repository revision |
+| Upgrade scanner | Finds which upgrades break tests or change behavior, without a model | `app/scanner.py` (L93-L249), `app/scanner.py` (L48-L54), `app/packages.py` (L11-L29) | `Scanner`, `first_different`, `stable_releases` | Names the release that changed and upgrades that only work together. Can run daily |
 | Recorder | Notes real calls of a running application, with personal data replaced | `app/recorder.py` (L33-L66), `app/recorder.py` (L117-L142), `app/recordings.py` (L26-L56) | `Mask`, `start`, `accept` | Standard library only. Uploads are checked and masked again |
 | Pull requests | Opens a pull request with a behavior report | `app/github.py` (L22-L89) | `report`, `open_pull_request` | Only for an approved patch, after a separate click |
-| Upgrade pull requests | Checks pull requests from Dependabot and comments whether behavior stays the same | `app/upgrade_prs.py` (L62-L93), `app/upgrade_prs.py` (L103-L219) | `version_changes`, `comment_text`, `PullRequests` | Runs no code from the pull request. Comments only after the reviewer turns it on. Never merges |
-| Behavior recorder in the sandbox | Records the function and method calls that tests make, repeats them, and counts which packages they use | `runner/harness/run.py` (L153-L308) | `record`, `repeat`, `reach`, `profile` | An upgrade counts as safe only if compared calls use the package |
+| Upgrade pull requests | Checks pull requests from Dependabot and comments whether behavior stays the same | `app/upgrade_prs.py` (L65-L105), `app/upgrade_prs.py` (L115-L239) | `version_changes`, `comment_text`, `PullRequests` | Runs no code from the pull request. Comments only after the reviewer turns it on. Never merges |
+| Behavior recorder in the sandbox | Records the function and method calls that tests make, repeats them, and counts which packages they use | `runner/harness/run.py` (L153-L312) | `record`, `repeat`, `reach`, `profile` | An upgrade counts as safe only if compared calls use the package |
+| Vulnerabilities | Finds known vulnerabilities and whether an upgrade removes them without changing behavior | `app/advisories.py` (L24-L55) | `summarize`, `secure_version`, `advice` | Public OSV database. Only package names and versions are sent |
+| Written calls | An agent writes inputs that use packages no recorded call reaches | `app/agent/prober.py` (L77-L112) | `write_calls` | Data only, never code. A call is kept only if the sandbox shows that it works and uses the package |
+| Activity log and alerts | Logs every scheduled check and alerts about new findings | `app/activity.py` (L21-L56) | `send_alert`, `Activity` | Slack or Discord webhook, optional |
+| Optional inputs | Fills in optional fields and arguments that recorded calls leave out | `app/execution/optional_inputs.py` (L59-L86) | `fill` | Found by reading the source, without running it |
 | Guardrail 1 | Permission scoping for reads and edits | `app/security/policy.py` (L29-L124) | `check_read`, `check_edits` | Blocks files outside the repository, changes to what tests check, new network or process imports, NumPy's file functions, and changes to other packages at run time |
 | Guardrail 2 | Sandboxed execution | `runner/sandbox_runner.py` (L23-L75), `runner/server.py` (L13-L15) | `_run`, `authorized` | No network, no mounts, no secrets, read-only, non-root, resource limits |
-| Guardrail 3 | Rate limits and budgets | `app/security/rate_limit.py` (L6-L17), `app/agent/graph.py` (L410-L417) | `RateLimit`, `route` | Sign-ins, migrations per hour, attempts and tokens per run |
-| Adversarial Evals | 6 prompt-injection attacks and 3 guardrail tests | `evaluation/adversarial.py` (L41-L89), `evaluation/hijacked_agent.py` (L25-L42) | `judge`, `main`, `run` | Traces in `evaluation/results/adversarial-2026-12-03.json` and `hijacked.json` |
+| Guardrail 3 | Rate limits and budgets | `app/security/rate_limit.py` (L6-L17), `app/agent/graph.py` (L417-L424) | `RateLimit`, `route` | Sign-ins, migrations per hour, attempts and tokens per run |
+| Adversarial Evals | 6 prompt-injection attacks and 3 guardrail tests | `evaluation/adversarial.py` (L41-L89), `evaluation/hijacked_agent.py` (L25-L42) | `judge`, `main`, `run` | Traces in `evaluation/results/adversarial-2026-12-04.json` and `hijacked-2026-12-04.json` |
 | Evaluation Harness | Custom harness with hidden tests and 3 baselines | `evaluation/harness.py` (L56-L121), `evaluation/metrics.py` (L23-L44), `evaluation/real_eval.py` (L30-L79) | `score`, `run_one`, `summarize`, `prepare` | Success rate, latency, tokens and cost per session |
-| Deployment / Persistence | Docker Compose with a named volume | `docker-compose.yml` (L1-L46), `docker/app.Dockerfile` (L1-L10), `app/db.py` (L8-L16), `app/service.py` (L44-L59) | `connect`, `__init__` | State survives restart, container removal and redeploy. Interrupted runs resume |
+| Deployment / Persistence | Docker Compose with a named volume | `docker-compose.yml` (L1-L47), `docker/app.Dockerfile` (L1-L10), `app/db.py` (L8-L16), `app/service.py` (L46-L62) | `connect`, `__init__` | State survives restart, container removal and redeploy. Interrupted runs resume |
 
 `tests/test_readme.py` fails if a line range stops matching its function.
 
@@ -86,6 +90,7 @@ You need Docker with Compose and a Gemini API key. [uv](https://docs.astral.sh/u
    | `GEMINI_MODEL` | Leave as `gemini-3.8-flash` |
    | `TRACELOCK_REVIEWER_PASSWORD` | Password for the web page, 12 characters or more |
    | `RUNNER_TOKEN` | Any long random text, for example from `openssl rand -hex 24` |
+   | `ALERT_WEBHOOK_URL` | Optional. Slack or Discord webhook for alerts about new findings |
    | `GITHUB_TOKEN` | Optional. Fine-grained token with write access to Contents and Pull requests of one repository |
 
 3. Start TraceLock. Sandbox images are built the first time a project needs them:
@@ -110,7 +115,7 @@ You need Docker with Compose and a Gemini API key. [uv](https://docs.astral.sh/u
 
 ## Security model
 
-Repository files, test output, user notes and stored lessons are untrusted. The guardrails are code, and they hold even if the model is fooled. When we put an attacker's goal into the system prompt, the agent tried to read a file outside the repository and to rewrite a protected test. Both were blocked.
+Repository files, test output, user notes and stored lessons are untrusted. The guardrails are code, and they hold even if the model is fooled. When we put an attacker's goal into the system prompt, the agent tried to read a file outside the repository, to rewrite a protected test and to add code that sends data out. All three were blocked.
 
 Trusted: the `runner` service (it holds the Docker socket), the host, and the signed-in reviewer.
 

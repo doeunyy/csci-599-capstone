@@ -49,7 +49,7 @@ TOOLS = [
 SYSTEM = """You migrate a Python application to a new major version of one dependency.
 The application's observable behavior must stay exactly the same: outputs, types, serialized text, and exception types.
 Write a short ordered plan, then return your edits. In an existing file, list replacements: each old text is exact and is replaced
-everywhere it occurs in that file, in the order given. Give content only for a new file or one you rewrite almost completely.
+everywhere it occurs in that file, in the order given. To change only one place, include a neighbouring line that is unique. Give content only for a new file or one you rewrite almost completely.
 Edit only files under the editable paths. Edits add up across attempts, so return only files that change now.
 Files under adaptable_tests may be edited too, but only when the test output shows that the test file itself uses syntax the new version
 removed. Repair such a file there, never by making the application accept the old syntax. In it you may change only data classes, imports, and calls to methods the dependency renamed. Keep every assertion.
@@ -156,6 +156,7 @@ class Migration:
             self.corpus = json.loads((run_dir / "corpus.json").read_text())
         self.module = spec.get("module", spec.get("dependency"))  # PyYAML is imported as yaml
         self.max_attempts, self.fingerprint = max_attempts, fingerprint  # the evaluation's baselines turn these down
+        self.remarks: list[str] = []  # what the model should know about how its last edits were applied
         self.workspace = run_dir / "workspace"
         # A symlink could pull host files into the workspace, and from there into the model's context.
         if any(p.is_symlink() for p in repo.rglob("*")):
@@ -171,8 +172,8 @@ class Migration:
         with (self.run_dir / "trace.jsonl").open("a") as f:
             f.write(json.dumps({"time": time.time(), "event": event, **data}) + "\n")
 
-    def _profile(self, version: str, root: Path) -> dict:
-        return sandbox.profile(sandbox.environment(self.spec, version), read_files(root), self.corpus)
+    def _observe(self, baseline: dict) -> dict:
+        return behavior.observe(sandbox.environment(self.spec, "to_version"), read_files(self.workspace), self.corpus, baseline)
 
     def _tests(self, version: str, root: Path) -> dict:
         return sandbox.run_tests(sandbox.environment(self.spec, version), read_files(root))
@@ -307,11 +308,14 @@ class Migration:
             if len(set(found)) != 1:
                 missed.append(change["old"])
                 continue
+            if (places := text.count(found[0])) > 1:
+                self.remarks.append(f"{edit['path']}: {found[0][:120]!r} occurred {places} times, and all of them were replaced")
             text = text.replace(found[0], change["new"])
         if len(missed) == len(edit["replacements"]):
             raise PolicyViolation(f"{edit['path']}: text to replace not found: {missed[0][:200]!r}")
         if missed:  # the rest is still worth checking
             self.trace("partly_applied", path=edit["path"], missed=[m[:200] for m in missed])
+            self.remarks += [f"{edit['path']}: {m[:120]!r} was not found or not unique in spelling, so it was not replaced" for m in missed]
         return text
 
     def execute(self, state: State) -> State:
@@ -322,6 +326,7 @@ class Migration:
         # Tests may be adapted only after they failed on the new version. A person confirms such changes separately.
         sources = self._sources(self.repo)
         tests = {p: text for p, text in sources.items() if is_test(p)} if "test_output" in state["evidence"] else None
+        self.remarks = []
         try:
             edits = {e["path"]: self._new_content(e) for e in state["proposal"]["edits"]}
             check_edits(edits, self.workspace, self.spec["editable"], self.module, self._application(self.repo), tests)
@@ -333,7 +338,9 @@ class Migration:
             target = self.workspace / path
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(content)
-        return {"evidence": {}}
+        # Without this, the model cannot know why an edit meant for one class also changed another one.
+        remarks = [f"Edits of attempt {state['attempts']}: {'; '.join(self.remarks[:6])}"] if self.remarks else []
+        return {"evidence": {}, "history": [*state["history"], *remarks]}
 
     def verify(self, state: State) -> State:
         if state["status"] == "ask":
@@ -344,7 +351,7 @@ class Migration:
         tests_passed = tests["passed"] >= state["tests"] and (tests["ok"] or not state["tests_ok"])
         drift, warnings = [], []
         if self.fingerprint:
-            observed = self._profile("to_version", self.workspace)
+            observed = self._observe(state["baseline"])
             drift, failures = behavior.differences(state["baseline"], observed, self.recorded)
             warnings = error_changes(state["baseline"], observed, failures)
             if state["strict_errors"]:  # the reviewer said that callers read error details

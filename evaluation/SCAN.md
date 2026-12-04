@@ -55,3 +55,7 @@ dependency with a newer release is used by 5 or more compared calls. The first 2
 **Amendment, 2026-12-03, before any scan of round 2.** Of the first 61 candidates one was accepted. A third were rejected only because the importer
 expected tests in a top-level `tests` folder. It now also accepts tests inside the package, in `test`, or next to the code, and single-module projects.
 The selection started again in the same order with the same conditions.
+
+**Amendment, 2026-12-04.** The 35 projects were scanned again after each fix: `scan-packages-first` (one false alarm), `scan-packages`, `scan-packages-third`
+(optional inputs added, ten false alarms caused by time limits) and `scan-packages-final`. One more run in between could not check four projects because of an
+error in the fix for the time limits; its files were replaced by the final run. The selection of projects never changed.

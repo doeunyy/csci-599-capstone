@@ -1,0 +1,52 @@
+{
+ "repository": "TeamHG-Memex/sklearn-crfsuite",
+ "project": "teamhg-memex-sklearn-crfsuite-6efccac",
+ "source": "https://github.com/TeamHG-Memex/sklearn-crfsuite/tree/6efccac19a9e711ddea75a9196a44ad3c37ce260",
+ "as_of": "2026-04-08",
+ "tests": 43,
+ "calls": 28,
+ "dependencies": {
+  "scikit-learn": 154,
+  "tqdm": 0
+ },
+ "status": "",
+ "seconds": 90,
+ "upgrades": [
+  {
+   "project": "teamhg-memex-sklearn-crfsuite-6efccac",
+   "dependency": "tqdm",
+   "module": "tqdm",
+   "from_version": "4.67.3",
+   "to_version": "4.70.1",
+   "outcome": "tests pass, not used by any compared call",
+   "tests_before": 43,
+   "tests_after": 43,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796380835.365338,
+   "together": {},
+   "advisories": [],
+   "advice": "",
+   "secure_version": ""
+  },
+  {
+   "project": "teamhg-memex-sklearn-crfsuite-6efccac",
+   "dependency": "scikit-learn",
+   "module": "sklearn",
+   "from_version": "1.8.0",
+   "to_version": "1.9.1",
+   "outcome": "safe",
+   "tests_before": 43,
+   "tests_after": 43,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796380811.441607,
+   "together": {},
+   "advisories": [],
+   "advice": "",
+   "secure_version": ""
+  }
+ ]
+}

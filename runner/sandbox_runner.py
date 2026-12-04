@@ -99,7 +99,7 @@ def profile(env: dict, files: dict[str, str], calls: list[dict]) -> dict:
 
 
 def reach(env: dict, files: dict[str, str], calls: list[dict]) -> dict:
-    """Number of calls that run code of each module."""
+    """The modules whose code each call runs."""
     return _result(_run(env, {"mode": "reach", "files": files, "calls": calls}))
 
 

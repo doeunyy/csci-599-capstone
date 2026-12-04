@@ -25,3 +25,18 @@ Nobody reads the hidden tests before the run.
 ## Amendments
 
 - 2026-12-03, after the runs on the first application: generation had stopped with a timeout of the model API after one application (`silent_pydantic_3_clinic`). The outcome of the other five was not recorded. Generation starts again for those five with the same conditions, less thinking per request to avoid timeouts, and a limit of $0.25. The remaining runs stop at $0.40, so that the whole round stays below $1.50. The agent is unchanged, and the results of the first application stay.
+
+# Round 6: more applications
+
+Written on 2026-12-04, before the new applications existed.
+
+**Why.** Round 5 rests on four applications. Since then the agent changed: it sees the whole correct result and the cases it already fixed, and the
+verifier also tries ordinary numbers and decimals without an exact binary form. The last change was made after looking at a hidden test of
+`silent_numpy_2_water`. The four applications of round 5 are therefore development data now and are not counted in round 6.
+
+**Applications.** Up to ten new ones, written and checked as in round 5. Two domains for which generation failed in round 5 are tried again.
+
+**Configurations, metrics, freeze.** As in round 5: test-driven agent and TraceLock without memory, three repeats each. The agent is frozen before
+the first run. The result is published whatever it is.
+
+**Limits.** Generation stops at $0.70 and the runs at $0.95. Missing runs are reported as missing.

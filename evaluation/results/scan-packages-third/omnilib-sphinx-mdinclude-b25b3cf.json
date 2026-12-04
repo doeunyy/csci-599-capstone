@@ -1,0 +1,247 @@
+{
+ "repository": "omnilib/sphinx-mdinclude",
+ "project": "omnilib-sphinx-mdinclude-b25b3cf",
+ "source": "https://github.com/omnilib/sphinx-mdinclude/tree/b25b3cf8653c275453dd2fd9c5494e48c80e40cd",
+ "as_of": "2025-02-03",
+ "tests": 74,
+ "calls": 72,
+ "dependencies": {
+  "docutils": 4,
+  "mistune": 75,
+  "pygments": 0,
+  "sphinx": 0
+ },
+ "status": "",
+ "seconds": 101,
+ "upgrades": [
+  {
+   "project": "omnilib-sphinx-mdinclude-b25b3cf",
+   "dependency": "mistune",
+   "module": "mistune",
+   "from_version": "3.1.1",
+   "to_version": "3.4.0",
+   "outcome": "breaks tests",
+   "tests_before": 74,
+   "tests_after": 73,
+   "changes": [
+    {
+     "id": "81f39a9f0b9a",
+     "signature": "text_changed",
+     "field": "",
+     "text": "Text changes",
+     "example": {
+      "case": "convert #23",
+      "before": ".. role:: raw-html-md(raw)\n   :format: html\n\n\nthis is :raw-html-md:`<s>html</s>`.\n",
+      "after": ".. role:: raw-html-md(raw)\n   :format: html\n\n\nthis is :raw-html-md:`<s>`html</s>.\n"
+     },
+     "differences": [
+      "cc1924d69348e409bcf286725608432eac43dcf887776585b0a4227ea728648a"
+     ]
+    }
+   ],
+   "last_same": "3.3.4",
+   "first_different": "3.4.0",
+   "checked_at": 1796376555.5445929,
+   "together": {},
+   "advisories": [
+    {
+     "id": "CVE-2026-59930",
+     "source": "GHSA-2hm2-hc3v-44h9",
+     "summary": "Mistune toc / TableOfContents directive: heading IDs use predictable `toc_N` numbering with no slugification, allowing collision with attacker-controlled `id=\"t",
+     "severity": "moderate",
+     "fixed": "3.3.0"
+    },
+    {
+     "id": "CVE-2026-59925",
+     "source": "GHSA-4j32-57v6-6g45",
+     "summary": "Mistune inline_parser: quadratic-time parsing on long runs of `**x**` and `***x***` emphasis pairs",
+     "severity": "high",
+     "fixed": "3.3.0"
+    },
+    {
+     "id": "CVE-2026-44896",
+     "source": "GHSA-58cw-g322-p94v",
+     "summary": "Mistune has XSS via unescaped figclass/figwidth in Figure directive",
+     "severity": "moderate",
+     "fixed": "3.2.1"
+    },
+    {
+     "id": "CVE-2026-59923",
+     "source": "GHSA-8c25-4j27-2rv3",
+     "summary": "Mistune: XSS via percent-encoded javascript URI bypass in safe_url()",
+     "severity": "moderate",
+     "fixed": "3.3.0"
+    },
+    {
+     "id": "CVE-2026-44708",
+     "source": "GHSA-8g87-j6q8-g93x",
+     "summary": "Mistune Math Plugin has an XSS Escape Bypass",
+     "severity": "moderate",
+     "fixed": ""
+    },
+    {
+     "id": "CVE-2026-33079",
+     "source": "GHSA-8mp2-v27r-99xp",
+     "summary": "Mistune has a ReDoS in LINK_TITLE_RE that allows denial of service via crafted Markdown input",
+     "severity": "high",
+     "fixed": "3.2.1"
+    },
+    {
+     "id": "CVE-2026-59927",
+     "source": "GHSA-8mpj-m6qm-5qr8",
+     "summary": "Mistune directives/include: mutual `.. include::` recursion crashes the renderer with `RecursionError`, denial of service via two attacker-controlled markdown f",
+     "severity": "moderate",
+     "fixed": "3.3.0"
+    },
+    {
+     "id": "CVE-2026-59922",
+     "source": "GHSA-c8j7-8cv4-2xmq",
+     "summary": "Mistune plugins/formatting: quadratic-time parsing on long runs of `~~x~~`, `==x==`, and `^^x^^` markers (strikethrough / mark / insert)",
+     "severity": "high",
+     "fixed": "3.3.0"
+    },
+    {
+     "id": "CVE-2026-59928",
+     "source": "GHSA-ffq3-xpv3-j92q",
+     "summary": "Mistune block_parser: quadratic-time parsing on long lists of repeated reference-link definitions",
+     "severity": "high",
+     "fixed": "3.3.0"
+    },
+    {
+     "id": "CVE-2026-59926",
+     "source": "GHSA-g97x-gvcm-x72h",
+     "summary": "Mistune: XSS via unescaped class option in Admonition directive",
+     "severity": "moderate",
+     "fixed": "3.3.0"
+    },
+    {
+     "id": "CVE-2026-115355",
+     "source": "GHSA-h7ww-273w-6cm8",
+     "summary": "Mistune: Path Traversal and XSS in Include directive",
+     "severity": "high",
+     "fixed": "3.3.0"
+    },
+    {
+     "id": "CVE-2026-97698",
+     "source": "GHSA-phmp-hrw4-r36r",
+     "summary": "Mistune: Quadratic-time DoS in parse_link_href via unbounded parenthesis scan on empty-label links",
+     "severity": "high",
+     "fixed": "3.3.4"
+    },
+    {
+     "id": "CVE-2026-49851",
+     "source": "GHSA-qcq2-496w-v96p",
+     "summary": " Mistune: Potential DoS via quadratic-time parsing in parse_link_text",
+     "severity": "high",
+     "fixed": "3.3.0"
+    },
+    {
+     "id": "CVE-2026-59929",
+     "source": "GHSA-qfrw-5rxm-mhh2",
+     "summary": "Mistune renderers/html.safe_url: HARMFUL_PROTOCOLS list misses legacy and chained schemes that historically chain to `javascript:` execution",
+     "severity": "moderate",
+     "fixed": "3.3.0"
+    },
+    {
+     "id": "CVE-2026-59924",
+     "source": "GHSA-r4rv-85jg-w4mf",
+     "summary": "Mistune: Arbitrary File Read via Include directive path traversal",
+     "severity": "moderate",
+     "fixed": "3.3.0"
+    },
+    {
+     "id": "CVE-2026-44897",
+     "source": "GHSA-v87v-83h2-53w7",
+     "summary": "Mistune Heading ID Attribute has Injection XSS",
+     "severity": "moderate",
+     "fixed": "3.2.1"
+    },
+    {
+     "id": "CVE-2026-97699",
+     "source": "GHSA-ww7q-mxrj-5ffg",
+     "summary": "Mistune: Quadratic-time DoS in inline image parsing (precedence_scan) bypasses not-is-image guards",
+     "severity": "high",
+     "fixed": "3.3.4"
+    },
+    {
+     "id": "CVE-2026-44898",
+     "source": "PYSEC-2026-2208",
+     "summary": "",
+     "severity": "",
+     "fixed": "3.2.1"
+    },
+    {
+     "id": "CVE-2026-44899",
+     "source": "PYSEC-2026-2209",
+     "summary": "",
+     "severity": "",
+     "fixed": "3.2.1"
+    }
+   ],
+   "advice": "",
+   "secure_version": ""
+  },
+  {
+   "project": "omnilib-sphinx-mdinclude-b25b3cf",
+   "dependency": "pygments",
+   "module": "pygments",
+   "from_version": "2.19.1",
+   "to_version": "2.21.0",
+   "outcome": "tests pass, not used by any compared call",
+   "tests_before": 74,
+   "tests_after": 74,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796376566.986389,
+   "together": {},
+   "advisories": [
+    {
+     "id": "CVE-2026-4539",
+     "source": "GHSA-5239-wwwm-4pmq",
+     "summary": "Pygments has Regular Expression Denial of Service (ReDoS) due to Inefficient Regex for GUID Matching",
+     "severity": "low",
+     "fixed": "2.20.0"
+    }
+   ],
+   "advice": "safe",
+   "secure_version": "2.20.0"
+  },
+  {
+   "project": "omnilib-sphinx-mdinclude-b25b3cf",
+   "dependency": "sphinx",
+   "module": "sphinx",
+   "from_version": "8.1.3",
+   "to_version": "9.1.1",
+   "outcome": "tests pass, not used by any compared call",
+   "tests_before": 74,
+   "tests_after": 74,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796376579.750998,
+   "together": {},
+   "advisories": [],
+   "advice": "",
+   "secure_version": ""
+  },
+  {
+   "project": "omnilib-sphinx-mdinclude-b25b3cf",
+   "dependency": "docutils",
+   "module": "docutils",
+   "from_version": "0.21.2",
+   "to_version": "0.23.1",
+   "outcome": "safe",
+   "tests_before": 74,
+   "tests_after": 74,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796376510.100867,
+   "together": {},
+   "advisories": [],
+   "advice": "",
+   "secure_version": ""
+  }
+ ]
+}

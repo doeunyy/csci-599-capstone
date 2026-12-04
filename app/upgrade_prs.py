@@ -9,9 +9,12 @@ import time
 import tomllib
 from pathlib import Path
 
+import httpx
 from packaging.requirements import InvalidRequirement, Requirement
 from packaging.specifiers import SpecifierSet
+from packaging.version import Version
 
+from app.advisories import advisories
 from app.db import connect
 from app.execution.changes import group
 from app.execution.manifest import MANIFESTS
@@ -24,7 +27,7 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS upgrade_prs (
     repository TEXT NOT NULL, number INTEGER NOT NULL, head TEXT NOT NULL, base TEXT NOT NULL, upgrades TEXT NOT NULL, outcome TEXT NOT NULL,
     detail TEXT NOT NULL, changes TEXT NOT NULL, tests_before INTEGER NOT NULL, tests_after INTEGER NOT NULL, inputs INTEGER NOT NULL,
-    different INTEGER NOT NULL, comment INTEGER NOT NULL DEFAULT 0, checked_at REAL NOT NULL, PRIMARY KEY (repository, number)
+    different INTEGER NOT NULL, comment INTEGER NOT NULL DEFAULT 0, checked_at REAL NOT NULL, fixes TEXT NOT NULL DEFAULT '[]', PRIMARY KEY (repository, number)
 );
 CREATE TABLE IF NOT EXISTS watched_repositories (
     repository TEXT PRIMARY KEY, project TEXT NOT NULL, every_s REAL NOT NULL, checked_at REAL NOT NULL DEFAULT 0, status TEXT NOT NULL DEFAULT ''
@@ -78,6 +81,13 @@ def version_changes(before: dict[str, str], after: dict[str, str], python: str) 
     return found
 
 
+def _known(name: str, version: str) -> list[dict]:
+    try:
+        return advisories(name, version)
+    except (httpx.HTTPError, ValueError):  # the behavior matters more than a complete answer
+        return []
+
+
 def comment_text(check: dict) -> str:
     """What the maintainer reads. Built from the results; text from the repository is reduced to plain characters."""
     upgrades = ", ".join(f"{plain(n)} {plain(old)} to {plain(new)}" for n, (old, new) in check["upgrades"].items())
@@ -86,6 +96,8 @@ def comment_text(check: dict) -> str:
         return "\n".join([*lines, f"Reason: {plain(check['detail'])}"])
     lines += ["| Check | Before | After |", "|---|---|---|", f"| Passing tests | {check['tests_before']} | {check['tests_after']} |",
               f"| Inputs that behave differently, of {check['inputs']} compared | | {check['different']} |", ""]
+    if check["fixes"]:
+        lines += [f"**Known vulnerabilities removed: {len(check['fixes'])}.** {', '.join(plain(i) for i in check['fixes'][:8])}", ""]
     for c in check["changes"][:6]:
         field = f" (field {plain(c['field'])})" if c["field"] else ""
         before, after = (plain(_result(c["example"][k])) for k in ("before", "after"))
@@ -106,12 +118,14 @@ class PullRequests:
         with connect(db_path) as db:
             for statement in SCHEMA.split(";"):
                 db.execute(statement)
+            if "fixes" not in {r["name"] for r in db.execute("PRAGMA table_info(upgrade_prs)")}:  # created by an earlier version
+                db.execute("ALTER TABLE upgrade_prs ADD COLUMN fixes TEXT NOT NULL DEFAULT '[]'")
             db.execute("UPDATE watched_repositories SET status=''")  # a check interrupted by a restart runs again when due
 
     def results(self, repository: str) -> list[dict]:
         with connect(self.db_path) as db:
             rows = [dict(r) for r in db.execute("SELECT * FROM upgrade_prs WHERE repository=? ORDER BY number DESC", (repository,))]
-        return [{**r, "upgrades": json.loads(r["upgrades"]), "changes": json.loads(r["changes"])} for r in rows]
+        return [{**r, "upgrades": json.loads(r["upgrades"]), "changes": json.loads(r["changes"]), "fixes": json.loads(r["fixes"])} for r in rows]
 
     def watch(self, repository: str) -> dict:
         with connect(self.db_path) as db:
@@ -132,17 +146,18 @@ class PullRequests:
         """Check watched repositories when they are due, and comment. Runs in its own thread."""
         while True:
             with connect(self.db_path) as db:
-                due = [dict(r) for r in db.execute("SELECT * FROM watched_repositories WHERE every_s>0 AND status='' AND checked_at+every_s<=?", (time.time(),))]
+                due = [dict(r) for r in db.execute("SELECT * FROM watched_repositories WHERE every_s>0 AND (status='' OR status LIKE 'failed%') AND checked_at+every_s<=?", (time.time(),))]
             for w in due:
-                self.check_all(w["repository"], w["project"], comment=True)
+                self.check_all(w["repository"], w["project"], comment=True, scheduled=True)
             time.sleep(pause_s)
 
-    def check_all(self, repository: str, project: str, comment: bool = False) -> None:
+    def check_all(self, repository: str, project: str, comment: bool = False, scheduled: bool = False) -> None:
         """Check every open pull request that only changes versions and was not checked since its last commit."""
         with self.running:
             if not self.watch(repository).get("project"):
                 self.set_watch(repository, project, 0)
             self._status(repository, "looking for upgrade pull requests")
+            started, news, log = time.time(), [], self.scanner.activity
             try:
                 github = Repository(repository, self.token)
                 done = {c["number"]: c for c in self.results(repository)}
@@ -155,14 +170,18 @@ class PullRequests:
                             continue  # not an upgrade but a change by a developer
                         self._status(repository, f"checking pull request {number}")
                         self._save(repository, number, self._check(github, pull, paths, project), done.get(number, {}).get("comment", 0))
+                        news.append(f"pull request {number}: {HEADLINE[next(c for c in self.results(repository) if c['number'] == number)['outcome']]}")
                     if comment and self._news(repository, number, done.get(number), head):
                         self.comment(repository, number)
                 gone = done.keys() - {p["number"] for p in pulls}
                 with connect(self.db_path) as db:
                     db.executemany("DELETE FROM upgrade_prs WHERE repository=? AND number=?", [(repository, n) for n in gone])
                 self._status(repository, "", done=True)
+                log.note("Pull request check", project, "; ".join(news) or "nothing new", scheduled, seconds=time.time() - started, alert=scheduled and bool(news))
             except Exception as exc:
-                self._status(repository, f"failed: {type(exc).__name__}: {exc}"[:300], done=True)
+                reason = f"failed: {type(exc).__name__}: {exc}"[:300]
+                self._status(repository, reason, done=True)
+                log.note("Pull request check", project, reason, scheduled, failed=True, seconds=time.time() - started, alert=scheduled)
 
     def _news(self, repository: str, number: int, earlier: dict | None, head: str) -> bool:
         """Maintainers only hear about results, and once per commit."""
@@ -172,7 +191,7 @@ class PullRequests:
     def _check(self, github: Repository, pull: dict, paths: list[str], project: str) -> dict:
         base, head = pull["base"]["sha"], pull["head"]["sha"]
         found = {"head": head, "base": base, "upgrades": {}, "outcome": UNKNOWN, "detail": "", "changes": [], "tests_before": 0, "tests_after": 0,
-                 "inputs": 0, "different": 0}
+                 "inputs": 0, "different": 0, "fixes": []}
         try:
             spec, files = fetch(f"https://github.com/{github.name}", base)
             before = {**files, **{p: t for p in paths if (t := github.text(p, base)) is not None}}
@@ -189,6 +208,7 @@ class PullRequests:
             installed = {n: original.packages[n]["version"] for n in changes}
             found |= {"upgrades": {n: (installed[n], new) for n, (_, new) in changes.items()}, "outcome": outcome, "changes": group(blocking)[:8],
                       "tests_before": original.passing, "tests_after": passing, "inputs": len(original.baseline), "different": len({d["case"] for d in blocking})}
+            found["fixes"] = [a["id"] for n, (_, new) in changes.items() for a in _known(n, installed[n]) if a["fixed"] and Version(a["fixed"]) <= Version(new)]
             if outcome in (BREAKS, SILENT):  # so that a person can start a migration to exactly these versions
                 if not (self.projects / spec["name"]).exists():
                     save(spec, files, self.projects)
@@ -201,9 +221,9 @@ class PullRequests:
 
     def _save(self, repository: str, number: int, c: dict, comment: int) -> None:
         with connect(self.db_path) as db:
-            db.execute("INSERT OR REPLACE INTO upgrade_prs VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
+            db.execute("INSERT OR REPLACE INTO upgrade_prs VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
                 repository, number, c["head"], c["base"], json.dumps(c["upgrades"]), c["outcome"], c["detail"], json.dumps(c["changes"]),
-                c["tests_before"], c["tests_after"], c["inputs"], c["different"], comment, time.time()))
+                c["tests_before"], c["tests_after"], c["inputs"], c["different"], comment, time.time(), json.dumps(c["fixes"])))
 
     def comment(self, repository: str, number: int) -> None:
         """Write the result under the pull request. A later result replaces the earlier comment."""

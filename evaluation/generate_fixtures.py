@@ -39,6 +39,14 @@ DOMAINS = {
     "silent_pydantic_1_tickets": "event ticket sales",
     "silent_pydantic_2_parcels": "parcel labels and tracking",
     "silent_pydantic_3_clinic": "appointments of a small clinic",
+    "silent_numpy_4_loans": "repayment plans of a credit union",
+    "silent_numpy_5_solar": "yield of rooftop solar panels",
+    "silent_numpy_6_marathon": "split times of a marathon",
+    "silent_numpy_7_dosage": "dosage tables of a veterinary practice",
+    "silent_pydantic_4_rentals": "bicycle rentals",
+    "silent_pydantic_5_donations": "donations to a charity",
+    "silent_pydantic_6_courses": "course enrollment of an adult school",
+    "silent_pydantic_7_catering": "orders of a catering company",
 }
 PROMPT = """Write a small, realistic Python application for this domain: {domain}.
 It is production code from 2021 that uses {library} {old} and only the standard library besides that.
@@ -54,7 +62,7 @@ Return:
   Use other inputs than the recorded calls and cover each changed behavior. Compare with literal expected values.
 """
 
-BUDGET_USD = 0.25
+BUDGET_USD = 0.70
 SILENT = """
 Choose only changes that are silent: after the upgrade to {library} 2 the code still runs without errors and every visible test still
 passes, but some returned values differ. Hidden tests compare returned values only. They do not import {library} and do not test exceptions.

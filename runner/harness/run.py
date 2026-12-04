@@ -254,8 +254,8 @@ def repeat(case):
 
 
 def reach() -> dict:
-    """How many of the calls run code of each installed module. An upgrade of a module that no call uses was not compared."""
-    counts, started = {}, time.monotonic()
+    """Which installed modules each call runs. An upgrade of a module that no call uses was not compared."""
+    used, started = {}, time.monotonic()
     signal.signal(signal.SIGALRM, stop_slow_call)
     for case in task["calls"]:
         touched = set()
@@ -281,12 +281,16 @@ def reach() -> dict:
         finally:
             sys.setprofile(None)
             signal.setitimer(signal.ITIMER_REAL, 0)
-        for module in {str(name).split(".")[0] for name in touched}:
-            counts[module] = counts.get(module, 0) + 1
-    return counts
+        used[case["id"]] = sorted({str(name).split(".")[0] for name in touched})
+    return used
 
 
 def profile() -> dict:
+    for module in dict.fromkeys(case["call"].split(":")[0] for case in task["calls"]):
+        try:
+            importlib.import_module(module)  # importing can take long and is not part of a call
+        except (Exception, SystemExit):
+            pass
     observations, started = {}, time.monotonic()
     signal.signal(signal.SIGALRM, stop_slow_call)
     for case in task["calls"]:

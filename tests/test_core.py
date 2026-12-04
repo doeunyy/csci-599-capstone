@@ -8,6 +8,8 @@ from app.execution.fingerprint import compare, error_changes, split_drift
 from app.execution.coverage import synthesize, uncovered
 from app.execution.manifest import apply as raise_version, upgrade
 from app.packages import between, stable_releases
+from app.execution import behavior
+from app.execution.optional_inputs import fill
 from app.execution.variants import expand
 from runner.sandbox_runner import image
 from app.importer import ImportRefused, import_repository, requirements
@@ -199,10 +201,11 @@ def test_evidence_covers_every_kind_of_failure_within_its_limit():
 
 def test_replacements_change_only_the_named_text(tmp_path):
     migration = Migration.__new__(Migration)
-    migration.workspace = tmp_path
+    migration.workspace, migration.remarks = tmp_path, []
     (tmp_path / "a.py").write_text("x.dict()\ny.dict()\nz = 1\n")
     edit = {"path": "a.py", "content": None, "replacements": [{"old": ".dict()", "new": ".model_dump()"}]}
     assert migration._new_content(edit) == "x.model_dump()\ny.model_dump()\nz = 1\n"
+    assert "occurred 2 times" in migration.remarks[0]
     with pytest.raises(PolicyViolation):
         migration._new_content({**edit, "replacements": [{"old": "missing", "new": ""}]})
 
@@ -289,3 +292,50 @@ def test_tests_inside_the_package_are_protected(tmp_path, path):
 
 def test_decimal_numbers_are_varied_so_that_lost_precision_shows():
     assert [1.85] in [c["args"] for c in expand([{"id": "a", "call": "m:f", "args": [1.75]}])]
+
+
+def test_optional_inputs_that_no_call_sets_are_filled_in():
+    files = {"shop/a.py": """
+class Item:
+    name: str
+    note: str = Field(None, alias="remark")
+class Order:
+    items: list
+    code: int = 1
+def save(order, *, fast=False): ...
+def plain(x): ...
+"""}
+    corpus = [{"id": "a", "call": "shop.a:save", "args": [{"items": [{"name": "x"}]}], "kwargs": {}}, {"id": "b", "call": "shop.a:plain", "args": [1]}]
+    found = fill(files, corpus)
+    assert [{"items": [{"name": "x"}], "code": "7"}] in [c["args"] for c in found]
+    assert [{"items": [{"name": "x", "remark": "7"}]}] in [c["args"] for c in found]
+    assert {"fast": True} in [c["kwargs"] for c in found]
+    assert all(c["call"] == "shop.a:save" for c in found)
+
+
+def test_calls_that_did_not_finish_get_a_second_chance(monkeypatch):
+    asked = []
+
+    def profile(env, files, calls):
+        asked.append([c["id"] for c in calls])
+        return {c["id"]: obs(1) for c in calls if c["id"] == "quick" or len(calls) < 3 and c["id"] == "late"}
+
+    monkeypatch.setattr(behavior.sandbox, "profile", profile)
+    corpus = [{"id": i} for i in ("quick", "late", "stuck")]
+    seen = behavior.observe({}, {}, corpus, {"quick": 1, "late": 1, "stuck": 1})
+    assert set(seen) == {"quick", "late"} and asked == [["quick", "late", "stuck"], ["late", "stuck"]]
+
+
+def test_the_baseline_leaves_out_calls_until_two_runs_finish(monkeypatch):
+    """`b` hangs at first. Without it, `c` hangs. `d` gives a random result."""
+    runs = []
+
+    def profile(env, files, calls):
+        ids = [c["id"] for c in calls]
+        runs.append(ids)
+        return {i: obs(len(runs) if i == "d" else 1) for i in ids if i != "b" and not (i == "c" and "b" not in ids)}
+
+    monkeypatch.setattr(behavior.sandbox, "profile", profile)
+    baseline, corpus = behavior.stable_baseline({}, {}, [{"id": i, "call": "m:f"} for i in "abcd"], [{"call": "m:f"}])
+    assert set(baseline) == {"a"} and [c["id"] for c in corpus] == ["a", "d"]
+    assert runs[-1] == runs[-2] == ["a", "d"]
