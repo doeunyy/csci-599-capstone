@@ -193,7 +193,7 @@ def test_evidence_covers_every_kind_of_failure_within_its_limit():
     migration = Migration.__new__(Migration)
     migration.corpus = [{"id": str(i), "call": f"m:f{i}", "args": ["x" * 50_000]} for i in range(200)]
     drift = [{"case": str(i), "signature": "rare" if i == 199 else "common", "before": "y" * 50_000, "after": None} for i in range(200)]
-    examples = migration._examples(drift)
+    examples = migration._examples(drift, {})
     assert {e["signature"] for e in examples} == {"rare", "common"} and len(json.dumps(examples)) < 45_000
 
 
@@ -271,3 +271,21 @@ def test_a_partial_upgrade_keeps_the_release_that_changes_out():
     spec = {"dependency": "httpx", "to_version": "0.27.2", "below": "0.28.0", "from_scan": True}
     assert raise_version({"pyproject.toml": 'httpx = {version = ">=0.23.3, <1.0.0", optional = true}'}, spec) == {
         "pyproject.toml": 'httpx = {version = ">=0.27.2,<0.28.0", optional = true}'}
+
+
+def test_variants_of_a_method_call_change_its_last_step():
+    case = {"id": "a", "call": "m:C", "args": ["x"], "kwargs": {}, "then": [["add", [1], {}], ["scale", [2], {}]]}
+    found = expand([case])[1:]
+    assert all(c["args"] == ["x"] and c["then"][0] == ["add", [1], {}] for c in found)
+    assert ["scale", ["2"], {}] in [c["then"][1] for c in found]
+
+
+@pytest.mark.parametrize("path", ["shop/tests/test_a.py", "shop/test/helper.py", "shop/test_prices.py", "shop/prices_test.py", "shop/conftest.py"])
+def test_tests_inside_the_package_are_protected(tmp_path, path):
+    with pytest.raises(PolicyViolation, match="protected"):
+        check_edits({path: "x = 1"}, tmp_path, ["shop/"], "pydantic", {})
+    check_edits({"shop/latest.py": "x = 1"}, tmp_path, ["shop/"], "pydantic", {})
+
+
+def test_decimal_numbers_are_varied_so_that_lost_precision_shows():
+    assert [1.85] in [c["args"] for c in expand([{"id": "a", "call": "m:f", "args": [1.75]}])]

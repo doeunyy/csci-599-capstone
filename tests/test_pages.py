@@ -22,10 +22,17 @@ def web(tmp_path, monkeypatch):
     (run / "trace.jsonl").write_text("\n".join(map(json.dumps, [{"event": "baseline", "observations": {"a": 1}, "not_observed": []}, check])))
     with connect(tmp_path / "tracelock.db") as db:
         db.execute("INSERT INTO runs VALUES ('r1', 'pydantic_01_orders', 'applied', '', 0)")
+    repo = tmp_path / "projects" / "me-shop-aaaaaaa"
+    (repo / "repo").mkdir(parents=True)
+    (repo / "fixture.json").write_text(json.dumps({"name": repo.name, "source": "https://github.com/me/shop/tree/" + "a" * 40}))
+    (repo / "corpus.json").write_text("[]")
+    changes = [{"text": "A value changes", "field": "total", "differences": ["d"], "example": {"case": "a", "before": 1, "after": 2}}]
+    main.service.pulls._save("me/shop", 7, {"head": "h", "base": "b", "upgrades": {"numpy": ("1.0", "2.0")}, "outcome": "changes behavior silently",
+        "detail": repo.name, "changes": changes, "tests_before": 3, "tests_after": 3, "inputs": 9, "different": 1}, 0)
     return TestClient(main.app, base_url="https://testserver")
 
 
-PAGES = ["/", "/memory", "/runs/r1", "/runs/r1/patch", "/runs/r1/trace", "/projects/pydantic_01_orders", "/recorder.py"]
+PAGES = ["/", "/memory", "/runs/r1", "/runs/r1/patch", "/runs/r1/trace", "/projects/pydantic_01_orders", "/projects/me-shop-aaaaaaa", "/recorder.py"]
 
 
 def test_every_page_opens_after_signing_in(web):
@@ -43,3 +50,5 @@ def test_actions_need_a_session_and_a_valid_request(web):
     assert web.post("/runs/r1/pull-request").status_code == 409  # not imported from GitHub, no token
     assert web.post("/runs", data={"project": "nothing"}).status_code == 409
     assert web.post("/projects/nothing/scan").status_code == 409
+    assert web.post("/projects/pydantic_01_orders/pulls").status_code == 409  # not imported from GitHub
+    assert web.post("/projects/me-shop-aaaaaaa/pulls/7/comment").status_code == 409  # no token

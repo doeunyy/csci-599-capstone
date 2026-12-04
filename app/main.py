@@ -12,12 +12,14 @@ from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, Red
 from fastapi.templating import Jinja2Templates
 
 from app import views
+from app.github import PullRequestRefused
 from app.importer import ImportRefused, import_repository
 from app.recordings import MAX_BYTES
 from app.scanner import BREAKS, DAY_S, SILENT
 from app.security.approval_gate import ApprovalError
 from app.security.rate_limit import RateLimit
 from app.service import REVIEWABLE, RequestError, Service
+from app.upgrade_prs import HOUR_S
 
 load_dotenv()
 PASSWORD = os.environ.get("TRACELOCK_REVIEWER_PASSWORD", "")
@@ -32,6 +34,7 @@ sessions: dict[str, float] = {}
 logins, starts = RateLimit(10, 60), RateLimit(20, 3600)
 app = FastAPI(title="TraceLock", docs_url=None, redoc_url=None, openapi_url=None)
 threading.Thread(target=service.scanner.keep_watching, daemon=True).start()
+threading.Thread(target=service.pulls.keep_watching, daemon=True).start()
 
 
 class LoginRequired(Exception):
@@ -62,6 +65,7 @@ async def to_login(request: Request, exc: LoginRequired):
 @app.exception_handler(RequestError)
 @app.exception_handler(ImportRefused)
 @app.exception_handler(ApprovalError)
+@app.exception_handler(PullRequestRefused)
 async def refused(request: Request, exc: Exception):
     return templates.TemplateResponse(request, "message.html", {"message": str(exc)}, status_code=409)
 
@@ -107,9 +111,11 @@ def project_page(request: Request, name: str):
     project = next((p for p in service.list_projects() if p["name"] == name), None)
     if project is None:
         raise RequestError("no such project")
+    repository = service.repository(name) if project.get("source") else ""
     return templates.TemplateResponse(request, "project.html", {
         "project": project, "upgrades": service.scanner.results(name), "watch": service.scanner.watch(name), "calls": service.call_count(name),
-        "runs": [r for r in service.list_runs() if r["project"] == name]})
+        "pulls": service.pulls.results(repository) if repository else [], "pull_watch": service.pulls.watch(repository) if repository else None,
+        "repository": repository, "runs": [r for r in service.list_runs() if r["project"] == name]})
 
 
 @app.get("/recorder.py", dependencies=[Depends(reviewer)])
@@ -139,6 +145,28 @@ def watch(name: str, on: bool = Form(False)):
     if name not in {p["name"] for p in service.list_projects()}:
         raise RequestError("no such project")
     service.scanner.set_watch(name, DAY_S if on else 0)
+    return RedirectResponse(f"/projects/{name}", 303)
+
+
+@app.post("/projects/{name}/pulls", dependencies=[Depends(reviewer)])
+def check_pulls(name: str):
+    repository = service.repository(name)
+    if service.pulls.watch(repository)["status"] or not starts.allow():
+        raise RequestError("a check is running, or the hourly limit is reached")
+    threading.Thread(target=service.pulls.check_all, args=(repository, name), daemon=True).start()
+    time.sleep(0.5)
+    return RedirectResponse(f"/projects/{name}", 303)
+
+
+@app.post("/projects/{name}/pulls/watch", dependencies=[Depends(reviewer)])
+def watch_pulls(name: str, on: bool = Form(False)):
+    service.pulls.set_watch(service.repository(name), name, HOUR_S if on else 0)
+    return RedirectResponse(f"/projects/{name}", 303)
+
+
+@app.post("/projects/{name}/pulls/{number}/comment", dependencies=[Depends(reviewer)])
+def comment_pull(name: str, number: int):
+    service.pulls.comment(service.repository(name), number)
     return RedirectResponse(f"/projects/{name}", 303)
 
 

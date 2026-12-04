@@ -58,6 +58,8 @@ Only features a user would miss. Each came from a gap found while testing.
 | 3 | Recorder for real calls, with personal data replaced | done |
 | 4 | GitHub pull request with a behavior report | done, tested on a real repository (`doeunyy/tracelock-demo-photos` pull request 1) |
 | 5 | Challenger agent | dropped after a test showed no benefit. Replaced by binding error details |
+| 6 | Checks of Dependabot pull requests, with comments | done, live test of comments open |
+| 7 | Method calls, more project layouts, "safe" only with evidence | done, found by scanning real projects |
 
 Cut order if behind: 5 (keep only the grouping), the number of NumPy apps in 4, 3. Never cut 6.
 

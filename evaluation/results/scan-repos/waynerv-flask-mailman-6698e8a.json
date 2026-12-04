@@ -1,0 +1,44 @@
+{
+ "repository": "waynerv/flask-mailman",
+ "project": "waynerv-flask-mailman-6698e8a",
+ "source": "https://github.com/waynerv/flask-mailman/tree/6698e8a54139df9af531ee8f68fca628de2b9b54",
+ "as_of": "2024-07-06",
+ "tests": 107,
+ "calls": 287,
+ "dependencies": [
+  "black",
+  "flake8",
+  "flask",
+  "isort",
+  "mkdocs",
+  "mkdocs-autorefs",
+  "mkdocs-include-markdown-plugin",
+  "mkdocs-material",
+  "mkdocstrings",
+  "pip",
+  "pre-commit",
+  "pytest-cov",
+  "tox",
+  "twine",
+  "virtualenv"
+ ],
+ "status": "",
+ "seconds": 11,
+ "upgrades": [
+  {
+   "project": "waynerv-flask-mailman-6698e8a",
+   "dependency": "flask",
+   "module": "flask",
+   "from_version": "3.0.3",
+   "to_version": "3.1.3",
+   "outcome": "tests pass, not used by any compared call",
+   "tests_before": 107,
+   "tests_after": 107,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796368426.857586,
+   "together": {}
+  }
+ ]
+}

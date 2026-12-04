@@ -27,12 +27,13 @@ CREATE TABLE IF NOT EXISTS watches (
 )"""
 DAY_S = 24 * 3600
 SAFE, BREAKS, SILENT, UNKNOWN = "safe", "breaks tests", "changes behavior silently", "could not be checked"
+TESTS_ONLY = "tests pass, not used by any compared call"
 
 
-def classify(tests_before: int, tests_after: int, blocking: list[dict]) -> str:
+def classify(tests_before: int, tests_after: int, blocking: list[dict], uses: int) -> str:
     if tests_after < tests_before:
         return BREAKS
-    return SILENT if blocking else SAFE
+    return SILENT if blocking else SAFE if uses else TESTS_ONLY
 
 
 def first_different(versions: list[str], differs) -> tuple[str, str]:
@@ -42,6 +43,36 @@ def first_different(versions: list[str], differs) -> tuple[str, str]:
         middle = (low + high) // 2
         low, high = (low, middle) if differs(versions[middle]) else (middle + 1, high)
     return versions[low - 1] if low else "", versions[low]
+
+
+class Original:
+    """What a project does today: its tests and its recorded behavior. Upgrades are compared with it."""
+
+    def __init__(self, spec: dict, files: dict[str, str], calls: list[dict]):
+        self.spec, self.files = spec, files
+        current = dict(spec.get("environment", {}))
+        if spec.get("dependency"):
+            current |= {"dependency": spec["dependency"], "version": spec["from_version"]}
+        self.python = current.get("python", "3.12")
+        self.packages = sandbox.installed(current)
+        self.recorded = calls + (sandbox.record(current, files) if spec.get("source") or not calls else [])
+        self.corpus = behavior.widen(files, self.recorded)
+        self.baseline, self.corpus = behavior.stable_baseline(current, files, self.corpus, self.recorded) if self.corpus else ({}, [])
+        self.used = sandbox.reach(current, files, [c for c in self.corpus if c["id"] in self.baseline]) if self.baseline else {}
+        self.passing = sandbox.run_tests(current, files)["passed"]
+        if not self.passing and not self.baseline:
+            raise RuntimeError("no test passes and no behavior could be recorded")
+
+    def uses(self, name: str) -> int:
+        """How many compared calls run code of a package."""
+        return max((self.used.get(m, 0) for m in self.packages.get(name, {}).get("modules", [])), default=0)
+
+    def check(self, name: str, version: str, others: dict[str, str] | None = None) -> tuple[str, int, list[dict]]:
+        """(outcome, passing tests, behavior differences) after upgrading one package, or several together."""
+        env = sandbox.environment_with(self.spec, name, version, others)
+        after = sandbox.run_tests(env, self.files)["passed"]
+        blocking, _ = behavior.differences(self.baseline, sandbox.profile(env, self.files, self.corpus), self.recorded) if self.corpus else ([], [])
+        return classify(self.passing, after, blocking, self.uses(name)), after, blocking
 
 
 class Scanner:
@@ -57,7 +88,7 @@ class Scanner:
     def results(self, project: str) -> list[dict]:
         with connect(self.db_path) as db:
             rows = [dict(r) for r in db.execute("SELECT * FROM upgrades WHERE project=?", (project,))]
-        order = [SILENT, BREAKS, UNKNOWN, SAFE]
+        order = [SILENT, BREAKS, UNKNOWN, TESTS_ONLY, SAFE]
         return sorted(({**r, "changes": json.loads(r["changes"]), "together": json.loads(r["together"])} for r in rows), key=lambda r: (order.index(r["outcome"]), r["dependency"]))
 
     def watch(self, project: str) -> dict:
@@ -80,6 +111,13 @@ class Scanner:
         with connect(self.db_path) as db:
             return [r["project"] for r in db.execute(
                 "SELECT project FROM watches WHERE every_s>0 AND status='' AND checked_at+every_s<=?", (now,))]
+
+    def store(self, project: str, name: str, module: str, old: str, new: str, outcome: str, before: int, after: int, blocking: list[dict],
+              last_same: str = "", first_different: str = "", together: dict | None = None) -> None:
+        with connect(self.db_path) as db:
+            db.execute("INSERT OR REPLACE INTO upgrades VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", (
+                project, name, module, old, new, outcome, before, after, json.dumps(group(blocking)[:8]), last_same, first_different,
+                time.time(), json.dumps(together or {})))
 
     def forget(self, project: str, dependency: str) -> None:
         with connect(self.db_path) as db:
@@ -104,32 +142,16 @@ class Scanner:
     def _scan(self, project: str, again: bool) -> None:
         self._status(project, "recording current behavior")
         root = self.projects / project
-        spec, files = json.loads((root / "fixture.json").read_text()), read_files(root / "repo")
-        current = dict(spec.get("environment", {}))
-        if spec.get("dependency"):
-            current |= {"dependency": spec["dependency"], "version": spec["from_version"]}
-        packages = sandbox.installed(current)
-        recorded = json.loads((root / "corpus.json").read_text())
-        recorded += sandbox.record(current, files) if spec.get("source") or not recorded else []
-        corpus = behavior.widen(files, recorded)
-        baseline = behavior.stable_baseline(current, files, corpus, recorded) if corpus else {}
-        before = sandbox.run_tests(current, files)["passed"]
-        if not before and not baseline:
-            raise RuntimeError("no test passes and no behavior could be recorded")
-        python = current.get("python", "3.12")
-
-        def check(name: str, version: str, others: dict[str, str] | None = None) -> tuple[str, int, list[dict]]:
-            env = sandbox.environment_with(spec, name, version, others)
-            after = sandbox.run_tests(env, files)["passed"]
-            blocking, _ = behavior.differences(baseline, sandbox.profile(env, files, corpus), recorded) if corpus else ([], [])
-            return classify(before, after, blocking), after, blocking
+        files = read_files(root / "repo")
+        original = Original(json.loads((root / "fixture.json").read_text()), files, json.loads((root / "corpus.json").read_text()))
+        check = original.check
 
         with connect(self.db_path) as db:
             known = {r["dependency"]: (r["from_version"], r["to_version"]) for r in db.execute("SELECT * FROM upgrades WHERE project=?", (project,))}
         new = False
         for name in runtime_names(files):
-            package = packages.get(name)
-            newer = between(releases(name, python), package["version"], "99999") if package else []
+            package = original.packages.get(name)
+            newer = between(releases(name, original.python), package["version"], "99999") if package else []
             if not newer or not again and known.get(name) == (package["version"], newer[-1]):
                 continue
             new = True
@@ -137,17 +159,14 @@ class Scanner:
             row = {"last_same": "", "first_different": ""}
             try:
                 outcome, after, blocking = check(name, newer[-1])
-                if outcome != SAFE:
+                if outcome in (BREAKS, SILENT):
                     self._status(project, f"finding the release of {name} that changed")
-                    row["last_same"], row["first_different"] = first_different(newer, lambda v: check(name, v)[0] != SAFE)
+                    row["last_same"], row["first_different"] = first_different(newer, lambda v: check(name, v)[0] in (BREAKS, SILENT))
             except RuntimeError as exc:
                 outcome, after, blocking = UNKNOWN, 0, []
                 row["last_same"] = ""
                 self._status(project, f"{name}: {exc}"[:200])
-            with connect(self.db_path) as db:
-                db.execute("INSERT OR REPLACE INTO upgrades VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'{}')", (
-                    project, name, (package.get("modules") or [name])[0], package["version"], newer[-1], outcome, before, after,
-                    json.dumps(group(blocking)[:8]), row["last_same"], row["first_different"], time.time()))
+            self.store(project, name, (package.get("modules") or [name])[0], package["version"], newer[-1], outcome, original.passing, after, blocking, **row)
         if new:
             self._find_companions(project, check)
 

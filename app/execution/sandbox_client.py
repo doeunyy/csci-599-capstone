@@ -25,7 +25,7 @@ def environment_with(spec: dict, name: str, version: str, others: dict[str, str]
 
 
 def installed(env: dict) -> dict:
-    return _call("installed", env, {})
+    return _call("installed", env)
 
 
 def _call(name: str, *args):
@@ -47,6 +47,10 @@ def record(env: dict, files: dict[str, str]) -> list[dict]:
 
 def profile(env: dict, files: dict[str, str], calls: list[dict]) -> dict:
     return _call("profile", env, files, calls)
+
+
+def reach(env: dict, files: dict[str, str], calls: list[dict]) -> dict:
+    return _call("reach", env, files, calls)
 
 
 def run_tests(env: dict, files: dict[str, str]) -> dict:

@@ -17,7 +17,7 @@ def authorized(authorization: str = Header("")) -> None:
 
 class Task(BaseModel):
     env: dict
-    files: dict[str, str]
+    files: dict[str, str] = {}
     calls: list[dict] = []
 
 
@@ -39,6 +39,11 @@ def installed(task: Task) -> dict:
 @app.post("/record")
 def record(task: Task) -> list[dict]:
     return sandbox_runner.record(task.env, task.files)
+
+
+@app.post("/reach")
+def reach(task: Task) -> dict:
+    return sandbox_runner.reach(task.env, task.files, task.calls)
 
 
 @app.post("/profile")

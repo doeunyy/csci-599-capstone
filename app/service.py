@@ -16,11 +16,12 @@ from app.execution import sandbox_client as sandbox
 from app.execution.manifest import apply as raise_version
 from app.execution.patch import read_files, revision
 from app.execution.patch_applier import ApplyError, apply_patch
-from app.github import PullRequestRefused, open_pull_request, report
+from app.github import SOURCE, PullRequestRefused, open_pull_request, report
 from app.memory.experience_store import ExperienceStore
 from app.recordings import RecordingRefused, accept
 from app.scanner import Scanner
 from app.security.approval_gate import ApprovalGate
+from app.upgrade_prs import PullRequests
 
 EVALUATION = Path(__file__).parent.parent / "evaluation"
 FIXTURES = EVALUATION / "fixtures"
@@ -51,6 +52,7 @@ class Service:
             db.execute(SCHEMA)
         self.memory, self.gate = ExperienceStore(self.db_path), ApprovalGate(self.db_path)
         self.scanner = Scanner(self.db_path, self.projects)
+        self.pulls = PullRequests(self.db_path, self.projects, self.scanner, os.environ.get("GITHUB_TOKEN", ""))
         self.pool = ThreadPoolExecutor(max_workers=2)
         for run in self.list_runs():  # continue work interrupted by a restart
             if run["status"] == "running":
@@ -76,6 +78,13 @@ class Service:
             pending = spec.get("dependency") and raise_version(read_files(path / "repo"), spec)
             out.append({**spec, "name": path.name, "migratable": bool(pending)})
         return out
+
+    def repository(self, project: str) -> str:
+        """owner/name on GitHub of an imported project."""
+        match = SOURCE.fullmatch(next((p.get("source", "") for p in self.list_projects() if p["name"] == project), ""))
+        if not match:
+            raise RequestError("this project was not imported from GitHub")
+        return f"{match[1]}/{match[2]}"
 
     def list_runs(self) -> list[dict]:
         with connect(self.db_path) as db:

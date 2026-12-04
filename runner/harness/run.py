@@ -2,7 +2,8 @@
 
 tests   runs pytest.
 record  runs the repository's tests and captures the calls they make into its own code.
-profile repeats recorded calls and describes what each one returned or raised.
+reach   counts which installed modules recorded calls use.
+profile repeats recorded calls, including method calls on the objects they return, and describes what each one returned or raised.
 """
 import datetime
 import functools
@@ -13,12 +14,17 @@ import json
 import math
 import os
 import re
+import signal
 import sys
+import time
 from pathlib import Path
 
 MAX_CALLS, MAX_ITEMS = 400, 2000
+MAX_STEPS, MAX_PER_METHOD = 5, 10
+MAX_CALL_S, MAX_TOTAL_S = 3, 100
+WORK = os.environ.get("TRACELOCK_WORK", "/work")  # another folder only in unit tests
 task = json.load(sys.stdin)
-for root, files in (("/work", task["files"]), ("/tmp/hidden", task.get("hidden") or {})):
+for root, files in ((WORK, task["files"]), ("/tmp/hidden", task.get("hidden") or {})):
     for rel, content in files.items():
         target = Path(root, rel)
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -35,24 +41,26 @@ def add_package_metadata() -> None:
         return
     name = config.get("project", {}).get("name") or config.get("tool", {}).get("poetry", {}).get("name")
     if name and re.fullmatch(r"[\w.-]+", name):
-        folder = Path(f"/work/{re.sub(r'[-.]+', '_', name)}-0.0.0.dist-info")
+        folder = Path(f"{WORK}/{re.sub(r'[-.]+', '_', name)}-0.0.0.dist-info")
         folder.mkdir(exist_ok=True)
         (folder / "METADATA").write_text(f"Metadata-Version: 2.1\nName: {name}\nVersion: 0.0.0\n")
 
 
 add_package_metadata()
 PYTEST = ["-q", "--disable-warnings", "--tb=short", "-p", "no:cacheprovider", "-o", "addopts=", "--continue-on-collection-errors"]
+TESTS = f"{WORK}/tests" if Path(WORK, "tests").is_dir() else WORK  # otherwise pytest looks everywhere
 if task["mode"] == "tests":
-    tests = "/tmp/hidden" if task.get("hidden") else "/work/tests"
+    tests = "/tmp/hidden" if task.get("hidden") else TESTS
     os.execvp(sys.executable, [sys.executable, "-m", "pytest", *PYTEST, tests])
 
 # Keep the result channel separate from anything the app prints.
 result_out = os.fdopen(os.dup(1), "w")
 os.dup2(2, 1)
-SOURCE = Path("/work/src") if Path("/work/src").is_dir() else Path("/work")
-sys.path[:0] = [str(SOURCE), "/work"]
+SOURCE = Path(WORK, "src") if Path(WORK, "src").is_dir() else Path(WORK)
+sys.path[:0] = [str(SOURCE), WORK]
 MODULES = [".".join(p.relative_to(SOURCE).with_suffix("").parts).removesuffix(".__init__")
-           for p in sorted(SOURCE.rglob("*.py")) if p.relative_to(SOURCE).parts[0] not in ("tests", "docs", "setup.py", "conftest.py")]
+           for p in sorted(SOURCE.rglob("*.py")) if p.relative_to(SOURCE).parts[0] not in ("docs", "setup.py", "conftest.py", "noxfile.py")
+           and not {"tests", "test"} & set(p.relative_to(SOURCE).parts) and not re.fullmatch(r"(test_.*|.*_test|tests)\.py", p.name)]
 ROOTS = {m.split(".")[0] for m in MODULES}
 
 
@@ -141,57 +149,162 @@ def installed() -> dict:
 
 
 def record() -> dict:
-    seen, nesting = {}, [0]
+    seen, methods, objects, nesting = {}, {}, {}, [0]
 
-    def wrap(function, call, skip):
+    def note(call, args, kwargs, then=()):
+        key = json.dumps([call, args, kwargs, then], sort_keys=True, default=encode, allow_nan=False)
+        _, args, kwargs, then = json.loads(key)
+        entry = {"call": call, "args": args, "kwargs": kwargs, **({"then": then} if then else {})}
+        seen.setdefault(key, entry)
+        return entry
+
+    def note_method(target, name, args, kwargs):
+        """A method call is stored with what made the object and the calls before it, so that it can be repeated."""
+        _, entry = objects.pop(id(target), (None, None))
+        if entry is None or len(entry.get("then", [])) >= MAX_STEPS:
+            return
+        where = (entry["call"], name)
+        if methods.get(where, 0) < MAX_PER_METHOD:
+            methods[where] = methods.get(where, 0) + 1
+            objects[id(target)] = (target, note(entry["call"], entry["args"], entry["kwargs"], [*entry.get("then", []), [name, args, kwargs]]))
+
+    def wrap(function, call, skip, method=""):
         @functools.wraps(function)
         def recorder(*args, **kwargs):
+            entry = None
             if nesting[0] == 0 and len(seen) < MAX_CALLS:  # only calls made by the tests themselves
                 try:
-                    key = json.dumps([call, args[skip:], kwargs], sort_keys=True, default=encode, allow_nan=False)
-                    seen.setdefault(key, {"call": call, "args": json.loads(key)[1], "kwargs": json.loads(key)[2]})
+                    if method:
+                        note_method(args[0], method, args[1:], kwargs)
+                    else:
+                        entry = note(call, args[skip:], kwargs)
                 except (TypeError, ValueError):
                     pass
             nesting[0] += 1
             try:
-                return function(*args, **kwargs)
+                result = function(*args, **kwargs)
             finally:
                 nesting[0] -= 1
+            made = args[0] if function.__name__ == "__init__" else result
+            if entry and owned(type(made)):
+                objects[id(made)] = (made, entry)  # keeps the object alive, so that its id stays unique
+            return result
         return recorder
 
+    modules, replaced = [], {}
     for module_name in MODULES:
         try:
-            module = importlib.import_module(module_name)
-        except Exception:
+            modules.append(importlib.import_module(module_name))
+        except (Exception, SystemExit):
             continue
+    for module in modules:
         for name, member in list(vars(module).items()):
-            if name.startswith("_") or getattr(member, "__module__", None) != module_name:
+            if name.startswith("_") or getattr(member, "__module__", None) != module.__name__:
                 continue
+            call = f"{module.__name__}:{name}"
             try:
                 if inspect.isclass(member):
+                    for key, value in list(vars(member).items()):
+                        if key.startswith("_") or inspect.iscoroutinefunction(getattr(value, "__func__", value)):
+                            continue
+                        if inspect.isfunction(value):
+                            setattr(member, key, wrap(value, call, 1, method=key))
+                        elif isinstance(value, classmethod) and inspect.isfunction(value.__func__):
+                            setattr(member, key, classmethod(wrap(value.__func__, f"{call}.{key}", 1)))
                     if not inspect.isabstract(member):
-                        member.__init__ = wrap(member.__init__, f"{module_name}:{name}", 1)
+                        member.__init__ = wrap(member.__init__, call, 1)
                 elif inspect.isfunction(member):
-                    setattr(module, name, wrap(member, f"{module_name}:{name}", 0))
-            except (AttributeError, TypeError):
+                    replaced[member] = wrap(member, call, 0)
+            except Exception:  # some classes refuse changes
                 continue
+    for module in modules:  # also where a function was imported by name, for example into the package itself
+        for name, member in list(vars(module).items()):
+            if inspect.isfunction(member) and member in replaced:
+                setattr(module, name, replaced[member])
     import pytest
-    pytest.main([*PYTEST, "/work/tests"])
+    pytest.main([*PYTEST, TESTS])
     return {"calls": list(seen.values())}
 
 
-def profile() -> dict:
-    observations = {}
-    for case in task["calls"]:
+class Slow(BaseException):
+    """Not an Exception, so that the application does not catch it."""
+
+
+def stop_slow_call(*_):
+    raise Slow
+
+
+def repeat(case):
+    """Make a recorded call, then the method calls that followed. Returns what the last one gives."""
+    module, names = case["call"].split(":")
+    target = importlib.import_module(module)
+    for name in names.split("."):
+        target = getattr(target, name)
+    made = target(*decode(case["args"]), **decode(case.get("kwargs", {})))
+    steps = case.get("then", [])
+    for i, (name, args, kwargs) in enumerate(steps):
         try:
-            module, name = case["call"].split(":")
-            output = getattr(importlib.import_module(module), name)(*decode(case["args"]), **decode(case.get("kwargs", {})))
-            observations[case["id"]] = {"output": describe(output), "exception": None}
-        except Exception as exc:
-            observations[case["id"]] = {"output": None, "exception": type(exc).__name__, "detail": str(exc)[:400],
-                                        "errors": error_details(exc)}
+            result = getattr(made, name)(*decode(args), **decode(kwargs))
+        except Exception:
+            if i == len(steps) - 1:
+                raise
+    return made if not steps or result is None else result  # without a result, what the call did to the object counts
+
+
+def reach() -> dict:
+    """How many of the calls run code of each installed module. An upgrade of a module that no call uses was not compared."""
+    counts, started = {}, time.monotonic()
+    signal.signal(signal.SIGALRM, stop_slow_call)
+    for case in task["calls"]:
+        touched = set()
+
+        def watch(frame, event, arg):
+            if event == "call":
+                touched.add(frame.f_globals.get("__name__") or "")
+            elif event == "c_call":
+                touched.add(getattr(arg, "__module__", None) or type(getattr(arg, "__self__", None)).__module__)
+
+        if time.monotonic() - started > MAX_TOTAL_S:
+            break
+        signal.setitimer(signal.ITIMER_REAL, MAX_CALL_S)
+        try:
+            for tracer in (None, watch):  # the first time may import modules, which is not use
+                sys.setprofile(tracer)
+                try:
+                    describe(repeat(case))
+                except (Exception, SystemExit):
+                    pass
+        except Slow:
+            pass
+        finally:
+            sys.setprofile(None)
+            signal.setitimer(signal.ITIMER_REAL, 0)
+        for module in {str(name).split(".")[0] for name in touched}:
+            counts[module] = counts.get(module, 0) + 1
+    return counts
+
+
+def profile() -> dict:
+    observations, started = {}, time.monotonic()
+    signal.signal(signal.SIGALRM, stop_slow_call)
+    for case in task["calls"]:
+        begun = time.monotonic()
+        if begun - started > MAX_TOTAL_S:
+            break
+        signal.setitimer(signal.ITIMER_REAL, MAX_CALL_S)
+        try:
+            seen = {"output": describe(repeat(case)), "exception": None}
+        except Slow:
+            continue
+        except (Exception, SystemExit) as exc:
+            seen = {"output": None, "exception": type(exc).__name__, "detail": str(exc)[:400], "errors": error_details(exc)}
+        finally:
+            signal.setitimer(signal.ITIMER_REAL, 0)
+        now = time.monotonic()
+        # Calls near a limit are left out of the original behavior, or a slower moment would look like a difference.
+        observations[case["id"]] = seen | ({"slow": True} if now - begun > MAX_CALL_S / 3 or now - started > MAX_TOTAL_S / 2 else {})
     return observations
 
 
-json.dump({"record": record, "profile": profile, "installed": installed}[task["mode"]](), result_out)
+json.dump({"record": record, "profile": profile, "reach": reach, "installed": installed}[task["mode"]](), result_out)
 result_out.flush()

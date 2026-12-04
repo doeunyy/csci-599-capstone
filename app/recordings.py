@@ -3,6 +3,7 @@ import ast
 import json
 import re
 
+from app.execution.patch import is_test
 from app.recorder import Mask
 
 MAX_BYTES, MAX_CALLS, MAX_ARGUMENTS = 3_000_000, 400, 20_000
@@ -16,7 +17,7 @@ class RecordingRefused(Exception):
 def known_calls(files: dict[str, str]) -> set[str]:
     found = set()
     for path, text in files.items():
-        if path.endswith(".py") and not path.startswith("tests/"):
+        if path.endswith(".py") and not is_test(path):
             module = path.removeprefix("src/").removesuffix(".py").replace("/", ".").removesuffix(".__init__")
             found |= {f"{module}:{n.name}" for n in ast.parse(text).body if isinstance(n, ast.FunctionDef | ast.ClassDef)}
     return found

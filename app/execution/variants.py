@@ -22,7 +22,7 @@ def _alternatives(value) -> list:
     if isinstance(value, int):
         return [value + 100, str(value), value + 0.5, -(value + 0.5), value * 1000]  # an ordinary value first: reviewers see it as the example
     if isinstance(value, float):
-        return [str(value), int(value)]
+        return [value + 0.1, str(value), int(value)] if abs(value) < 1e15 else [str(value)]  # 0.1 has no exact binary form, so lost precision shows
     if isinstance(value, str):
         return [7, "7", None, *([value + "Z"] if _is_datetime(value) else [])]
     return []
@@ -55,8 +55,19 @@ def _rename_key(inputs: list, path: tuple) -> list:
     return _edit(inputs, path[:-1], {"__pairs__": [[7 if k == path[-1] else k, v] for k, v in parent.items()]})
 
 
+def _inputs(case: dict) -> list:
+    """Positional and keyword arguments of the call that is observed: the last one, when methods were called."""
+    return case["then"][-1][1:] if case.get("then") else [case["args"], case.get("kwargs", {})]
+
+
+def _with(case: dict, inputs: list) -> dict:
+    if not case.get("then"):
+        return {"call": case["call"], "args": inputs[0], "kwargs": inputs[1]}
+    return {**{k: case[k] for k in ("call", "args", "kwargs")}, "then": [*case["then"][:-1], [case["then"][-1][0], *inputs]]}
+
+
 def _variants(case: dict):
-    inputs = [case["args"], case.get("kwargs", {})]  # JSON keeps positional and keyword arguments apart
+    inputs = _inputs(case)
     for path, node in _walk(inputs):
         if len(path) < 2 or path[-1] == "dtype":
             continue
@@ -69,9 +80,13 @@ def _variants(case: dict):
                 yield f"{where} renamed to 7", _rename_key(inputs, path)
 
 
+def _key(case: dict) -> str:
+    return json.dumps([case["call"], case["args"], case.get("kwargs", {}), case.get("then", [])], sort_keys=True)
+
+
 def expand(corpus: list[dict]) -> list[dict]:
     """The recorded cases followed by their variants, without duplicates, taking turns between cases."""
-    seen = {json.dumps([c["call"], c["args"], c.get("kwargs", {})], sort_keys=True) for c in corpus}
+    seen = {_key(c) for c in corpus}
     found = []
     streams = [(case, _variants(case)) for case in corpus]
     while streams and len(found) < MAX_VARIANTS:
@@ -80,8 +95,8 @@ def expand(corpus: list[dict]) -> list[dict]:
             if label is None:
                 streams.remove((case, stream))
                 continue
-            key = json.dumps([case["call"], *inputs], sort_keys=True)
-            if key not in seen:
-                seen.add(key)
-                found.append({"id": f"{case['id']}: {label}", "call": case["call"], "args": inputs[0], "kwargs": inputs[1]})
+            new = _with(case, inputs)
+            if _key(new) not in seen:
+                seen.add(_key(new))
+                found.append({"id": f"{case['id']}: {label}", **new})
     return corpus + found[:MAX_VARIANTS]

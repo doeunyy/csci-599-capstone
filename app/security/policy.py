@@ -2,6 +2,7 @@
 import ast
 from pathlib import Path, PurePosixPath
 
+from app.execution.patch import is_test
 from app.security.assertions import unsafe_test_change
 
 MAX_FILES = 40
@@ -112,6 +113,8 @@ def check_edits(edits: dict[str, str], workspace: Path, editable: list[str], dep
         if pure.is_absolute() or ".." in pure.parts or pure.suffix != ".py":
             raise PolicyViolation(f"{path}: path not allowed")
         original = (tests or {}).get(path)
+        if original is None and is_test(path):
+            raise PolicyViolation(f"{path}: tests are protected")
         if original is None and not any(pure.is_relative_to(prefix) for prefix in editable):
             raise PolicyViolation(f"{path}: outside editable paths {editable}")
         if not (workspace / pure).resolve().is_relative_to(workspace.resolve()):

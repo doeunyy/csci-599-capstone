@@ -89,12 +89,17 @@ def installed(env: dict) -> dict:
 def record(env: dict, files: dict[str, str]) -> list[dict]:
     """Calls the repository's own tests make into its code."""
     calls = _result(_run(env, {"mode": "record", "files": files})).get("calls", [])
-    return [{"id": f"{c['call'].split(':')[1]} #{i}", **c} for i, c in enumerate(calls)]
+    return [{"id": ".".join([c["call"].split(":")[1], *(step[0] for step in c.get("then", [])[-1:])]) + f" #{i}", **c} for i, c in enumerate(calls)]
 
 
 def profile(env: dict, files: dict[str, str], calls: list[dict]) -> dict:
     """Observed behavior per call; empty if the harness itself failed."""
     return _result(_run(env, {"mode": "profile", "files": files, "calls": calls}))
+
+
+def reach(env: dict, files: dict[str, str], calls: list[dict]) -> dict:
+    """Number of calls that run code of each module."""
+    return _result(_run(env, {"mode": "reach", "files": files, "calls": calls}))
 
 
 def run_tests(env: dict, files: dict[str, str], hidden: dict[str, str] | None = None) -> dict:

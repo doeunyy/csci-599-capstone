@@ -2,6 +2,7 @@
 import difflib
 import hashlib
 import json
+import re
 from pathlib import Path
 
 
@@ -15,7 +16,9 @@ def read_files(root: Path) -> dict[str, str]:
 
 
 def is_test(path: str) -> bool:
-    return path.startswith("tests/")
+    """Test code in any common layout. The agent may not change what it checks."""
+    *folders, name = path.split("/")
+    return bool({"tests", "test"} & set(folders)) or bool(re.fullmatch(r"(test_.*|.*_test|tests|conftest)\.py", name))
 
 
 def revision(repo: Path) -> str:

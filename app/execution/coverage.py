@@ -5,6 +5,8 @@ Source is parsed, never executed, here. Candidate calls only run inside the sand
 import ast
 import itertools
 
+from app.execution.patch import is_test
+
 MAX_CALLS_PER_FUNCTION = 12
 MAX_CALLS = 150
 
@@ -13,7 +15,7 @@ def public_functions(files: dict[str, str]) -> dict[str, int]:
     """module:function -> number of required positional parameters."""
     found = {}
     for path, content in files.items():
-        if not path.endswith(".py") or path.startswith("tests/"):
+        if not path.endswith(".py") or is_test(path):
             continue
         module = path.removeprefix("src/").removesuffix(".py").replace("/", ".").removesuffix(".__init__")
         for node in ast.parse(content).body:

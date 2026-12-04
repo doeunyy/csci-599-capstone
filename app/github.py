@@ -1,5 +1,6 @@
-"""Open a pull request for an approved patch. Called only after a reviewer asks for it; the agent has no access to this module."""
+"""Everything TraceLock does on GitHub with the reviewer's token. The agent has no access to this module."""
 import re
+from urllib.parse import quote
 
 import httpx
 
@@ -13,7 +14,7 @@ class PullRequestRefused(Exception):
     pass
 
 
-def _plain(text: str) -> str:
+def plain(text: str) -> str:
     """Repository text must not mention people or add formatting in a pull request."""
     return re.sub(r"[^\w .,:()/<>=+-]", "", text)[:120]
 
@@ -32,16 +33,41 @@ def report(spec: dict, events: list[dict], tests_changed: list[str]) -> str:
         f"| Inputs that behave differently, of {len(baseline['observations'])} compared | {len({d['case'] for d in first['drift']})} | {len({d['case'] for d in last['drift']})} |", ""]
     if checks and first["drift"]:
         kinds = sorted({describe(d["signature"]) for d in first["drift"]})
-        lines += ["**The upgrade alone would have changed:**", *(f"- {_plain(k)}" for k in kinds[:8]), ""]
+        lines += ["**The upgrade alone would have changed:**", *(f"- {plain(k)}" for k in kinds[:8]), ""]
     if accepted:
-        lines += ["**Accepted by the reviewer:**", *(f"- {_plain(t)}" + (f" (field {_plain(f)})" if f else "") for t, f in accepted), ""]
+        lines += ["**Accepted by the reviewer:**", *(f"- {plain(t)}" + (f" (field {plain(f)})" if f else "") for t, f in accepted), ""]
     if last.get("warnings"):
         lines += [f"Invalid inputs that fail differently: {len(last['warnings'])}. Check code that reads error details.", ""]
     if baseline["not_observed"]:
-        lines += [f"Not compared, because nothing calls them: {', '.join(_plain(n) for n in baseline['not_observed'][:12])}.", ""]
+        lines += [f"Not compared, because nothing calls them: {', '.join(plain(n) for n in baseline['not_observed'][:12])}.", ""]
     if tests_changed:
-        lines += [f"Changed tests (syntax only, no assertions): {', '.join(_plain(t) for t in tests_changed)}.", ""]
+        lines += [f"Changed tests (syntax only, no assertions): {', '.join(plain(t) for t in tests_changed)}.", ""]
     return "\n".join([*lines, "Prepared by TraceLock and approved by a person. The comparison is evidence about the inputs it ran, not a proof."])
+
+
+class Repository:
+    """One repository on GitHub. Reading works without a token, writing does not."""
+
+    def __init__(self, name: str, token: str = "", client: httpx.Client | None = None):
+        self.name, self.web = name, client or httpx.Client(base_url=API, timeout=60)
+        self.web.headers["Accept"] = "application/vnd.github+json"
+        if token:
+            self.web.headers["Authorization"] = f"Bearer {token}"
+
+    def call(self, method: str, path: str, **data):
+        response = self.web.request(method, f"/repos/{self.name}{path}", json=data or None)
+        if response.status_code >= 400:
+            raise PullRequestRefused(f"GitHub refused ({response.status_code}): {str(response.json().get('message', ''))[:200]}")
+        return response.json()
+
+    def text(self, path: str, revision: str) -> str | None:
+        """A file at one revision, or None when it does not exist there."""
+        response = self.web.get(f"/repos/{self.name}/contents/{quote(path)}", params={"ref": revision}, headers={"Accept": "application/vnd.github.raw+json"})
+        if response.status_code == 404:
+            return None
+        if response.status_code >= 400:
+            raise PullRequestRefused(f"GitHub refused ({response.status_code}) to send {path[:80]}")
+        return response.text
 
 
 def open_pull_request(token: str, source: str, patch: dict, branch: str, title: str, body: str, client: httpx.Client | None = None) -> str:
@@ -50,15 +76,7 @@ def open_pull_request(token: str, source: str, patch: dict, branch: str, title: 
     if not match or not token:
         raise PullRequestRefused("this project was not imported from GitHub" if token else "set GITHUB_TOKEN in .env to open pull requests")
     owner, name, commit = match.groups()
-    web = client or httpx.Client(base_url=API, timeout=60)
-    web.headers.update({"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"})
-
-    def call(method: str, path: str, **data) -> dict:
-        response = web.request(method, f"/repos/{owner}/{name}{path}", json=data or None)
-        if response.status_code >= 400:
-            raise PullRequestRefused(f"GitHub refused ({response.status_code}): {str(response.json().get('message', ''))[:200]}")
-        return response.json()
-
+    call = Repository(f"{owner}/{name}", token, client).call
     repository = call("GET", "")
     if not repository.get("permissions", {}).get("push"):
         raise PullRequestRefused("the token may not write to this repository. Import your own fork instead")

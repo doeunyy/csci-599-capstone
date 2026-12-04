@@ -26,6 +26,7 @@ from app.security.policy import MAX_BYTES, MAX_FILES, PolicyViolation, check_edi
 
 MAX_ATTEMPTS = 4
 ATTEMPTS_AFTER_REVIEW = 2
+MAX_SOLVED = 12
 EXAMPLES_PER_FAILURE = 4
 MAX_TOOL_CALLS = 10
 TOKEN_BUDGET = 400_000
@@ -57,7 +58,7 @@ Prefer one mechanism that covers the whole application over separate fixes per f
 Do not use the dependency's bundled old-version compatibility module.
 Tests that failed before the migration too do not need to pass.
 The evidence shows what is still wrong in the current files: at first after only raising the version, later after your last attempt.
-Diagnose it first and change the plan accordingly.
+Diagnose it first and change the plan accordingly. Cases under correct_now_keep_it_so failed in an earlier attempt: do not break them again.
 For each failure signature in that evidence, add one entry to fixes: the signature and, in one sentence that would
 help on a different application, the most general mechanism that fixes every case of it. Leave fixes empty when there is no evidence.
 Lessons describe behavior changes this same upgrade caused in other applications, usually unnoticed by their tests.
@@ -112,6 +113,7 @@ class State(TypedDict, total=False):
     seen: list[str]
     repeated: list[str]
     history: list[str]
+    failed_cases: list[dict]
     recalled: dict
     fixes: dict
     failed_plan: list[str]
@@ -150,6 +152,8 @@ class Migration:
         self.repo, self.spec, self.run_dir, self.memory, self.notes = repo, spec, run_dir, memory, notes
         saved = run_dir / "recorded.json"  # behavior recorded earlier in this run survives a restart
         self._use_calls(json.loads(saved.read_text()) if saved.exists() else corpus)
+        if (run_dir / "corpus.json").exists():
+            self.corpus = json.loads((run_dir / "corpus.json").read_text())
         self.module = spec.get("module", spec.get("dependency"))  # PyYAML is imported as yaml
         self.max_attempts, self.fingerprint = max_attempts, fingerprint  # the evaluation's baselines turn these down
         self.workspace = run_dir / "workspace"
@@ -182,10 +186,12 @@ class Migration:
         if not self.recorded:
             raise RuntimeError("the repository's tests make no calls that can be recorded")
         env = sandbox.environment(self.spec, "from_version")
-        baseline = behavior.stable_baseline(env, read_files(self.repo), self.corpus, self.recorded)
+        tried = len(self.corpus)
+        baseline, self.corpus = behavior.stable_baseline(env, read_files(self.repo), self.corpus, self.recorded)
+        (self.run_dir / "corpus.json").write_text(json.dumps(self.corpus))
         calls = {c["id"]: c["call"] for c in self.corpus}
         not_observed = sorted(set(uncovered(read_files(self.repo), self.recorded)) - {calls[k] for k in baseline})
-        self.trace("baseline", observations=baseline, excluded=len(self.corpus) - len(baseline), not_observed=not_observed)
+        self.trace("baseline", observations=baseline, excluded=tried - len(baseline), not_observed=not_observed)
         tests = self._tests("from_version", self.repo)
         if not tests["passed"]:
             raise RuntimeError("none of the repository's own tests pass before the migration")
@@ -227,7 +233,7 @@ class Migration:
         return {str(p.relative_to(root)): p.read_text() for p in sorted(root.rglob("*.py"))}
 
     def _application(self, root: Path) -> dict[str, str]:
-        return {p: text for p, text in self._sources(root).items() if any(p.startswith(e) for e in self.spec["editable"])}
+        return {p: text for p, text in self._sources(root).items() if any(p.startswith(e) for e in self.spec["editable"]) and not is_test(p)}
 
     def _context(self) -> dict[str, str]:
         """Source for the prompt: the application first, files that use the dependency before the rest, then tests."""
@@ -363,17 +369,23 @@ class Migration:
             shutil.rmtree(self.run_dir / "best", ignore_errors=True)
             shutil.copytree(self.workspace, self.run_dir / "best")
             (self.run_dir / "best.json").write_text(json.dumps(group(drift)))
-        evidence = {"behavior_drift": self._examples(drift), "differences_by_signature": Counter(d["signature"] for d in drift)}
+        examples = self._examples(drift, state["baseline"])
+        evidence = {"behavior_drift": examples, "differences_by_signature": Counter(d["signature"] for d in drift)}
         if not tests_passed:
             evidence["test_output"] = _readable(tests["output"])
             evidence["failed_before_the_migration_too"] = state["known_failures"]  # not the agent's job to repair
+        # Cases an earlier attempt got wrong and this one does not. Without them, plans can swing between two mistakes.
+        wrong = {(d["case"], d["path"]) for d in drift}
+        if solved := [e for e in state.get("failed_cases", []) if (e["case"], e["path"]) not in wrong][:MAX_SOLVED]:
+            evidence["correct_now_keep_it_so"] = [{k: e[k] for k in ("call", "input", "path", "before")} for e in solved]
+        failed_cases = [*(examples if state["attempts"] else []), *(e for e in state.get("failed_cases", []) if (e["case"], e["path"]) not in wrong)]
         result = f"{tests['passed']} of {state['tests']} tests pass, {len(drift)} behavior differences, {on_recorded} of them on real calls"
         history = [*state["history"], f"Attempt {state['attempts']}: {result}" if state["attempts"] else f"Version raised, no edits: {result}"]
         # When the reviewer accepted every remaining kind of change in an earlier migration, ask instead of spending more attempts.
         ask = tests_passed and bool(drift) and bool(self.memory) and all(g["id"] in self.memory.accepted_before(self.spec) for g in group(drift))
-        return {"status": "ask" if ask else "failed", "evidence": evidence, "seen": seen, "repeated": repeated, "best": best, "history": history}
+        return {"status": "ask" if ask else "failed", "evidence": evidence, "seen": seen, "repeated": repeated, "best": best, "history": history, "failed_cases": failed_cases}
 
-    def _examples(self, drift: list[dict]) -> list[dict]:
+    def _examples(self, drift: list[dict], baseline: dict) -> list[dict]:
         """Concrete cases that cover every kind of failure and as many functions as fit into a bounded prompt."""
         cases, kinds = {c["id"]: c for c in self.corpus}, {}
         for d in drift:
@@ -383,7 +395,9 @@ class Migration:
         for d in ordered:
             case = cases[d["case"]]
             example = {**d, "before": _shorten(d["before"]), "after": _shorten(d["after"]),
-                       "call": case["call"], "input": _shorten(case["args"])}
+                       "call": case["call"], "input": _shorten([case["args"], *case.get("then", [])] if case.get("then") else case["args"])}
+            if d["case"] in baseline and d["path"] != "output" and d["kind"] != "exception_change":
+                example["whole_correct_output"] = _shorten(baseline[d["case"]]["output"])  # other fields must stay right too
             size += len(json.dumps(example))
             if size > MAX_EVIDENCE:
                 break

@@ -12,11 +12,13 @@ import httpx
 from packaging.requirements import InvalidRequirement, Requirement
 
 from app.execution.manifest import upgrade
+from app.execution.patch import is_test
 
 URL = re.compile(r"https://github\.com/([\w-]+)/([\w.-]+?)(?:\.git)?/?")
 REF = re.compile(r"[\w./-]{1,100}")
 MAX_DOWNLOAD, MAX_FILE, MAX_TOTAL = 30_000_000, 500_000, 6_000_000
 NOT_CODE = {"tests", "test", "docs", "examples", "scripts", "benchmarks"}
+TOOLS = {"setup.py", "noxfile.py", "tasks.py", "versioneer.py", "fabfile.py"}
 UPGRADES = {"pydantic": ("1.10.27", "2.14.4"), "numpy": ("1.26.4", "2.4.0")}
 
 
@@ -57,7 +59,7 @@ def _text_files(archive: bytes) -> dict[str, str]:
     return files
 
 
-def _declared(files: dict[str, str], runtime_only: bool = False) -> list[str]:
+def requirement_strings(files: dict[str, str], runtime_only: bool = False) -> list[str]:
     """Requirement strings from pyproject.toml, setup.py and requirements files."""
     found = []
     project = tomllib.loads(files.get("pyproject.toml", ""))
@@ -71,7 +73,8 @@ def _declared(files: dict[str, str], runtime_only: bool = False) -> list[str]:
         found += [r for name, group in extras.items() if "test" in name or name == "dev" for r in group if isinstance(r, str)]
         found += flit.get("requires-extra", {}).get("test", [])
         groups += [poetry.get("dev-dependencies", {}), *(g.get("dependencies", {}) for g in poetry.get("group", {}).values())]
-    found += [name for group in groups for name in group if name != "python"]  # Poetry limits use another syntax; the date decides
+    found += [name for group in groups for name, limit in group.items()
+              if name != "python" and not (runtime_only and isinstance(limit, dict) and limit.get("optional"))]  # Poetry limits use another syntax; the date decides
     if "setup.py" in files:
         wanted = ("install_requires",) if runtime_only else ("install_requires", "tests_require", "extras_require")
         for node in ast.walk(ast.parse(files["setup.py"])):
@@ -86,7 +89,7 @@ def _declared(files: dict[str, str], runtime_only: bool = False) -> list[str]:
 def runtime_names(files: dict[str, str]) -> list[str]:
     """Normalized names of the packages the application itself needs."""
     names = set()
-    for text in _declared(files, runtime_only=True):
+    for text in requirement_strings(files, runtime_only=True):
         try:
             names.add(re.sub(r"[-_.]+", "-", Requirement(text).name).lower())
         except InvalidRequirement:
@@ -96,7 +99,7 @@ def runtime_names(files: dict[str, str]) -> list[str]:
 
 def requirements(files: dict[str, str], dependency: str = "pydantic") -> list[str]:
     kept = {}
-    for text in _declared(files):
+    for text in requirement_strings(files):
         try:
             req = Requirement(text)
         except InvalidRequirement:
@@ -109,8 +112,8 @@ def requirements(files: dict[str, str], dependency: str = "pydantic") -> list[st
     return sorted(kept.values())
 
 
-def import_repository(url: str, ref: str, projects: Path) -> str:
-    """Create a project directory and return its name."""
+def fetch(url: str, ref: str = "") -> tuple[dict, dict[str, str]]:
+    """Project description and text files of a public repository at one revision."""
     match = URL.fullmatch(url.strip())
     ref = ref.strip() or "HEAD"
     if not match or not REF.fullmatch(ref) or ".." in ref:
@@ -119,24 +122,31 @@ def import_repository(url: str, ref: str, projects: Path) -> str:
     files = _text_files(archive)
     packages = sorted({str(PurePosixPath(p).parent) + "/" for p in files
                        if re.fullmatch(r"(src/)?[\w-]+/__init__\.py", p) and PurePosixPath(p).parent.name not in NOT_CODE})
-    if not packages or not any(p.startswith("tests/") for p in files):
-        raise ImportRefused("need a Python package and a tests folder at the top of the repository")
+    packages = packages or sorted(p for p in files if re.fullmatch(r"(src/)?\w+\.py", p) and not is_test(p) and p not in TOOLS)  # single modules
+    if not packages or not any(is_test(p) and p.endswith(".py") for p in files):
+        raise ImportRefused("need Python code and tests at the top of the repository")
     dependency = next((d for d, (_, new) in UPGRADES.items() if upgrade(files, d, new)), None)
-    name = f"{match[1]}-{match[2]}-{sha[:7]}".lower()
-    target = projects / name
+    known = {"dependency": dependency, "from_version": UPGRADES[dependency][0], "to_version": UPGRADES[dependency][1]} if dependency else {}
+    return {"name": f"{match[1]}-{match[2]}-{sha[:7]}".lower(), **known, "editable": packages, "source": f"https://github.com/{match[1]}/{match[2]}/tree/{sha}",
+            "environment": {"python": "3.11" if when < "2024" else "3.12", "as_of": when, "requirements": requirements(files, dependency or "")}}, files
+
+
+def save(spec: dict, files: dict[str, str], projects: Path) -> str:
+    """Create a project directory and return its name."""
+    target = projects / spec["name"]
     if target.exists():
         raise ImportRefused("this revision was already imported")
     try:
         for rel, text in files.items():
             (target / "repo" / rel).parent.mkdir(parents=True, exist_ok=True)
             (target / "repo" / rel).write_text(text)
-        known = {"dependency": dependency, "from_version": UPGRADES[dependency][0], "to_version": UPGRADES[dependency][1]} if dependency else {}
-        (target / "fixture.json").write_text(json.dumps({
-            "name": name, **known, "editable": packages, "source": f"https://github.com/{match[1]}/{match[2]}/tree/{sha}",
-            "environment": {"python": "3.11" if when < "2024" else "3.12", "as_of": when, "requirements": requirements(files, dependency or "")},
-        }, indent=2))
+        (target / "fixture.json").write_text(json.dumps(spec, indent=2))
         (target / "corpus.json").write_text("[]")  # behavior is recorded from the repository's own tests
     except Exception:
         shutil.rmtree(target, ignore_errors=True)
         raise
-    return name
+    return spec["name"]
+
+
+def import_repository(url: str, ref: str, projects: Path) -> str:
+    return save(*fetch(url, ref), projects)

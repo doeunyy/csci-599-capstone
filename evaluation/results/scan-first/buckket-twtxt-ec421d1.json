@@ -1,0 +1,78 @@
+{
+ "repository": "buckket/twtxt",
+ "project": "buckket-twtxt-ec421d1",
+ "source": "https://github.com/buckket/twtxt/tree/ec421d131d9aeb14e92b4c2ad19175a69639a8d1",
+ "as_of": "2024-12-23",
+ "tests": 20,
+ "calls": 13,
+ "dependencies": [
+  "aiohttp",
+  "click",
+  "humanize",
+  "python-dateutil"
+ ],
+ "status": "",
+ "seconds": 51,
+ "upgrades": [
+  {
+   "project": "buckket-twtxt-ec421d1",
+   "dependency": "aiohttp",
+   "module": "aiohttp",
+   "from_version": "3.11.11",
+   "to_version": "3.14.5",
+   "outcome": "safe",
+   "tests_before": 20,
+   "tests_after": 20,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796368095.752949,
+   "together": {}
+  },
+  {
+   "project": "buckket-twtxt-ec421d1",
+   "dependency": "click",
+   "module": "click",
+   "from_version": "8.1.8",
+   "to_version": "8.5.1",
+   "outcome": "safe",
+   "tests_before": 20,
+   "tests_after": 20,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796368103.715862,
+   "together": {}
+  },
+  {
+   "project": "buckket-twtxt-ec421d1",
+   "dependency": "humanize",
+   "module": "humanize",
+   "from_version": "4.11.0",
+   "to_version": "4.17.0",
+   "outcome": "safe",
+   "tests_before": 20,
+   "tests_after": 20,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796368114.9674208,
+   "together": {}
+  },
+  {
+   "project": "buckket-twtxt-ec421d1",
+   "dependency": "python-dateutil",
+   "module": "dateutil",
+   "from_version": "2.9.0.post0",
+   "to_version": "4.0.0",
+   "outcome": "safe",
+   "tests_before": 20,
+   "tests_after": 20,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796368126.301607,
+   "together": {}
+  }
+ ]
+}
