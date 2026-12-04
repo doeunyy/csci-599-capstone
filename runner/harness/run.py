@@ -79,6 +79,8 @@ def describe(value, depth=0):
         return value
     if isinstance(value, (list, tuple)):
         return [describe(v, depth + 1) for v in value]
+    if isinstance(value, (set, frozenset)):
+        return {"__set__": sorted((describe(v, depth + 1) for v in value), key=lambda v: json.dumps(v, sort_keys=True, default=str))}
     if type(value) is dict:
         if all(type(k) is str for k in value):
             return {k: describe(v, depth + 1) for k, v in value.items()}

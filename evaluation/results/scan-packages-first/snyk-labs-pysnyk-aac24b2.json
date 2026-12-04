@@ -1,0 +1,62 @@
+{
+ "repository": "snyk-labs/pysnyk",
+ "project": "snyk-labs-pysnyk-aac24b2",
+ "source": "https://github.com/snyk-labs/pysnyk/tree/aac24b2066a39e98864ec394f9149c6a076ff69c",
+ "as_of": "2024-01-13",
+ "tests": 118,
+ "calls": 45,
+ "dependencies": {
+  "importlib-metadata": 0,
+  "mashumaro": 10,
+  "requests": 0
+ },
+ "status": "",
+ "seconds": 73,
+ "upgrades": [
+  {
+   "project": "snyk-labs-pysnyk-aac24b2",
+   "dependency": "importlib-metadata",
+   "module": "importlib_metadata",
+   "from_version": "7.0.1",
+   "to_version": "10.2.0",
+   "outcome": "tests pass, not used by any compared call",
+   "tests_before": 118,
+   "tests_after": 118,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796373632.1562371,
+   "together": {}
+  },
+  {
+   "project": "snyk-labs-pysnyk-aac24b2",
+   "dependency": "requests",
+   "module": "requests",
+   "from_version": "2.31.0",
+   "to_version": "2.34.2",
+   "outcome": "tests pass, not used by any compared call",
+   "tests_before": 118,
+   "tests_after": 118,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796373666.345963,
+   "together": {}
+  },
+  {
+   "project": "snyk-labs-pysnyk-aac24b2",
+   "dependency": "mashumaro",
+   "module": "mashumaro",
+   "from_version": "3.11",
+   "to_version": "3.23",
+   "outcome": "safe",
+   "tests_before": 118,
+   "tests_after": 118,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796373647.187944,
+   "together": {}
+  }
+ ]
+}

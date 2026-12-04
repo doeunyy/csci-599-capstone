@@ -10,7 +10,7 @@ import pytest
 HARNESS = Path(__file__).parent.parent / "runner" / "harness" / "run.py"
 FILES = {
     "shop/__init__.py": "from shop.prices import total\n",
-    "shop/prices.py": "def total(items):\n    return sum(items)\n\ndef stuck():\n    while True: pass\n\ndef leave():\n    raise SystemExit(1)\n",
+    "shop/prices.py": "def total(items):\n    return sum(items)\n\ndef stuck():\n    while True: pass\n\ndef tags():\n    return {'b', 'a', 'c'}\n\ndef leave():\n    raise SystemExit(1)\n",
     "shop/cart.py": """
 class Cart:
     def __init__(self, owner):
@@ -75,3 +75,7 @@ def test_one_bad_call_does_not_stop_the_others(harness):
 def test_packages_that_a_call_uses_are_counted(harness):
     used = harness("reach", calls=[{"id": "a", "call": "shop.prices:total", "args": [[1]]}, {"id": "b", "call": "shop.cart:Cart", "args": ["x"]}])
     assert used["shop"] == 2 and "pytest" not in used
+
+
+def test_sets_have_one_description(harness):
+    assert harness("profile", calls=[{"id": "t", "call": "shop.prices:tags", "args": []}])["t"]["output"] == {"__set__": ["a", "b", "c"]}

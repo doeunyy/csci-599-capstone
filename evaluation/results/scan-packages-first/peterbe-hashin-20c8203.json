@@ -1,0 +1,46 @@
+{
+ "repository": "peterbe/hashin",
+ "project": "peterbe-hashin-20c8203",
+ "source": "https://github.com/peterbe/hashin/tree/20c8203ad8d94bb9616ccfb6aab6484b077f7a08",
+ "as_of": "2026-11-16",
+ "tests": 68,
+ "calls": 81,
+ "dependencies": {
+  "packaging": 80,
+  "pip": 0
+ },
+ "status": "",
+ "seconds": 49,
+ "upgrades": [
+  {
+   "project": "peterbe-hashin-20c8203",
+   "dependency": "pip",
+   "module": "pip",
+   "from_version": "25.0.1",
+   "to_version": "26.3",
+   "outcome": "tests pass, not used by any compared call",
+   "tests_before": 68,
+   "tests_after": 68,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796373503.755522,
+   "together": {}
+  },
+  {
+   "project": "peterbe-hashin-20c8203",
+   "dependency": "packaging",
+   "module": "packaging",
+   "from_version": "26.3",
+   "to_version": "26.4",
+   "outcome": "safe",
+   "tests_before": 68,
+   "tests_after": 68,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796373490.142068,
+   "together": {}
+  }
+ ]
+}

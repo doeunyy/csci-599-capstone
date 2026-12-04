@@ -1,0 +1,3154 @@
+{
+ "selected": [
+  {
+   "repository": "omnilib/sphinx-mdinclude",
+   "project": "omnilib-sphinx-mdinclude-b25b3cf",
+   "source": "https://github.com/omnilib/sphinx-mdinclude/tree/b25b3cf8653c275453dd2fd9c5494e48c80e40cd",
+   "as_of": "2025-02-03",
+   "tests": 74,
+   "calls": 72,
+   "dependencies": {
+    "docutils": 4,
+    "mistune": 75,
+    "pygments": 0,
+    "sphinx": 0
+   }
+  },
+  {
+   "repository": "mjhajharia/deprecat",
+   "project": "mjhajharia-deprecat-524c665",
+   "source": "https://github.com/mjhajharia/deprecat/tree/524c66578f6406083445a9a2ccba7c77539b4b2e",
+   "as_of": "2024-07-24",
+   "tests": 173,
+   "calls": 60,
+   "dependencies": {
+    "alabaster": 0,
+    "babel": 0,
+    "bleach": 0,
+    "build": 0,
+    "certifi": 0,
+    "charset-normalizer": 0,
+    "deprecat": 316,
+    "docutils": 0,
+    "furo": 0,
+    "idna": 0,
+    "imagesize": 0,
+    "importlib-metadata": 0,
+    "jinja2": 0,
+    "keyring": 0,
+    "markupsafe": 0,
+    "numpydoc": 0,
+    "packaging": 0,
+    "pep517": 0,
+    "pkginfo": 0,
+    "pygments": 0,
+    "pyparsing": 0,
+    "pytz": 0,
+    "readme-renderer": 0,
+    "requests": 0,
+    "requests-toolbelt": 0,
+    "rfc3986": 0,
+    "six": 0,
+    "snowballstemmer": 0,
+    "sphinx": 0,
+    "sphinx-rtd-theme": 0,
+    "sphinxcontrib-applehelp": 0,
+    "sphinxcontrib-devhelp": 0,
+    "sphinxcontrib-htmlhelp": 0,
+    "sphinxcontrib-jsmath": 0,
+    "sphinxcontrib-qthelp": 0,
+    "sphinxcontrib-serializinghtml": 0,
+    "tomli": 0,
+    "tqdm": 0,
+    "twine": 0,
+    "urllib3": 0,
+    "webencodings": 0,
+    "wrapt": 0,
+    "zipp": 0
+   }
+  },
+  {
+   "repository": "theOehrly/Timple",
+   "project": "theoehrly-timple-db9d6c5",
+   "source": "https://github.com/theOehrly/Timple/tree/db9d6c523958d62c545136713eea390b4d1d9a79",
+   "as_of": "2023-12-27",
+   "tests": 23,
+   "calls": 51,
+   "dependencies": {
+    "matplotlib": 258,
+    "numpy": 125
+   }
+  },
+  {
+   "repository": "TeamHG-Memex/sklearn-crfsuite",
+   "project": "teamhg-memex-sklearn-crfsuite-6efccac",
+   "source": "https://github.com/TeamHG-Memex/sklearn-crfsuite/tree/6efccac19a9e711ddea75a9196a44ad3c37ce260",
+   "as_of": "2026-04-08",
+   "tests": 43,
+   "calls": 28,
+   "dependencies": {
+    "scikit-learn": 154,
+    "tqdm": 0
+   }
+  },
+  {
+   "repository": "absent1706/sqlalchemy-mixins",
+   "project": "absent1706-sqlalchemy-mixins-9877efd",
+   "source": "https://github.com/absent1706/sqlalchemy-mixins/tree/9877efd7d4c934d91d25f0e7a3075852dabf3a53",
+   "as_of": "2024-09-08",
+   "tests": 90,
+   "calls": 82,
+   "dependencies": {
+    "six": 0,
+    "sqlalchemy": 27
+   }
+  },
+  {
+   "repository": "sifive/pydevicetree",
+   "project": "sifive-pydevicetree-eaa80ae",
+   "source": "https://github.com/sifive/pydevicetree/tree/eaa80aeb4f3f4907d1325267d3f87e73f09eca96",
+   "as_of": "2023-07-21",
+   "tests": 29,
+   "calls": 93,
+   "dependencies": {
+    "mypy": 0,
+    "pylint": 0,
+    "pyparsing": 136
+   }
+  },
+  {
+   "repository": "diyan/pywinrm",
+   "project": "diyan-pywinrm-cbc1e34",
+   "source": "https://github.com/diyan/pywinrm/tree/cbc1e3475a516e2dabfc58925ed2bcd932856ccb",
+   "as_of": "2024-08-09",
+   "tests": 69,
+   "calls": 45,
+   "dependencies": {
+    "requests": 10,
+    "xmltodict": 5
+   }
+  },
+  {
+   "repository": "mongkok/fastapi-debug-toolbar",
+   "project": "mongkok-fastapi-debug-toolbar-f6a2ee2",
+   "source": "https://github.com/mongkok/fastapi-debug-toolbar/tree/f6a2ee2699143ed1a30fcc11c21b7aa591ac9968",
+   "as_of": "2024-05-04",
+   "tests": 23,
+   "calls": 20,
+   "dependencies": {
+    "anyio": 0,
+    "fastapi": 0,
+    "jinja2": 3,
+    "pydantic": 5,
+    "pydantic-extra-types": 5,
+    "pydantic-settings": 5,
+    "pyinstrument": 0,
+    "sqlparse": 16
+   }
+  },
+  {
+   "repository": "maykinmedia/drf-jsonschema-serializer",
+   "project": "maykinmedia-drf-jsonschema-serializer-bcd153c",
+   "source": "https://github.com/maykinmedia/drf-jsonschema-serializer/tree/bcd153ca8243766a43b842546ca9e3e1704e5716",
+   "as_of": "2025-05-14",
+   "tests": 837,
+   "calls": 13,
+   "dependencies": {
+    "django": 71,
+    "djangorestframework": 128,
+    "jsonschema": 126
+   }
+  },
+  {
+   "repository": "pythological/kanren",
+   "project": "pythological-kanren-b1ff6cf",
+   "source": "https://github.com/pythological/kanren/tree/b1ff6cf07312f6479cd26a727ac954e73fd08c58",
+   "as_of": "2025-08-22",
+   "tests": 82,
+   "calls": 127,
+   "dependencies": {
+    "black": 0,
+    "coverage": 0,
+    "diff-cover": 0,
+    "logical-unification": 133,
+    "pre-commit": 0,
+    "pylint": 0,
+    "pytest-cov": 0,
+    "pytest-html": 0,
+    "toolz": 8,
+    "versioneer": 0
+   }
+  },
+  {
+   "repository": "filestack/filestack-python",
+   "project": "filestack-filestack-python-0e44e33",
+   "source": "https://github.com/filestack/filestack-python/tree/0e44e337e88051ade0b2873c600ada0744d10794",
+   "as_of": "2024-09-17",
+   "tests": 101,
+   "calls": 88,
+   "dependencies": {
+    "pytest-cov": 0,
+    "requests": 5,
+    "responses": 0,
+    "trafaret": 50
+   }
+  },
+  {
+   "repository": "pycasbin/sqlalchemy-adapter",
+   "project": "pycasbin-sqlalchemy-adapter-297c753",
+   "source": "https://github.com/pycasbin/sqlalchemy-adapter/tree/297c753a4292c34ad6243079a8110a07e24b08cd",
+   "as_of": "2024-07-08",
+   "tests": 44,
+   "calls": 12,
+   "dependencies": {
+    "casbin": 0,
+    "sqlalchemy": 151
+   }
+  },
+  {
+   "repository": "bulkan/robotframework-archivelibrary",
+   "project": "bulkan-robotframework-archivelibrary-e638d48",
+   "source": "https://github.com/bulkan/robotframework-archivelibrary/tree/e638d483697a0b0c2aa40cbb4320f286f9abd1d0",
+   "as_of": "2024-10-26",
+   "tests": 10,
+   "calls": 10,
+   "dependencies": {
+    "robotframework": 24
+   }
+  },
+  {
+   "repository": "peterbe/hashin",
+   "project": "peterbe-hashin-20c8203",
+   "source": "https://github.com/peterbe/hashin/tree/20c8203ad8d94bb9616ccfb6aab6484b077f7a08",
+   "as_of": "2026-11-16",
+   "tests": 68,
+   "calls": 81,
+   "dependencies": {
+    "packaging": 80,
+    "pip": 0
+   }
+  },
+  {
+   "repository": "fugue-project/adagio",
+   "project": "fugue-project-adagio-0f8fa96",
+   "source": "https://github.com/fugue-project/adagio/tree/0f8fa96b207e8ece5ec15d0a3d0af04e87d53c3b",
+   "as_of": "2024-08-14",
+   "tests": 27,
+   "calls": 19,
+   "dependencies": {
+    "autopep8": 0,
+    "flake8": 0,
+    "mypy": 0,
+    "pre-commit": 0,
+    "pylint": 0,
+    "pytest-cov": 0,
+    "pytest-mock": 0,
+    "sphinx": 0,
+    "sphinx-rtd-theme": 0,
+    "triad": 172,
+    "twine": 0,
+    "wheel": 0
+   }
+  },
+  {
+   "repository": "nasa/python_cmr",
+   "project": "nasa-python_cmr-9f7648c",
+   "source": "https://github.com/nasa/python_cmr/tree/9f7648ccb925b9c0eb50241e35f15d6454e89505",
+   "as_of": "2026-08-23",
+   "tests": 122,
+   "calls": 178,
+   "dependencies": {
+    "python-dateutil": 24
+   }
+  },
+  {
+   "repository": "logchange/SecScanner2JUnit",
+   "project": "logchange-secscanner2junit-f13364c",
+   "source": "https://github.com/logchange/SecScanner2JUnit/tree/f13364cb4e86ae745826034f969051c775da8908",
+   "as_of": "2025-10-08",
+   "tests": 12,
+   "calls": 14,
+   "dependencies": {
+    "pyyaml": 6,
+    "setuptools": 0
+   }
+  },
+  {
+   "repository": "patrsc/pydantic-string-url",
+   "project": "patrsc-pydantic-string-url-fdacc4e",
+   "source": "https://github.com/patrsc/pydantic-string-url/tree/fdacc4e9a74f267c5f445bffc33ff748ec8f67e5",
+   "as_of": "2024-10-25",
+   "tests": 14,
+   "calls": 20,
+   "dependencies": {
+    "pydantic": 41
+   }
+  },
+  {
+   "repository": "s4v4g3/otel-extensions-python",
+   "project": "s4v4g3-otel-extensions-python-7892110",
+   "source": "https://github.com/s4v4g3/otel-extensions-python/tree/789211091777d009ddb5ee2f9c151eebf6aa610f",
+   "as_of": "2024-10-21",
+   "tests": 39,
+   "calls": 32,
+   "dependencies": {
+    "opentelemetry-api": 40,
+    "opentelemetry-sdk": 40
+   }
+  },
+  {
+   "repository": "kapicorp/kadet",
+   "project": "kapicorp-kadet-25453d4",
+   "source": "https://github.com/kapicorp/kadet/tree/25453d40b639837f8d1034be3c8d14e8f06ea1f2",
+   "as_of": "2026-09-18",
+   "tests": 24,
+   "calls": 31,
+   "dependencies": {
+    "pydantic": 12,
+    "python-box": 219,
+    "pyyaml": 1,
+    "typeguard": 0
+   }
+  },
+  {
+   "repository": "iterative/morefs",
+   "project": "iterative-morefs-2d7f01e",
+   "source": "https://github.com/iterative/morefs/tree/2d7f01e1e9c5a6706b1a2cef14f2fa47e04aa7b5",
+   "as_of": "2025-11-06",
+   "tests": 58,
+   "calls": 39,
+   "dependencies": {
+    "fsspec": 136
+   }
+  },
+  {
+   "repository": "snyk-labs/pysnyk",
+   "project": "snyk-labs-pysnyk-aac24b2",
+   "source": "https://github.com/snyk-labs/pysnyk/tree/aac24b2066a39e98864ec394f9149c6a076ff69c",
+   "as_of": "2024-01-13",
+   "tests": 118,
+   "calls": 45,
+   "dependencies": {
+    "importlib-metadata": 0,
+    "mashumaro": 10,
+    "requests": 0
+   }
+  },
+  {
+   "repository": "dask/partd",
+   "project": "dask-partd-e832b65",
+   "source": "https://github.com/dask/partd/tree/e832b655606342dc742ec1c564b07abf1ad58383",
+   "as_of": "2024-07-15",
+   "tests": 27,
+   "calls": 18,
+   "dependencies": {
+    "toolz": 52
+   }
+  },
+  {
+   "repository": "nttcslab-sp/kaldiio",
+   "project": "nttcslab-sp-kaldiio-7533933",
+   "source": "https://github.com/nttcslab-sp/kaldiio/tree/7533933a533281c22046b53fd92995f87ad05cad",
+   "as_of": "2025-03-06",
+   "tests": 116,
+   "calls": 399,
+   "dependencies": {
+    "numpy": 227
+   }
+  },
+  {
+   "repository": "inyutin/aiohttp_retry",
+   "project": "inyutin-aiohttp_retry-6f751ad",
+   "source": "https://github.com/inyutin/aiohttp_retry/tree/6f751ad61c07e1a958b04bb4ed690261ffae6f10",
+   "as_of": "2026-04-08",
+   "tests": 42,
+   "calls": 36,
+   "dependencies": {
+    "aiohttp": 16,
+    "yarl": 0
+   }
+  }
+ ],
+ "examined": [
+  {
+   "repository": "pytorch/torcheval",
+   "result": "application too large"
+  },
+  {
+   "repository": "google/vizier",
+   "result": "application too large"
+  },
+  {
+   "repository": "tomerfiliba-org/rpyc",
+   "result": "application too large"
+  },
+  {
+   "repository": "asottile/setuptools-download",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "databrickslabs/pylint-plugin",
+   "result": "only 0 calls can be recorded"
+  },
+  {
+   "repository": "omnilib/sphinx-mdinclude",
+   "result": "accepted"
+  },
+  {
+   "repository": "lidatong/dataclasses-json",
+   "result": "newer dependencies and compared calls that use them: {'marshmallow': 3}"
+  },
+  {
+   "repository": "Azure/azure-sdk-for-python",
+   "result": "too large"
+  },
+  {
+   "repository": "vesoft-inc/nebula-python",
+   "result": "application too large"
+  },
+  {
+   "repository": "pedroburon/dotenv",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "cmake-wheel/hpp-fcl",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "mongodb/motor",
+   "result": "application too large"
+  },
+  {
+   "repository": "dhatim/python-license-check",
+   "result": "0 tests pass, 5 fail"
+  },
+  {
+   "repository": "mjhajharia/deprecat",
+   "result": "accepted"
+  },
+  {
+   "repository": "typeshed-internal/stub_uploader",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "shabbyrobe/grpc-stubs",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "matplotlib/cmocean",
+   "result": "application too large"
+  },
+  {
+   "repository": "Azure/pytest-azurepipelines",
+   "result": "6 tests pass, 2 fail"
+  },
+  {
+   "repository": "google/CommonLoopUtils",
+   "result": "application too large"
+  },
+  {
+   "repository": "econchick/interrogate",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "nexB/pymaven",
+   "result": "newer dependencies and compared calls that use them: {'lxml': 0, 'requests': 0, 'six': 4}"
+  },
+  {
+   "repository": "lextudio/pysnmpcrypto",
+   "result": "6 tests pass, 0 fail"
+  },
+  {
+   "repository": "python/typeshed",
+   "result": "the repository has too much text"
+  },
+  {
+   "repository": "Nv7-GitHub/googlesearch",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "theOehrly/Timple",
+   "result": "accepted"
+  },
+  {
+   "repository": "mom1/api-client-pydantic",
+   "result": "0 tests pass, 2 fail"
+  },
+  {
+   "repository": "danihodovic/django-allauth-ui",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "openml/openml-python",
+   "result": "application too large"
+  },
+  {
+   "repository": "matthewwithanm/pilkit",
+   "result": "23 tests pass, 8 fail"
+  },
+  {
+   "repository": "sarumont/py-trello",
+   "result": "0 tests pass, 45 fail"
+  },
+  {
+   "repository": "tbrlpld/laces",
+   "result": "0 tests pass, 63 fail"
+  },
+  {
+   "repository": "man-c/pycoingecko",
+   "result": "0 tests pass, 1 fail"
+  },
+  {
+   "repository": "linkedin/shiv",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "LeapBeyond/scrubadub",
+   "result": "application too large"
+  },
+  {
+   "repository": "olirice/alembic_utils",
+   "result": "0 tests pass, 1 fail"
+  },
+  {
+   "repository": "pytorch/torchx",
+   "result": "application too large"
+  },
+  {
+   "repository": "django-waffle/django-waffle",
+   "result": "0 tests pass, 33 fail"
+  },
+  {
+   "repository": "MicroPyramid/forex-python",
+   "result": "1 tests pass, 38 fail"
+  },
+  {
+   "repository": "open-telemetry/opentelemetry-python-contrib",
+   "result": "the repository has too much text"
+  },
+  {
+   "repository": "drufat/triangle",
+   "result": "0 tests pass, 1 fail"
+  },
+  {
+   "repository": "khdlr/augmax",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "matplotlib/mplfinance",
+   "result": "too large"
+  },
+  {
+   "repository": "akarneliuk/pygnmi",
+   "result": "application too large"
+  },
+  {
+   "repository": "OpenVoiceOS/ovos-config",
+   "result": "8 tests pass, 63 fail"
+  },
+  {
+   "repository": "erdewit/eventkit",
+   "result": "newer dependencies and compared calls that use them: {'numpy': 0}"
+  },
+  {
+   "repository": "pyproject-toml/pyproject-toml",
+   "result": "4 tests pass, 0 fail"
+  },
+  {
+   "repository": "Qiskit/qiskit",
+   "result": "the repository has too much text"
+  },
+  {
+   "repository": "explosion/wasabi",
+   "result": "newer dependencies and compared calls that use them: {'mypy': 0}"
+  },
+  {
+   "repository": "repo-helper/dist-meta",
+   "result": "too large"
+  },
+  {
+   "repository": "antocuni/wmctrl",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "businho/pytest-ruff",
+   "result": "4 tests pass, 6 fail"
+  },
+  {
+   "repository": "pymorphy2-fork/DAWG-Python",
+   "result": "0 tests pass, 148 fail"
+  },
+  {
+   "repository": "marksparkza/jschon",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "brainix/pottery",
+   "result": "application too large"
+  },
+  {
+   "repository": "jurihock/stftPitchShift",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "jupyter/terminado",
+   "result": "newer dependencies and compared calls that use them: {'tornado': 0}"
+  },
+  {
+   "repository": "riza-io/riza-api-python",
+   "result": "application too large"
+  },
+  {
+   "repository": "chrisjsewell/sphinx-autodoc2",
+   "result": "only 0 calls can be recorded"
+  },
+  {
+   "repository": "zilliztech/GPTCache",
+   "result": "application too large"
+  },
+  {
+   "repository": "davedoesdev/python-jwt",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "goinnn/django-multiselectfield",
+   "result": "0 tests pass, 1 fail"
+  },
+  {
+   "repository": "bensi94/Django-Requests-Tracker",
+   "result": "only 0 calls can be recorded"
+  },
+  {
+   "repository": "python-openxml/python-docx",
+   "result": "too large"
+  },
+  {
+   "repository": "pytorch/tnt",
+   "result": "application too large"
+  },
+  {
+   "repository": "intake/awkward-pandas",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "choderalab/pymbar",
+   "result": "the repository has too much text"
+  },
+  {
+   "repository": "selectel/pyte",
+   "result": "newer dependencies and compared calls that use them: {'wcwidth': 0}"
+  },
+  {
+   "repository": "jacksmith15/json-ref-dict",
+   "result": "newer dependencies and compared calls that use them: {'jsonpointer': 1}"
+  },
+  {
+   "repository": "alan-turing-institute/ReadabiliPy",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "Hipo/drf-extra-fields",
+   "result": "4 tests pass, 2 fail"
+  },
+  {
+   "repository": "google/duet",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "thombashi/pytablewriter",
+   "result": "application too large"
+  },
+  {
+   "repository": "pytorch/text",
+   "result": "application too large"
+  },
+  {
+   "repository": "memory/PGPy",
+   "result": "application too large"
+  },
+  {
+   "repository": "dkapur17/streamlit-flow",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "madmaze/pytesseract",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "edoburu/sphinxcontrib-django",
+   "result": "only 0 calls can be recorded"
+  },
+  {
+   "repository": "Suor/django-cacheops",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "spyder-ide/qtpy",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "astral-sh/ruff-lsp",
+   "result": "5 tests pass, 0 fail"
+  },
+  {
+   "repository": "jonghwanhyeon/python-ffmpeg",
+   "result": "3 tests pass, 9 fail"
+  },
+  {
+   "repository": "pytorch/data",
+   "result": "application too large"
+  },
+  {
+   "repository": "erezsh/sqeleton",
+   "result": "application too large"
+  },
+  {
+   "repository": "sybrenjansen/mpire",
+   "result": "application too large"
+  },
+  {
+   "repository": "python-lsp/python-lsp-jsonrpc",
+   "result": "0 tests pass, 2 fail"
+  },
+  {
+   "repository": "sasha-tkachev/fastapi-cloudevents",
+   "result": "53 tests pass, 6 fail"
+  },
+  {
+   "repository": "phillipd94/PyClothoids",
+   "result": "0 tests pass, 1 fail"
+  },
+  {
+   "repository": "grpc-requests/grpc_requests",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "awslabs/python-uefivars",
+   "result": "0 tests pass, 5 fail"
+  },
+  {
+   "repository": "jacobsvante/netsuite",
+   "result": "8 tests pass, 1 fail"
+  },
+  {
+   "repository": "mitya57/python-markdown-math",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "hexgrad/kokoro",
+   "result": "2 tests pass, 2 fail"
+  },
+  {
+   "repository": "cmake-wheel/coal",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "Colin-b/requests_auth",
+   "result": "RuntimeError: baseline capture failed; refusing to continue without a fingerprint"
+  },
+  {
+   "repository": "dexsuite/dex-retargeting",
+   "result": "0 tests pass, 2 fail"
+  },
+  {
+   "repository": "ubernostrum/pwned-passwords-django",
+   "result": "0 tests pass, 3 fail"
+  },
+  {
+   "repository": "malexer/pytest-spark",
+   "result": "0 tests pass, 2 fail"
+  },
+  {
+   "repository": "Azure/azure-sdk-for-python",
+   "result": "too large"
+  },
+  {
+   "repository": "pyexcel/pyexcel-xlsx",
+   "result": "7 tests pass, 14 fail"
+  },
+  {
+   "repository": "zytedata/form2request",
+   "result": "gh: Not Found (HTTP 404)"
+  },
+  {
+   "repository": "Crimson-Crow/json-numpy",
+   "result": "only 1 calls can be recorded"
+  },
+  {
+   "repository": "victor-o-silva/db_file_storage",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "Vonage/vonage-python-sdk",
+   "result": "0 tests pass, 44 fail"
+  },
+  {
+   "repository": "domdfcoding/apeye",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "maxcountryman/flask-login",
+   "result": "only 0 calls can be recorded"
+  },
+  {
+   "repository": "nicedouble/StreamlitAntdComponents",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "ShieldMnt/invisible-watermark",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "TeamHG-Memex/sklearn-crfsuite",
+   "result": "accepted"
+  },
+  {
+   "repository": "encode/broadcaster",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "LabD/django-iam-dbauth",
+   "result": "0 tests pass, 2 fail"
+  },
+  {
+   "repository": "hammem/monarchmoney",
+   "result": "8 tests pass, 0 fail"
+  },
+  {
+   "repository": "borisbabic/browser_cookie3",
+   "result": "0 tests pass, 1 fail"
+  },
+  {
+   "repository": "pallets-eco/flask-session",
+   "result": "3 tests pass, 6 fail"
+  },
+  {
+   "repository": "CybercentreCanada/cart",
+   "result": "only 6 calls can be recorded"
+  },
+  {
+   "repository": "liberfa/pyerfa",
+   "result": "0 tests pass, 14 fail"
+  },
+  {
+   "repository": "andgoldschmidt/derivative",
+   "result": "12 tests pass, 2 fail"
+  },
+  {
+   "repository": "sqlalchemy/sqlalchemy2-stubs",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "absent1706/sqlalchemy-mixins",
+   "result": "accepted"
+  },
+  {
+   "repository": "encode/databases",
+   "result": "11 tests pass, 3 fail"
+  },
+  {
+   "repository": "Chia-Network/clvm_tools",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "Kludex/starlette-testclient",
+   "result": "only 0 calls can be recorded"
+  },
+  {
+   "repository": "alan-turing-institute/distinctipy",
+   "result": "newer dependencies and compared calls that use them: {'numpy': 0}"
+  },
+  {
+   "repository": "Kalmat/PyMonCtl",
+   "result": "application too large"
+  },
+  {
+   "repository": "pytest-dev/pytest-selenium",
+   "result": "10 tests pass, 76 fail"
+  },
+  {
+   "repository": "ofek/userpath",
+   "result": "0 tests pass, 21 fail"
+  },
+  {
+   "repository": "pytest-dev/pytest-twisted",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "codywb/slack-pyblock-builder",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "ibis-project/ibis-substrait",
+   "result": "18 tests pass, 138 fail"
+  },
+  {
+   "repository": "signalwire/signalwire-python",
+   "result": "the repository has too much text"
+  },
+  {
+   "repository": "ms7m/notify-py",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "rspeer/wordfreq",
+   "result": "too large"
+  },
+  {
+   "repository": "sifive/pydevicetree",
+   "result": "accepted"
+  },
+  {
+   "repository": "schettino72/sphinx_press_theme",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "alexmojaki/stack_data",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "scastlara/pytest-tagging",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "niccokunzmann/x-wr-timezone",
+   "result": "54 tests pass, 7 fail"
+  },
+  {
+   "repository": "explosion/spacy-curated-transformers",
+   "result": "application too large"
+  },
+  {
+   "repository": "cocagne/pysrp",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "samuelcolvin/pytest-pretty",
+   "result": "1 tests pass, 1 fail"
+  },
+  {
+   "repository": "alex-oleshkevich/starsessions",
+   "result": "newer dependencies and compared calls that use them: {'starlette': 0}"
+  },
+  {
+   "repository": "dfm/emcee",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "diyan/pywinrm",
+   "result": "accepted"
+  },
+  {
+   "repository": "xenova/chat-downloader",
+   "result": "application too large"
+  },
+  {
+   "repository": "computationalmodelling/nbval",
+   "result": "4 tests pass, 9 fail"
+  },
+  {
+   "repository": "bcwaldon/warlock",
+   "result": "newer dependencies and compared calls that use them: {'jsonpatch': 0}"
+  },
+  {
+   "repository": "jamesrhester/pycifrw",
+   "result": "the repository has too much text"
+  },
+  {
+   "repository": "jaraco/backports.entry_points_selectable",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "racinette/websockets_proxy",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "jbkinney/logomaker",
+   "result": "too large"
+  },
+  {
+   "repository": "GeoStat-Framework/GSTools",
+   "result": "application too large"
+  },
+  {
+   "repository": "jaraco/jaraco.collections",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "python-trio/outcome",
+   "result": "7 tests pass, 0 fail"
+  },
+  {
+   "repository": "open-mmlab/mmdetection",
+   "result": "the repository has too much text"
+  },
+  {
+   "repository": "pycqa/doc8",
+   "result": "0 tests pass, 2 fail"
+  },
+  {
+   "repository": "MichaelisTrofficus/hampel_filter",
+   "result": "0 tests pass, 2 fail"
+  },
+  {
+   "repository": "fedora-infra/flask-oidc",
+   "result": "newer dependencies and compared calls that use them: {'authlib': 1}"
+  },
+  {
+   "repository": "mims-harvard/TDC",
+   "result": "application too large"
+  },
+  {
+   "repository": "humio/python-humio",
+   "result": "1 tests pass, 13 fail"
+  },
+  {
+   "repository": "tanbro/pyyaml-include",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "tensorflow/io",
+   "result": "too large"
+  },
+  {
+   "repository": "rosscdh/mkdocs-markdownextradata-plugin",
+   "result": "0 tests pass, 1 fail"
+  },
+  {
+   "repository": "elasticsearch/elasticsearch-dsl-py",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "rr-/urwid_readline",
+   "result": "newer dependencies and compared calls that use them: {}"
+  },
+  {
+   "repository": "inwx/python-client",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "0ssw1/gethwp",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "mongkok/fastapi-debug-toolbar",
+   "result": "accepted"
+  },
+  {
+   "repository": "readthedocs/sphinx-hoverxref",
+   "result": "13 tests pass, 3 fail"
+  },
+  {
+   "repository": "celery/django-celery-results",
+   "result": "0 tests pass, 1 fail"
+  },
+  {
+   "repository": "kislyuk/ensure",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "pallets-eco/wtforms-sqlalchemy",
+   "result": "only 0 calls can be recorded"
+  },
+  {
+   "repository": "mkaranasou/pyaml_env",
+   "result": "only 0 calls can be recorded"
+  },
+  {
+   "repository": "chroma-core/hnswlib",
+   "result": "0 tests pass, 1 fail"
+  },
+  {
+   "repository": "jupyter-contrib/jupyter_nbextensions_configurator",
+   "result": "1 tests pass, 3 fail"
+  },
+  {
+   "repository": "aio-libs/aiojobs",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "andhus/scantree",
+   "result": "only 0 calls can be recorded"
+  },
+  {
+   "repository": "opendoor-labs/rets",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "iwanbolzern/fastapi-sqlalchemy-monitor",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "nexB/cwe2",
+   "result": "the repository has too much text"
+  },
+  {
+   "repository": "mpariente/pystoi",
+   "result": "1 tests pass, 6 fail"
+  },
+  {
+   "repository": "xlwings/jsondiff",
+   "result": "0 tests pass, 1 fail"
+  },
+  {
+   "repository": "ethereum/py-evm",
+   "result": "application too large"
+  },
+  {
+   "repository": "plinss/flake8-literal",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "d5h-foss/grpc-interceptor",
+   "result": "only 0 calls can be recorded"
+  },
+  {
+   "repository": "revdotcom/revai-python-sdk",
+   "result": "only 0 calls can be recorded"
+  },
+  {
+   "repository": "resemble-ai/Resemblyzer",
+   "result": "too large"
+  },
+  {
+   "repository": "Vonage/vonage-python-sdk",
+   "result": "0 tests pass, 44 fail"
+  },
+  {
+   "repository": "marcobellaccini/pyAesCrypt",
+   "result": "12 tests pass, 4 fail"
+  },
+  {
+   "repository": "PyCQA/flake8-commas",
+   "result": "newer dependencies and compared calls that use them: {'flake8': 0}"
+  },
+  {
+   "repository": "p1c2u/jsonschema-spec",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "jianlins/PyFastNER",
+   "result": "0 tests pass, 1 fail"
+  },
+  {
+   "repository": "pytorch/torchtune",
+   "result": "application too large"
+  },
+  {
+   "repository": "approvals/EmptyFiles.Python",
+   "result": "0 tests pass, 1 fail"
+  },
+  {
+   "repository": "httpie/fractional-indexing-python",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "whitead/synspace",
+   "result": "0 tests pass, 2 fail"
+  },
+  {
+   "repository": "graingert/taskgroup",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "lidatong/dataclasses-json",
+   "result": "newer dependencies and compared calls that use them: {'marshmallow': 3}"
+  },
+  {
+   "repository": "roehling/cmake_parser",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "python-formate/astatine",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "pvizeli/pycognito",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "tomoh1r/ansible-vault",
+   "result": "0 tests pass, 22 fail"
+  },
+  {
+   "repository": "aurzenligl/pytest-logger",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "executablebooks/sphinx-thebe",
+   "result": "0 tests pass, 2 fail"
+  },
+  {
+   "repository": "widgetti/ipyaggrid",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "pydata/pydata-google-auth",
+   "result": "34 tests pass, 6 fail"
+  },
+  {
+   "repository": "pulumi/pulumi-google-native",
+   "result": "too large"
+  },
+  {
+   "repository": "soft-matter/pims",
+   "result": "application too large"
+  },
+  {
+   "repository": "yeongbin-jo/python-chromedriver-autoinstaller",
+   "result": "0 tests pass, 1 fail"
+  },
+  {
+   "repository": "adriangb/asyncpg-trek",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "peak-ai/eks-token",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "aresponses/aresponses",
+   "result": "only 0 calls can be recorded"
+  },
+  {
+   "repository": "Azure/azure-sdk-for-python",
+   "result": "too large"
+  },
+  {
+   "repository": "codingjoe/django-stdimage",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "jlmadurga/pytest-tinybird",
+   "result": "0 tests pass, 2 fail"
+  },
+  {
+   "repository": "ojacques/mkdocs-git-committers-plugin-2",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "bensnyde/aiocometd-ng",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "mjumbewu/django-rest-framework-csv",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "paul-gauthier/grep-ast",
+   "result": "0 tests pass, 1 fail"
+  },
+  {
+   "repository": "dask-contrib/dask-expr",
+   "result": "application too large"
+  },
+  {
+   "repository": "maykinmedia/drf-jsonschema-serializer",
+   "result": "accepted"
+  },
+  {
+   "repository": "pythological/kanren",
+   "result": "accepted"
+  },
+  {
+   "repository": "python/typeshed",
+   "result": "the repository has too much text"
+  },
+  {
+   "repository": "facebookresearch/schedule_free",
+   "result": "only 0 calls can be recorded"
+  },
+  {
+   "repository": "kaizendorks/pymongo_inmemory",
+   "result": "14 tests pass, 3 fail"
+  },
+  {
+   "repository": "enthought/sat-solver",
+   "result": "application too large"
+  },
+  {
+   "repository": "grantjenks/py-tree-sitter-languages",
+   "result": "0 tests pass, 1 fail"
+  },
+  {
+   "repository": "AzureAD/microsoft-authentication-extensions-for-python",
+   "result": "12 tests pass, 4 fail"
+  },
+  {
+   "repository": "Azure/azure-sdk-for-python",
+   "result": "too large"
+  },
+  {
+   "repository": "FindDefinition/PCCM",
+   "result": "application too large"
+  },
+  {
+   "repository": "microsoft/azure-devops-python-api",
+   "result": "the repository has too much text"
+  },
+  {
+   "repository": "databricks/databricks-cli",
+   "result": "application too large"
+  },
+  {
+   "repository": "wbolster/jsonlines",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "pympler/pympler",
+   "result": "application too large"
+  },
+  {
+   "repository": "timsainb/noisereduce",
+   "result": "0 tests pass, 6 fail"
+  },
+  {
+   "repository": "nathanhi/pyfatfs",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "amirziai/flatten",
+   "result": "newer dependencies and compared calls that use them: {'six': 0}"
+  },
+  {
+   "repository": "darrenburns/pytest-textual-snapshot",
+   "result": "gh: Not Found (HTTP 404)"
+  },
+  {
+   "repository": "google/yapf",
+   "result": "application too large"
+  },
+  {
+   "repository": "python-trio/trustme",
+   "result": "only 0 calls can be recorded"
+  },
+  {
+   "repository": "mediawiki-utilities/python-mwtypes",
+   "result": "0 tests pass, 9 fail"
+  },
+  {
+   "repository": "nccgroup/blackboxprotobuf",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "cmake-wheel/cmeel-qhull",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "linkml/prefixmaps",
+   "result": "23 tests pass, 17 fail"
+  },
+  {
+   "repository": "underyx/structlog-pretty",
+   "result": "81 tests pass, 14 fail"
+  },
+  {
+   "repository": "florimondmanca/djangorestframework-api-key",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "MechanicalSoup/MechanicalSoup",
+   "result": "1 tests pass, 4 fail"
+  },
+  {
+   "repository": "msabramo/requests-unixsocket",
+   "result": "8 tests pass, 0 fail"
+  },
+  {
+   "repository": "PyCQA/pep8-naming",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "filestack/filestack-python",
+   "result": "accepted"
+  },
+  {
+   "repository": "goodwillpunning/hyperleaup",
+   "result": "0 tests pass, 3 fail"
+  },
+  {
+   "repository": "realitix/vulkan",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "sakjung/repartipy",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "pycasbin/sqlalchemy-adapter",
+   "result": "accepted"
+  },
+  {
+   "repository": "jaraco/pytest-enabler",
+   "result": "4 tests pass, 1 fail"
+  },
+  {
+   "repository": "ploomber/jupysql-plugin",
+   "result": "0 tests pass, 3 fail"
+  },
+  {
+   "repository": "google/importlab",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "coherent-oss/pytest-flake8",
+   "result": "2 tests pass, 8 fail"
+  },
+  {
+   "repository": "thombashi/subprocrunner",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "youknowone/wirerope",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "awslabs/amazon-sns-python-extended-client-lib",
+   "result": "1 tests pass, 5 fail"
+  },
+  {
+   "repository": "ethereum/py_ecc",
+   "result": "0 tests pass, 15 fail"
+  },
+  {
+   "repository": "facebookresearch/fastText",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "Elijas/sec-downloader",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "PrithivirajDamodaran/FlashRank",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "imnotjames/cachetools-async",
+   "result": "only 0 calls can be recorded"
+  },
+  {
+   "repository": "phseiff/github-flavored-markdown-to-html",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "Mause/duckdb_engine",
+   "result": "newer dependencies and compared calls that use them: {'duckdb': 1, 'packaging': 0, 'sqlalchemy': 0}"
+  },
+  {
+   "repository": "elasticsearch/elasticsearch-dsl-py",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "ej2/python-quickbooks",
+   "result": "177 tests pass, 122 fail"
+  },
+  {
+   "repository": "tembo-io/pgmq",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "sanic-org/sanic-testing",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "csachs/pyproject-flake8",
+   "result": "2 tests pass, 0 fail"
+  },
+  {
+   "repository": "influxdb/influxdb-python",
+   "result": "20 tests pass, 6 fail"
+  },
+  {
+   "repository": "readthedocs/sphinx-notfound-page",
+   "result": "19 tests pass, 4 fail"
+  },
+  {
+   "repository": "sqlinsights/streamlit-vertical-slider",
+   "result": "too large"
+  },
+  {
+   "repository": "kuangkzh/pylcs",
+   "result": "0 tests pass, 1 fail"
+  },
+  {
+   "repository": "fastapi-users/fastapi-users-db-sqlalchemy",
+   "result": "0 tests pass, 2 fail"
+  },
+  {
+   "repository": "richardpenman/reverse_geocode",
+   "result": "0 tests pass, 3 fail"
+  },
+  {
+   "repository": "pydantic/pytest-examples",
+   "result": "0 tests pass, 25 fail"
+  },
+  {
+   "repository": "mikicz/django-custom-commands",
+   "result": "6 tests pass, 0 fail"
+  },
+  {
+   "repository": "tensorflow/tensorflow",
+   "result": "too large"
+  },
+  {
+   "repository": "django-crispy-forms/crispy-tailwind",
+   "result": "only 0 calls can be recorded"
+  },
+  {
+   "repository": "datamade/probablepeople",
+   "result": "0 tests pass, 2 fail"
+  },
+  {
+   "repository": "trincaog/magiccube",
+   "result": "RuntimeError: baseline capture failed; refusing to continue without a fingerprint"
+  },
+  {
+   "repository": "rasahq/rasa",
+   "result": "the repository has too much text"
+  },
+  {
+   "repository": "chalk-ai/sqlalchemy-redshift",
+   "result": "12 tests pass, 21 fail"
+  },
+  {
+   "repository": "bugout-dev/humbug",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "nekitdev/orderings",
+   "result": "2 tests pass, 0 fail"
+  },
+  {
+   "repository": "neondatabase/neon-api-python",
+   "result": "0 tests pass, 8 fail"
+  },
+  {
+   "repository": "str0zzapreti/pytest-retry",
+   "result": "1 tests pass, 44 fail"
+  },
+  {
+   "repository": "jurismarches/luqum",
+   "result": "newer dependencies and compared calls that use them: {}"
+  },
+  {
+   "repository": "Yelp/swagger_spec_validator",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "StanfordVL/bddl",
+   "result": "0 tests pass, 1 fail"
+  },
+  {
+   "repository": "j3soon/tbparse",
+   "result": "13 tests pass, 12 fail"
+  },
+  {
+   "repository": "PennyDreadfulMTG/pystache",
+   "result": "0 tests pass, 14 fail"
+  },
+  {
+   "repository": "tensorflow/hub",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "explosion/floret",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "open-telemetry/opentelemetry-python",
+   "result": "the repository has too much text"
+  },
+  {
+   "repository": "skorokithakis/django-annoying",
+   "result": "0 tests pass, 7 fail"
+  },
+  {
+   "repository": "mongodb/pymongo-auth-aws",
+   "result": "newer dependencies and compared calls that use them: {'boto3': 1, 'botocore': 1}"
+  },
+  {
+   "repository": "lextudio/pysnmp",
+   "result": "application too large"
+  },
+  {
+   "repository": "technige/pansi",
+   "result": "gh: Not Found (HTTP 404)"
+  },
+  {
+   "repository": "man-group/pytest-plugins",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "gitpython-developers/gitdb",
+   "result": "11 tests pass, 13 fail"
+  },
+  {
+   "repository": "chasmani/piecewise-regression",
+   "result": "RuntimeError: baseline capture failed; refusing to continue without a fingerprint"
+  },
+  {
+   "repository": "pydicom/pyjpegls",
+   "result": "0 tests pass, 2 fail"
+  },
+  {
+   "repository": "qiskit-community/qiskit-finance",
+   "result": "21 tests pass, 8 fail"
+  },
+  {
+   "repository": "google/pytype",
+   "result": "application too large"
+  },
+  {
+   "repository": "gusye1234/nano-vectordb",
+   "result": "7 tests pass, 0 fail"
+  },
+  {
+   "repository": "chanzuckerberg/aurora-data-api",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "nekitdev/versions",
+   "result": "application too large"
+  },
+  {
+   "repository": "MousaZeidBaker/aws-lambda-typing",
+   "result": "only 0 calls can be recorded"
+  },
+  {
+   "repository": "romis2012/pydantic-collections",
+   "result": "6 tests pass, 0 fail"
+  },
+  {
+   "repository": "ISA-tools/isa-rwval",
+   "result": "application too large"
+  },
+  {
+   "repository": "nipreps/acres",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "aio-libs/aiomonitor",
+   "result": "8 tests pass, 0 fail"
+  },
+  {
+   "repository": "FHPythonUtils/BlendModes",
+   "result": "14 tests pass, 292 fail"
+  },
+  {
+   "repository": "skudriashev/pytest-timer",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "jmoralez/window_ops",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "Defense-Cyber-Crime-Center/pyhidra",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "intake/python-snappy",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "mido/mido",
+   "result": "only 0 calls can be recorded"
+  },
+  {
+   "repository": "Freed-Wu/mdformat-ruff",
+   "result": "1 tests pass, 1 fail"
+  },
+  {
+   "repository": "Eric-Canas/quadrilateral-fitter",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "best-doctor/flake8-class-attributes-order",
+   "result": "only 1 calls can be recorded"
+  },
+  {
+   "repository": "mypebble/django-pgviews",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "python/typeshed",
+   "result": "the repository has too much text"
+  },
+  {
+   "repository": "pinzon/aws-json-term-matcher",
+   "result": "newer dependencies and compared calls that use them: {}"
+  },
+  {
+   "repository": "notAI-tech/nudenet",
+   "result": "too large"
+  },
+  {
+   "repository": "Azure/azure-sdk-for-python",
+   "result": "too large"
+  },
+  {
+   "repository": "biotite-dev/fastpdb",
+   "result": "0 tests pass, 2 fail"
+  },
+  {
+   "repository": "hmmlearn/hmmlearn",
+   "result": "application too large"
+  },
+  {
+   "repository": "SFDO-Community-Sprints/Snowfakery-Edu",
+   "result": "only 0 calls can be recorded"
+  },
+  {
+   "repository": "phillipuniverse/pytest-aioboto3",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "explosion/curated-transformers",
+   "result": "application too large"
+  },
+  {
+   "repository": "open-telemetry/opentelemetry-python",
+   "result": "the repository has too much text"
+  },
+  {
+   "repository": "Moguri/panda3d-gltf",
+   "result": "1 tests pass, 13 fail"
+  },
+  {
+   "repository": "dmlc/treelite",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "hauntsaninja/change_wheel_version",
+   "result": "0 tests pass, 4 fail"
+  },
+  {
+   "repository": "domdfcoding/shippinglabel",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "erdewit/ib_insync",
+   "result": "application too large"
+  },
+  {
+   "repository": "dldevinc/jinja2-simple-tags",
+   "result": "0 tests pass, 7 fail"
+  },
+  {
+   "repository": "pytest-dev/pytest-freezer",
+   "result": "1 tests pass, 5 fail"
+  },
+  {
+   "repository": "phi-friday/diskcache-stubs",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "httpie/cli",
+   "result": "application too large"
+  },
+  {
+   "repository": "jneight/django-db-geventpool",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "tencent-connect/botpy",
+   "result": "0 tests pass, 3 fail"
+  },
+  {
+   "repository": "ubernostrum/django-registration",
+   "result": "0 tests pass, 4 fail"
+  },
+  {
+   "repository": "jaidedai/easyocr",
+   "result": "too large"
+  },
+  {
+   "repository": "bulkan/robotframework-archivelibrary",
+   "result": "accepted"
+  },
+  {
+   "repository": "Azure/service-fabric-cli",
+   "result": "application too large"
+  },
+  {
+   "repository": "protectai/llm-guard",
+   "result": "application too large"
+  },
+  {
+   "repository": "aio-libs/aiomcache",
+   "result": "110 tests pass, 81 fail"
+  },
+  {
+   "repository": "peterbe/hashin",
+   "result": "accepted"
+  },
+  {
+   "repository": "biotite-dev/hydride",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "Toblerity/Fiona",
+   "result": "application too large"
+  },
+  {
+   "repository": "vyperlang/vyper",
+   "result": "the repository has too much text"
+  },
+  {
+   "repository": "vertica/vertica-python",
+   "result": "application too large"
+  },
+  {
+   "repository": "tehmaze/ansi",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "hashberg-io/multiformats",
+   "result": "application too large"
+  },
+  {
+   "repository": "lovasoa/marshmallow_dataclass",
+   "result": "only 2 calls can be recorded"
+  },
+  {
+   "repository": "jcass77/django-apscheduler",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "python-escpos/python-escpos",
+   "result": "application too large"
+  },
+  {
+   "repository": "upwork/python-upwork-oauth2",
+   "result": "only 7 calls can be recorded"
+  },
+  {
+   "repository": "Azure/azure-data-lake-store-python",
+   "result": "the repository has too much text"
+  },
+  {
+   "repository": "ihabunek/pdf417-py",
+   "result": "RuntimeError: baseline capture failed; refusing to continue without a fingerprint"
+  },
+  {
+   "repository": "ixiacom/ixnetwork-api-py",
+   "result": "gh: Not Found (HTTP 404)"
+  },
+  {
+   "repository": "frictionlessdata/datapackage-py",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "dubovikmaster/parallelbar",
+   "result": "only 0 calls can be recorded"
+  },
+  {
+   "repository": "google/rax",
+   "result": "0 tests pass, 11 fail"
+  },
+  {
+   "repository": "alteryx/featuretools",
+   "result": "application too large"
+  },
+  {
+   "repository": "yehoshuadimarsky/bcpandas",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "craigds/rest-framework-generic-relations",
+   "result": "0 tests pass, 2 fail"
+  },
+  {
+   "repository": "jefersondaniel/pydantic-mongo",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "honeycombio/beeline-python",
+   "result": "newer dependencies and compared calls that use them: {'wrapt': 0}"
+  },
+  {
+   "repository": "dorinclisu/fastapi-auth0",
+   "result": "0 tests pass, 1 fail"
+  },
+  {
+   "repository": "lukasgeiter/mkdocs-awesome-pages-plugin",
+   "result": "0 tests pass, 249 fail"
+  },
+  {
+   "repository": "sphinx-toolbox/sphinx-pyproject",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "burnash/gspread",
+   "result": "the repository has too much text"
+  },
+  {
+   "repository": "PyO3/maturin-import-hook",
+   "result": "4 tests pass, 25 fail"
+  },
+  {
+   "repository": "jazzband/django-model-utils",
+   "result": "0 tests pass, 355 fail"
+  },
+  {
+   "repository": "asdf-format/asdf-wcs-schemas",
+   "result": "121 tests pass, 125 fail"
+  },
+  {
+   "repository": "appknox/pyaxmlparser",
+   "result": "application too large"
+  },
+  {
+   "repository": "rstudio/py-faicons",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "nekitdev/entrypoint",
+   "result": "2 tests pass, 0 fail"
+  },
+  {
+   "repository": "RapidAI/RapidOCR",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "lm-sys/fastchat",
+   "result": "application too large"
+  },
+  {
+   "repository": "Changaco/psycopg2-pool",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "awslabs/amazon-transcribe-streaming-sdk",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "dmerejkowsky/tbump",
+   "result": "18 tests pass, 48 fail"
+  },
+  {
+   "repository": "bloomberg/attrs-strict",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "fugue-project/adagio",
+   "result": "accepted"
+  },
+  {
+   "repository": "dexplo/dataframe_image",
+   "result": "0 tests pass, 2 fail"
+  },
+  {
+   "repository": "click-contrib/click-didyoumean",
+   "result": "4 tests pass, 0 fail"
+  },
+  {
+   "repository": "felix-zenk/ResourceBundle",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "pallets-eco/flask-sqlalchemy",
+   "result": "only 0 calls can be recorded"
+  },
+  {
+   "repository": "google/jaxopt",
+   "result": "application too large"
+  },
+  {
+   "repository": "echo724/notion2md",
+   "result": "newer dependencies and compared calls that use them: {'notion-client': 0}"
+  },
+  {
+   "repository": "pytest-dev/pytest-xprocess",
+   "result": "0 tests pass, 51 fail"
+  },
+  {
+   "repository": "earnestt1234/seedir",
+   "result": "newer dependencies and compared calls that use them: {}"
+  },
+  {
+   "repository": "abersheeran/a2wsgi",
+   "result": "0 tests pass, 2 fail"
+  },
+  {
+   "repository": "DigitalSlideArchive/HistomicsTK",
+   "result": "application too large"
+  },
+  {
+   "repository": "matthew-brett/delocate",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "photosynthesis-team/piq",
+   "result": "application too large"
+  },
+  {
+   "repository": "mongomock/mongomock",
+   "result": "application too large"
+  },
+  {
+   "repository": "labrixdigital/cloudwatch",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "bitranox/cli_exit_tools",
+   "result": "1 tests pass, 0 fail"
+  },
+  {
+   "repository": "whwright/click-command-tree",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "tensorflow/decision-forests",
+   "result": "application too large"
+  },
+  {
+   "repository": "django-cms/djangocms-admin-style",
+   "result": "0 tests pass, 2 fail"
+  },
+  {
+   "repository": "thombashi/pingparsing",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "timesler/facenet-pytorch",
+   "result": "0 tests pass, 2 fail"
+  },
+  {
+   "repository": "kaaveland/pyarrowfs-adlgen2",
+   "result": "0 tests pass, 1 fail"
+  },
+  {
+   "repository": "mkhorasani/Streamlit-Authenticator",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "rkeiii/aws-mfa-v2",
+   "result": "0 tests pass, 1 fail"
+  },
+  {
+   "repository": "simonw/asgi-csrf",
+   "result": "only 3 calls can be recorded"
+  },
+  {
+   "repository": "jpmorganchase/py-avro-schema",
+   "result": "0 tests pass, 7 fail"
+  },
+  {
+   "repository": "tox-dev/tox-docker",
+   "result": "17 tests pass, 10 fail"
+  },
+  {
+   "repository": "hhatto/autopep8",
+   "result": "application too large"
+  },
+  {
+   "repository": "jnrbsn/python-latest-user-agents",
+   "result": "6 tests pass, 0 fail"
+  },
+  {
+   "repository": "r9y9/pyopenjtalk",
+   "result": "0 tests pass, 2 fail"
+  },
+  {
+   "repository": "pvizeli/ha-ffmpeg",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "d60/twikit",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "hagenw/sphinxcontrib-katex",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "nicknotfun/k8",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "aio-libs/aiohttp_session",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "Paradoxis/Flask-Unsign",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "pycaret/pycaret",
+   "result": "the repository has too much text"
+  },
+  {
+   "repository": "glyph/automat",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "gawel/aiocron",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "epsy/clize",
+   "result": "43 tests pass, 7 fail"
+  },
+  {
+   "repository": "bpython/curtsies",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "cmake-wheel/cmeel-console-bridge",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "aws-samples/amazon-textract-textractor",
+   "result": "too large"
+  },
+  {
+   "repository": "prestodb/presto-python-client",
+   "result": "5 tests pass, 1 fail"
+  },
+  {
+   "repository": "pixee/python-security",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "mwouts/world_bank_data",
+   "result": "4 tests pass, 36 fail"
+  },
+  {
+   "repository": "pytest-dev/pytest-cpp",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "pydot/pydot",
+   "result": "129 tests pass, 196 fail"
+  },
+  {
+   "repository": "technige/py2neo",
+   "result": "application too large"
+  },
+  {
+   "repository": "andhus/dirhash-python",
+   "result": "only 0 calls can be recorded"
+  },
+  {
+   "repository": "warner/python-spake2",
+   "result": "only 0 calls can be recorded"
+  },
+  {
+   "repository": "carsongee/pytest-pylint",
+   "result": "4 tests pass, 29 fail"
+  },
+  {
+   "repository": "miracle2k/flask-assets",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "treebeardtech/nbmake",
+   "result": "18 tests pass, 15 fail"
+  },
+  {
+   "repository": "Tblue/python-jproperties",
+   "result": "newer dependencies and compared calls that use them: {'six': 0}"
+  },
+  {
+   "repository": "astrofrog/fast-histogram",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "marshmallow-code/apispec-webframeworks",
+   "result": "only 0 calls can be recorded"
+  },
+  {
+   "repository": "savoirfairelinux/num2words",
+   "result": "application too large"
+  },
+  {
+   "repository": "yahoo/redislite",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "Quansight-Labs/accessible-pygments",
+   "result": "newer dependencies and compared calls that use them: {}"
+  },
+  {
+   "repository": "uci-ml-repo/ucimlrepo",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "etched-ai/svql",
+   "result": "gh: Not Found (HTTP 404)"
+  },
+  {
+   "repository": "zhenhuaw-me/tflite",
+   "result": "application too large"
+  },
+  {
+   "repository": "nasa/python_cmr",
+   "result": "accepted"
+  },
+  {
+   "repository": "chanzuckerberg/sqlalchemy-aurora-data-api",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "TimothyClaeys/pycose",
+   "result": "application too large"
+  },
+  {
+   "repository": "tsroten/hanzidentifier",
+   "result": "9 tests pass, 0 fail"
+  },
+  {
+   "repository": "fabiocaccamo/django-colorfield",
+   "result": "0 tests pass, 7 fail"
+  },
+  {
+   "repository": "MacHu-GWU/sqlalchemy_mate-project",
+   "result": "76 tests pass, 53 fail"
+  },
+  {
+   "repository": "docarray/docarray",
+   "result": "application too large"
+  },
+  {
+   "repository": "python-lsp/docstring-to-markdown",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "facebookresearch/fastText",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "go-macaroon-bakery/py-macaroon-bakery",
+   "result": "application too large"
+  },
+  {
+   "repository": "15five/scim2-filter-parser",
+   "result": "only 0 calls can be recorded"
+  },
+  {
+   "repository": "alpacahq/alpaca-trade-api-python",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "logchange/SecScanner2JUnit",
+   "result": "accepted"
+  },
+  {
+   "repository": "crucialfelix/django-ajax-selects",
+   "result": "0 tests pass, 8 fail"
+  },
+  {
+   "repository": "open-telemetry/opentelemetry-python",
+   "result": "the repository has too much text"
+  },
+  {
+   "repository": "bmcfee/resampy",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "mark-adams/pytest-test-groups",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "allisson/django-rest-framework-role-filters",
+   "result": "0 tests pass, 1 fail"
+  },
+  {
+   "repository": "anogowski/pytest-loop",
+   "result": "1 tests pass, 10 fail"
+  },
+  {
+   "repository": "patrsc/pydantic-string-url",
+   "result": "accepted"
+  },
+  {
+   "repository": "jaraco/jaraco.classes",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "novnc/websockify",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "jina-ai/jina",
+   "result": "too large"
+  },
+  {
+   "repository": "BiomedSciAI/causallib",
+   "result": "the repository has too much text"
+  },
+  {
+   "repository": "pyppeteer/pyppeteer",
+   "result": "application too large"
+  },
+  {
+   "repository": "requests/requests-kerberos",
+   "result": "0 tests pass, 2 fail"
+  },
+  {
+   "repository": "s4v4g3/otel-extensions-python",
+   "result": "accepted"
+  },
+  {
+   "repository": "CassioML/cassio",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "nekitdev/typing-aliases",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "regionmask/regionmask",
+   "result": "551 tests pass, 205 fail"
+  },
+  {
+   "repository": "TimSchopf/KeyphraseVectorizers",
+   "result": "0 tests pass, 1 fail"
+  },
+  {
+   "repository": "richardkiss/chia_base",
+   "result": "newer dependencies and compared calls that use them: {'chia-rs': 0, 'clvm-rs': 0}"
+  },
+  {
+   "repository": "LeeHanYeong/django-quill-editor",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "encode/httpcore",
+   "result": "application too large"
+  },
+  {
+   "repository": "backstage/markdown-inline-graphviz",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "QIN2DIM/undetected-playwright",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "jaraco/oathtool",
+   "result": "4 tests pass, 0 fail"
+  },
+  {
+   "repository": "messagebird/python-rest-api",
+   "result": "86 tests pass, 42 fail"
+  },
+  {
+   "repository": "iterative/dvc-task",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "ENOT-AutoDL/onnx2torch",
+   "result": "application too large"
+  },
+  {
+   "repository": "pacha/py-walk",
+   "result": "10 tests pass, 525 fail"
+  },
+  {
+   "repository": "nickdiego/compiledb",
+   "result": "only 6 calls can be recorded"
+  },
+  {
+   "repository": "allenday/transnetv2_pytorch",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "rsnitsch/py3createtorrent",
+   "result": "only 0 calls can be recorded"
+  },
+  {
+   "repository": "umarbutler/orjsonl",
+   "result": "5 tests pass, 0 fail"
+  },
+  {
+   "repository": "m1stadev/apple-compress",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "scipy/oldest-supported-numpy",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "ktrueda/parquet-tools",
+   "result": "application too large"
+  },
+  {
+   "repository": "bharel/mkdocs-render-swagger-plugin",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "airbytehq/airbyte-protocol",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "ofek/hatch-vcs",
+   "result": "0 tests pass, 24 fail"
+  },
+  {
+   "repository": "SupImDos/pydantic-argparse",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "sparkfish/augraphy",
+   "result": "too large"
+  },
+  {
+   "repository": "iterative/PyDrive2",
+   "result": "application too large"
+  },
+  {
+   "repository": "jaraco/keyrings.alt",
+   "result": "newer dependencies and compared calls that use them: {}"
+  },
+  {
+   "repository": "MrDogeBro/sphinx_rtd_dark_mode",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "sympy/sympy",
+   "result": "the repository has too much text"
+  },
+  {
+   "repository": "pseeth/argbind",
+   "result": "only 5 calls can be recorded"
+  },
+  {
+   "repository": "angelbroking-github/smartapi-python",
+   "result": "gh: Not Found (HTTP 404)"
+  },
+  {
+   "repository": "sphinx-doc/sphinxcontrib-websupport",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "lincolnloop/python-qrcode",
+   "result": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0x89 in position 0: invalid start byte"
+  },
+  {
+   "repository": "napari/napari-svg",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "edelooff/sqlalchemy-json",
+   "result": "6 tests pass, 0 fail"
+  },
+  {
+   "repository": "picklelo/reflex-image-zoom",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "stellarbit/aioping",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "kapicorp/kadet",
+   "result": "accepted"
+  },
+  {
+   "repository": "scrapfly/fingerprint-generator",
+   "result": "0 tests pass, 1 fail"
+  },
+  {
+   "repository": "tensorflow/probability",
+   "result": "too large"
+  },
+  {
+   "repository": "open-telemetry/opentelemetry-python-contrib",
+   "result": "the repository has too much text"
+  },
+  {
+   "repository": "hahnec/color-matcher",
+   "result": "too large"
+  },
+  {
+   "repository": "cpcloud/protoletariat",
+   "result": "24 tests pass, 18 fail"
+  },
+  {
+   "repository": "cherrypy/cherrypy",
+   "result": "application too large"
+  },
+  {
+   "repository": "hex-in/libscrc",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "Azure/azure-sdk-for-python",
+   "result": "too large"
+  },
+  {
+   "repository": "embotech/ecos",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "aio-libs/aiohttp-cors",
+   "result": "19 tests pass, 74 fail"
+  },
+  {
+   "repository": "aboutcode-org/saneyaml",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "singingwolfboy/flask-dance",
+   "result": "application too large"
+  },
+  {
+   "repository": "orm011/pgserver",
+   "result": "0 tests pass, 1 fail"
+  },
+  {
+   "repository": "openai/whisper",
+   "result": "application too large"
+  },
+  {
+   "repository": "neo4j-labs/rdflib-neo4j",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "Azure/msrestazure-for-python",
+   "result": "SyntaxError: invalid non-printable character U+FEFF (<unknown>, line 1)"
+  },
+  {
+   "repository": "HiroshiFuu/django4-inline-actions",
+   "result": "19 tests pass, 20 fail"
+  },
+  {
+   "repository": "NathanChen198/streamlit-cookies-controller",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "long2ice/fastapi-cache",
+   "result": "19 tests pass, 6 fail"
+  },
+  {
+   "repository": "python-virtualenvwrapper/virtualenvwrapper",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "mansenfranzen/autodoc_pydantic",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "tensorflow/tensorflow",
+   "result": "too large"
+  },
+  {
+   "repository": "maxrmorrison/torchcrepe",
+   "result": "too large"
+  },
+  {
+   "repository": "Vonage/vonage-python-sdk",
+   "result": "0 tests pass, 44 fail"
+  },
+  {
+   "repository": "Kanaries/kanaries-track",
+   "result": "1 tests pass, 0 fail"
+  },
+  {
+   "repository": "ei-grad/flask-shell-ipython",
+   "result": "1 tests pass, 2 fail"
+  },
+  {
+   "repository": "colcon/colcon-ros",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "whitead/skunk",
+   "result": "5 tests pass, 2 fail"
+  },
+  {
+   "repository": "django-recaptcha/django-recaptcha",
+   "result": "0 tests pass, 2 fail"
+  },
+  {
+   "repository": "adriangb/scikeras",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "spotware/openApiPy",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "iterative/morefs",
+   "result": "accepted"
+  },
+  {
+   "repository": "L0RD-ZER0/Motor-Types",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "hariharanragothaman/freeRTOS-visualizer",
+   "result": "newer dependencies and compared calls that use them: {}"
+  },
+  {
+   "repository": "davidism/flask-orjson",
+   "result": "gh: Not Found (HTTP 404)"
+  },
+  {
+   "repository": "steven-murray/hankel",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "davedoesdev/dxf",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "snyk-labs/pysnyk",
+   "result": "accepted"
+  },
+  {
+   "repository": "Azure/azure-sdk-for-python",
+   "result": "too large"
+  },
+  {
+   "repository": "dmlc/dgl",
+   "result": "the repository has too much text"
+  },
+  {
+   "repository": "actions-python/toolkit",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "scanny/python-oxmsg",
+   "result": "24 tests pass, 44 fail"
+  },
+  {
+   "repository": "VoIlAlex/rex",
+   "result": "68 tests pass, 10 fail"
+  },
+  {
+   "repository": "brentyi/jaxlie",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "diegoferigo/cmake-build-extension",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "simw/pydantic-to-pyarrow",
+   "result": "only 0 calls can be recorded"
+  },
+  {
+   "repository": "OpenTimelineIO/otio-fcp-adapter",
+   "result": "0 tests pass, 1 fail"
+  },
+  {
+   "repository": "holgern/scikit-optimize",
+   "result": "application too large"
+  },
+  {
+   "repository": "aio-libs/aioodbc",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "python-trio/unasync",
+   "result": "8 tests pass, 4 fail"
+  },
+  {
+   "repository": "aio-libs/aiohttp_jinja2",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "wjohnson/pyapacheatlas",
+   "result": "application too large"
+  },
+  {
+   "repository": "coherent-oss/pytest-black",
+   "result": "0 tests pass, 8 fail"
+  },
+  {
+   "repository": "tefra/xsdata-pydantic",
+   "result": "4 tests pass, 1 fail"
+  },
+  {
+   "repository": "iterative/telemetry-python",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "kevin1024/pytest-httpbin",
+   "result": "0 tests pass, 22 fail"
+  },
+  {
+   "repository": "Cornices/cornice",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "rq/rq-scheduler",
+   "result": "0 tests pass, 8 fail"
+  },
+  {
+   "repository": "trent-b/iterative-stratification",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "charactr-platform/vocos",
+   "result": "0 tests pass, 2 fail"
+  },
+  {
+   "repository": "click-contrib/click-plugins",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "google-research/torchsde",
+   "result": "application too large"
+  },
+  {
+   "repository": "nickstenning/honcho",
+   "result": "96 tests pass, 17 fail"
+  },
+  {
+   "repository": "Vonage/vonage-python-sdk",
+   "result": "0 tests pass, 44 fail"
+  },
+  {
+   "repository": "martsberger/django-sql-utils",
+   "result": "0 tests pass, 2 fail"
+  },
+  {
+   "repository": "shanahanjrs/xmltojson",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "datastax/graph-rag",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "xyb/robotframework-debuglibrary",
+   "result": "0 tests pass, 2 fail"
+  },
+  {
+   "repository": "killiansheriff/LovelyPlots",
+   "result": "1 tests pass, 0 fail"
+  },
+  {
+   "repository": "zksync-sdk/zksync2-python",
+   "result": "application too large"
+  },
+  {
+   "repository": "freakboy3742/pyxero",
+   "result": "only 0 calls can be recorded"
+  },
+  {
+   "repository": "ploomber/jupysql",
+   "result": "application too large"
+  },
+  {
+   "repository": "GoogleCloudPlatform/gcs-oauth2-boto-plugin",
+   "result": "0 tests pass, 1 fail"
+  },
+  {
+   "repository": "pyasn1/pyasn1-modules",
+   "result": "application too large"
+  },
+  {
+   "repository": "replit/replit-object-storage-python",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "MrThearMan/django-signal-webhooks",
+   "result": "only 0 calls can be recorded"
+  },
+  {
+   "repository": "macwinnie/python-helpers",
+   "result": "RuntimeError: baseline capture failed; refusing to continue without a fingerprint"
+  },
+  {
+   "repository": "colcon/colcon-python-setup-py",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "EntilZha/PyFunctional",
+   "result": "276 tests pass, 31 fail"
+  },
+  {
+   "repository": "cmake-wheel/cmeel-tinyxml",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "frictionlessdata/tableschema-py",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "mozilla/django-csp",
+   "result": "only 0 calls can be recorded"
+  },
+  {
+   "repository": "joblib/joblib-spark",
+   "result": "0 tests pass, 2 fail"
+  },
+  {
+   "repository": "ofw/curlify",
+   "result": "9 tests pass, 2 fail"
+  },
+  {
+   "repository": "uriyyo/fastapi-lifespan-manager",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "miguelgrinberg/flask-sock",
+   "result": "3 tests pass, 0 fail"
+  },
+  {
+   "repository": "aio-libs/aiosmtpd",
+   "result": "application too large"
+  },
+  {
+   "repository": "lovvskillz/python-discord-webhook",
+   "result": "newer dependencies and compared calls that use them: {'requests': 0}"
+  },
+  {
+   "repository": "gene1wood/cfnresponse",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "rabitt/pysox",
+   "result": "application too large"
+  },
+  {
+   "repository": "zerwes/hiyapyco",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "JohannesBuchner/imagehash",
+   "result": "10 tests pass, 37 fail"
+  },
+  {
+   "repository": "dlopes7/autodynatrace",
+   "result": "0 tests pass, 4 fail"
+  },
+  {
+   "repository": "cisco-open/sqlalchemy-rdsiam",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "hgrecco/stringparser",
+   "result": "newer dependencies and compared calls that use them: {'typing-extensions': 0}"
+  },
+  {
+   "repository": "spyoungtech/json-five",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "beancount/beangulp",
+   "result": "newer dependencies and compared calls that use them: {'click': 0, 'lxml': 0, 'petl': 0}"
+  },
+  {
+   "repository": "googleapis/python-aiplatform",
+   "result": "the repository has too much text"
+  },
+  {
+   "repository": "click-contrib/click-help-colors",
+   "result": "only 3 calls can be recorded"
+  },
+  {
+   "repository": "DerwenAI/pytextrank",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "m-birke/certifi-linux",
+   "result": "2 tests pass, 0 fail"
+  },
+  {
+   "repository": "csm10495/shadowcopy",
+   "result": "0 tests pass, 1 fail"
+  },
+  {
+   "repository": "fwilliams/point-cloud-utils",
+   "result": "too large"
+  },
+  {
+   "repository": "lan17/celery-redis-poll",
+   "result": "0 tests pass, 6 fail"
+  },
+  {
+   "repository": "svenevs/exhale",
+   "result": "application too large"
+  },
+  {
+   "repository": "miguelgrinberg/flask-migrate",
+   "result": "7 tests pass, 0 fail"
+  },
+  {
+   "repository": "Textualize/trogon",
+   "result": "7 tests pass, 0 fail"
+  },
+  {
+   "repository": "johnyf/astutils",
+   "result": "0 tests pass, 2 fail"
+  },
+  {
+   "repository": "ulodciv/httpx-ntlm",
+   "result": "0 tests pass, 17 fail"
+  },
+  {
+   "repository": "OpenTimelineIO/otio-fcpx-xml-adapter",
+   "result": "0 tests pass, 1 fail"
+  },
+  {
+   "repository": "facebookresearch/fastText",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "Kanaries/gw-dsl-parser-py",
+   "result": "0 tests pass, 1 fail"
+  },
+  {
+   "repository": "dss-extensions/OpenDSSDirect.py",
+   "result": "application too large"
+  },
+  {
+   "repository": "hgrecco/flexparser",
+   "result": "newer dependencies and compared calls that use them: {'typing-extensions': 0}"
+  },
+  {
+   "repository": "Azure/azure-sdk-for-python",
+   "result": "too large"
+  },
+  {
+   "repository": "DopplerHQ/python-sdk",
+   "result": "application too large"
+  },
+  {
+   "repository": "census-instrumentation/opencensus-python",
+   "result": "application too large"
+  },
+  {
+   "repository": "robin900/gspread-dataframe",
+   "result": "only 0 calls can be recorded"
+  },
+  {
+   "repository": "mkdocstrings/python-legacy",
+   "result": "8 tests pass, 2 fail"
+  },
+  {
+   "repository": "jbasko/pytest-random-order",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "youknowone/python-deadlib",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "mkdocs/mkdocs-click",
+   "result": "only 6 calls can be recorded"
+  },
+  {
+   "repository": "pitchblack408/pyawscron",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "bids-standard/bids-validator",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "tus/tus-py-client",
+   "result": "53 tests pass, 8 fail"
+  },
+  {
+   "repository": "pjcampi/runtime-type-checker",
+   "result": "only 2 calls can be recorded"
+  },
+  {
+   "repository": "holoviz/pyviz_comms",
+   "result": "0 tests pass, 1 fail"
+  },
+  {
+   "repository": "brack3t/django-braces",
+   "result": "only 1 calls can be recorded"
+  },
+  {
+   "repository": "jorgebastida/awslogs",
+   "result": "0 tests pass, 2 fail"
+  },
+  {
+   "repository": "Labelbox/labelbox-python",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "matthew-brett/transforms3d",
+   "result": "application too large"
+  },
+  {
+   "repository": "iscc/fastcdc-py",
+   "result": "RuntimeError: baseline capture failed; refusing to continue without a fingerprint"
+  },
+  {
+   "repository": "repo-helper/hatch-requirements-txt",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "matteomattei/PySquashfsImage",
+   "result": "0 tests pass, 7 fail"
+  },
+  {
+   "repository": "bhch/async-stripe",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "MichelML/django-fernet-fields",
+   "result": "0 tests pass, 1 fail"
+  },
+  {
+   "repository": "dask/partd",
+   "result": "accepted"
+  },
+  {
+   "repository": "nttcslab-sp/kaldiio",
+   "result": "accepted"
+  },
+  {
+   "repository": "tvst/st-annotated-text",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "ghandic/jsf",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "nkouevda/pdiff",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "ssine/pptx2md",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "fizista/django-password-validators",
+   "result": "0 tests pass, 7 fail"
+  },
+  {
+   "repository": "colcon/colcon-recursive-crawl",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "waylan/pyyaml-env-tag",
+   "result": "only 0 calls can be recorded"
+  },
+  {
+   "repository": "Alonreznik/dynamodb-json",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "marshmallow-code/marshmallow-oneofschema",
+   "result": "only 0 calls can be recorded"
+  },
+  {
+   "repository": "Textualize/textual-plotext",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "rasjani/pylint_junit",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "dirkjanm/ldapdomaindump",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "datastax/graph-rag",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "rveachkc/pymsteams",
+   "result": "5 tests pass, 4 fail"
+  },
+  {
+   "repository": "justquick/django-activity-stream",
+   "result": "0 tests pass, 10 fail"
+  },
+  {
+   "repository": "c4deszes/ldfparser",
+   "result": "RuntimeError: baseline capture failed; refusing to continue without a fingerprint"
+  },
+  {
+   "repository": "mgedmin/imgdiff",
+   "result": "5 tests pass, 9 fail"
+  },
+  {
+   "repository": "ENOT-AutoDL/onnx2torch",
+   "result": "application too large"
+  },
+  {
+   "repository": "kamo-naoyuki/torch_complex",
+   "result": "gh: Not Found (HTTP 404)"
+  },
+  {
+   "repository": "ovh/python-ovh",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "MaartenGr/KeyBERT",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "pytest-dev/pytest-metadata",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "hashberg-io/bases",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "ppinard/matplotlib-scalebar",
+   "result": "0 tests pass, 2 fail"
+  },
+  {
+   "repository": "helmut-hoffer-von-ankershoffen/brave-search-python-client",
+   "result": "application too large"
+  },
+  {
+   "repository": "nats-io/nkeys.py",
+   "result": "only 1 calls can be recorded"
+  },
+  {
+   "repository": "RobertCraigie/prisma-client-py",
+   "result": "application too large"
+  },
+  {
+   "repository": "facebookresearch/nevergrad",
+   "result": "application too large"
+  },
+  {
+   "repository": "mnot/http_sfv",
+   "result": "0 tests pass, 0 fail"
+  },
+  {
+   "repository": "lextudio/pysmi",
+   "result": "application too large"
+  },
+  {
+   "repository": "Azure/azure-sdk-for-python",
+   "result": "too large"
+  },
+  {
+   "repository": "dss-extensions/dss_python_backend",
+   "result": "need Python code and tests at the top of the repository"
+  },
+  {
+   "repository": "jxx123/simglucose",
+   "result": "0 tests pass, 12 fail"
+  },
+  {
+   "repository": "fate0/pychrome",
+   "result": "too few runtime dependencies"
+  },
+  {
+   "repository": "tweag/FawltyDeps",
+   "result": "application too large"
+  },
+  {
+   "repository": "patrickvonplaten/controlnet_aux",
+   "result": "application too large"
+  },
+  {
+   "repository": "executablebooks/jupyter-cache",
+   "result": "17 tests pass, 16 fail"
+  },
+  {
+   "repository": "inyutin/aiohttp_retry",
+   "result": "accepted"
+  }
+ ]
+}

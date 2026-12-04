@@ -1,0 +1,30 @@
+{
+ "repository": "dask/partd",
+ "project": "dask-partd-e832b65",
+ "source": "https://github.com/dask/partd/tree/e832b655606342dc742ec1c564b07abf1ad58383",
+ "as_of": "2024-07-15",
+ "tests": 27,
+ "calls": 18,
+ "dependencies": {
+  "toolz": 52
+ },
+ "status": "",
+ "seconds": 22,
+ "upgrades": [
+  {
+   "project": "dask-partd-e832b65",
+   "dependency": "toolz",
+   "module": "tlz",
+   "from_version": "0.12.1",
+   "to_version": "1.2.0",
+   "outcome": "safe",
+   "tests_before": 27,
+   "tests_after": 27,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796373617.248687,
+   "together": {}
+  }
+ ]
+}

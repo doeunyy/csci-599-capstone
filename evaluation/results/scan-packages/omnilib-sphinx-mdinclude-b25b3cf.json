@@ -1,0 +1,93 @@
+{
+ "repository": "omnilib/sphinx-mdinclude",
+ "project": "omnilib-sphinx-mdinclude-b25b3cf",
+ "source": "https://github.com/omnilib/sphinx-mdinclude/tree/b25b3cf8653c275453dd2fd9c5494e48c80e40cd",
+ "as_of": "2025-02-03",
+ "tests": 74,
+ "calls": 72,
+ "dependencies": {
+  "docutils": 4,
+  "mistune": 75,
+  "pygments": 0,
+  "sphinx": 0
+ },
+ "status": "",
+ "seconds": 62,
+ "upgrades": [
+  {
+   "project": "omnilib-sphinx-mdinclude-b25b3cf",
+   "dependency": "mistune",
+   "module": "mistune",
+   "from_version": "3.1.1",
+   "to_version": "3.4.0",
+   "outcome": "breaks tests",
+   "tests_before": 74,
+   "tests_after": 73,
+   "changes": [
+    {
+     "id": "81f39a9f0b9a",
+     "signature": "text_changed",
+     "field": "",
+     "text": "Text changes",
+     "example": {
+      "case": "convert #23",
+      "before": ".. role:: raw-html-md(raw)\n   :format: html\n\n\nthis is :raw-html-md:`<s>html</s>`.\n",
+      "after": ".. role:: raw-html-md(raw)\n   :format: html\n\n\nthis is :raw-html-md:`<s>`html</s>.\n"
+     },
+     "differences": [
+      "cc1924d69348e409bcf286725608432eac43dcf887776585b0a4227ea728648a"
+     ]
+    }
+   ],
+   "last_same": "3.3.4",
+   "first_different": "3.4.0",
+   "checked_at": 1796374317.1539578,
+   "together": {}
+  },
+  {
+   "project": "omnilib-sphinx-mdinclude-b25b3cf",
+   "dependency": "pygments",
+   "module": "pygments",
+   "from_version": "2.19.1",
+   "to_version": "2.21.0",
+   "outcome": "tests pass, not used by any compared call",
+   "tests_before": 74,
+   "tests_after": 74,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796374322.881535,
+   "together": {}
+  },
+  {
+   "project": "omnilib-sphinx-mdinclude-b25b3cf",
+   "dependency": "sphinx",
+   "module": "sphinx",
+   "from_version": "8.1.3",
+   "to_version": "9.1.1",
+   "outcome": "tests pass, not used by any compared call",
+   "tests_before": 74,
+   "tests_after": 74,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796374329.42719,
+   "together": {}
+  },
+  {
+   "project": "omnilib-sphinx-mdinclude-b25b3cf",
+   "dependency": "docutils",
+   "module": "docutils",
+   "from_version": "0.21.2",
+   "to_version": "0.23.1",
+   "outcome": "safe",
+   "tests_before": 74,
+   "tests_after": 74,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796374290.6737862,
+   "together": {}
+  }
+ ]
+}

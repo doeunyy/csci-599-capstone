@@ -1,0 +1,62 @@
+{
+ "repository": "maykinmedia/drf-jsonschema-serializer",
+ "project": "maykinmedia-drf-jsonschema-serializer-bcd153c",
+ "source": "https://github.com/maykinmedia/drf-jsonschema-serializer/tree/bcd153ca8243766a43b842546ca9e3e1704e5716",
+ "as_of": "2025-05-14",
+ "tests": 837,
+ "calls": 13,
+ "dependencies": {
+  "django": 71,
+  "djangorestframework": 128,
+  "jsonschema": 126
+ },
+ "status": "",
+ "seconds": 76,
+ "upgrades": [
+  {
+   "project": "maykinmedia-drf-jsonschema-serializer-bcd153c",
+   "dependency": "django",
+   "module": "django",
+   "from_version": "5.2.1",
+   "to_version": "6.1.4",
+   "outcome": "safe",
+   "tests_before": 837,
+   "tests_after": 837,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796373384.422129,
+   "together": {}
+  },
+  {
+   "project": "maykinmedia-drf-jsonschema-serializer-bcd153c",
+   "dependency": "djangorestframework",
+   "module": "rest_framework",
+   "from_version": "3.16.0",
+   "to_version": "3.18.3",
+   "outcome": "safe",
+   "tests_before": 837,
+   "tests_after": 837,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796373400.7699358,
+   "together": {}
+  },
+  {
+   "project": "maykinmedia-drf-jsonschema-serializer-bcd153c",
+   "dependency": "jsonschema",
+   "module": "jsonschema",
+   "from_version": "4.23.0",
+   "to_version": "4.26.0",
+   "outcome": "safe",
+   "tests_before": 837,
+   "tests_after": 837,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796373419.1444,
+   "together": {}
+  }
+ ]
+}

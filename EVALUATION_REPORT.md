@@ -61,6 +61,30 @@ We checked before building one (2026-12-03, no model calls). All patches from ea
 
 We looked at why the hidden tests of the 39 fail. Most check error codes or messages that Pydantic 2 changed. The NumPy ones use names the library removed, and a few read attributes such as `FieldInfo.required`. None of the failures we read was an input the verifier lacked, so we did not build the agent. Instead the reviewer can now make error details binding. In one trial on `pydantic_10_weather` the agent reduced the changed kinds from 9 to 1 in four more attempts, and 4 instead of 3 of 8 hidden tests passed.
 
+## Upgrade scan of real projects
+
+**Question.** When a real project upgrades one dependency and all its tests pass, how often does its behavior change anyway? No model is involved. Rules, amendments and selection: [evaluation/SCAN.md](evaluation/SCAN.md). 2026-12-03 and 2026-12-04.
+
+| | Round 1: GitHub repositories | Round 2: packages from PyPI |
+|---|---|---|
+| Projects | 10 | 25 |
+| Upgrades checked | 33 | 118 |
+| Tests break | 0 | 4 |
+| Tests pass, but no compared call uses the package | 24 | 78 |
+| Tests pass, and compared calls use the package | 9 | 36 |
+| ... of these, reported as a silent change | 0 | 1 |
+| ... of these, a change that matters to a caller | **0** | **0** |
+
+**Silent changes were rare here.** The one report, `pydantic-string-url`, is cosmetic: an object's class is now named `HttpUrl` instead of `Url`. With 0 of 45, the true rate in projects like these is probably below about 7%. Round 5 therefore shows what TraceLock does when a silent change happens, not how often one happens.
+
+**Passing tests often say nothing about an upgrade.** For 102 of 151 upgrades, no compared call used the upgraded package.
+
+**Defects the scan revealed, all fixed:**
+
+- 43 of 43 upgrades first came out as safe, because the scanner did not check whether the package was used.
+- Functions imported into the package's own namespace and method calls were not recorded.
+- One false alarm: a set was printed in a different order (`python_cmr`). The first result of round 2 is kept in `evaluation/results/scan-packages-first`.
+
 ## Round 4: a second library, NumPy 1.26.4 to 2.4.0
 
 **Setup.** Rules written before the applications existed: [evaluation/NUMPY.md](evaluation/NUMPY.md). Agent version `5e6076402625`, 2026-12-03, 44 runs, $0.62. Raw data: `evaluation/results/eval-numpy`.

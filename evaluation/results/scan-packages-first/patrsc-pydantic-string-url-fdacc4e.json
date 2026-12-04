@@ -1,0 +1,77 @@
+{
+ "repository": "patrsc/pydantic-string-url",
+ "project": "patrsc-pydantic-string-url-fdacc4e",
+ "source": "https://github.com/patrsc/pydantic-string-url/tree/fdacc4e9a74f267c5f445bffc33ff748ec8f67e5",
+ "as_of": "2024-10-25",
+ "tests": 14,
+ "calls": 20,
+ "dependencies": {
+  "pydantic": 41
+ },
+ "status": "",
+ "seconds": 90,
+ "upgrades": [
+  {
+   "project": "patrsc-pydantic-string-url-fdacc4e",
+   "dependency": "pydantic",
+   "module": "pydantic",
+   "from_version": "2.9.2",
+   "to_version": "2.14.4",
+   "outcome": "changes behavior silently",
+   "tests_before": 14,
+   "tests_after": 14,
+   "changes": [
+    {
+     "id": "6f376d6df58e",
+     "signature": "text_changed",
+     "field": "__type__",
+     "text": "Text changes",
+     "example": {
+      "case": "HttpUrl #0",
+      "before": "Url",
+      "after": "HttpUrl"
+     },
+     "differences": [
+      "e3733dd15f78703d13d7390978886cea20d298758e6e23ce40b8857be957a76f",
+      "223e5e0c8afc10af886518e275feb673d4c9ae0581ececd5c5959b55168c46de",
+      "c94bd2675aa2dda5aa90b625eae7536547b502fbd3bb218c2de9e4a31ec279dc",
+      "bd0fd22ceef42d0c65e59d0bdd245f4575fd282dc7b51dd0081e246571c8ee88",
+      "9faa64ffc030094f47f0251637c7b8195e9aa5a513463c28cd6d8b5941d070cb",
+      "3823b5cab967402605d98533ecd72c91a07c60c28c186a40b83e3c624fd7c3e6",
+      "a86b3f6f8c4b6d3e040789d3ff686ba4653d89e8c969d30d82da11611763c466",
+      "787eaa89413b55eef08c44bf60b0134a19d1ec11c3e53b370c1a52ef24b5cf4f",
+      "30b379cb6ddccf8a3a58e36c20105b57504e4ded359298fd987dd9902eb66c7c",
+      "3d4d28851ed45bb28fa2a73793cde1f3514986175eba0169d4065cf04c1d7055"
+     ]
+    },
+    {
+     "id": "537e29be37e8",
+     "signature": "text_changed",
+     "field": "url",
+     "text": "Text changes",
+     "example": {
+      "case": "HttpUrl #0",
+      "before": "Url('http://www.example.com/')",
+      "after": "HttpUrl('http://www.example.com/')"
+     },
+     "differences": [
+      "d1cde681672ef6f292c1d3518ba8c37aa0593b69a005bda7bef7881e47a33ff1",
+      "1c42660b4060647175aa755abfa5b07fca732c572094af65ab9a5d6bc1057ee1",
+      "0d09892b4fe4811cfce25d52675b24e25db95001353b612e04ff89c9c27e1c91",
+      "65e79c4ea9c0dbc7a5745c27a181d1053bc84482420986cad5cef57a12c737c0",
+      "cc0ac9b9638ce29b62b2d0f813f7ca7aff6c8b4227df9947e293699cc3508e59",
+      "2a9602071e59867ed082673a84a3eaa39a6cdb05684bd694e9f50c156eb98304",
+      "d07d8a567f60e47c49f83ba88219eee10ef81752d95b8af678f18a75d30855fb",
+      "e004b7ab9bf6e8380f908cdb6d82de5257194cd7ffffb7c4be0b9d75a36c4f16",
+      "9a2eb7953a65583e14d765780f0ecc66129bdfa656c20747ed8bfc24d7d04033",
+      "7da60bf5c8794767ca5711a54dad9d1113be9a01f4f8a8d39cef942e6f064677"
+     ]
+    }
+   ],
+   "last_same": "",
+   "first_different": "2.10.0",
+   "checked_at": 1796373593.335629,
+   "together": {}
+  }
+ ]
+}

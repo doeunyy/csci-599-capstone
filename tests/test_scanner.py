@@ -67,3 +67,13 @@ def test_upgrades_that_only_work_together_are_found(scan, monkeypatch):
         "passed": 1 if env.get("dependency") == "loud" and env["version"] >= "1.2" and "fine==1.2" not in env["extra"] else 3})
     scan.scan("shop")
     assert {u["dependency"]: u["together"] for u in scan.results("shop")} == {"quiet": {}, "loud": {"fine": "1.2"}, "fine": {}, "unused": {}}
+
+
+def test_packages_that_only_tests_need_can_be_the_missing_companion(scan, tmp_path, monkeypatch):
+    (tmp_path / "shop" / "fixture.json").write_text(json.dumps({"name": "shop", "environment": {"requirements": ["test_helper[x]>=1", "loud"]}}))
+    before = scanner.sandbox.installed({})
+    monkeypatch.setattr(scanner.sandbox, "installed", lambda env: {**before, "test-helper": {"version": "1.0", "modules": []}})
+    monkeypatch.setattr(scanner.sandbox, "run_tests", lambda env, files: {
+        "passed": 1 if env.get("dependency") == "loud" and env["version"] >= "1.2" and "test-helper==1.2" not in env["extra"] else 3})
+    scan.scan("shop")
+    assert next(u for u in scan.results("shop") if u["dependency"] == "loud")["together"] == {"test-helper": "1.2"}

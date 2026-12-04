@@ -3,6 +3,7 @@
 Every newer release is installed in a sandbox. Then the project's tests run and its recorded behavior is compared.
 """
 import json
+import re
 import threading
 import time
 from pathlib import Path
@@ -168,25 +169,37 @@ class Scanner:
                 self._status(project, f"{name}: {exc}"[:200])
             self.store(project, name, (package.get("modules") or [name])[0], package["version"], newer[-1], outcome, original.passing, after, blocking, **row)
         if new:
-            self._find_companions(project, check)
+            self._find_companions(project, original)
 
-    def _find_companions(self, project: str, check) -> None:
-        """Some upgrades only work together with others. Find the smallest set of safe upgrades that makes one safe."""
+    def _find_companions(self, project: str, original: Original) -> None:
+        """Some upgrades only work together with others, often because packages were built for each other.
+
+        Find the smallest set of other upgrades that makes one safe.
+        """
         found = self.results(project)
-        safe = {u["dependency"]: u["to_version"] for u in found if u["outcome"] == SAFE}
-        for u in found:
-            if u["outcome"] not in (BREAKS, SILENT) or u["together"] or not safe:
-                continue
+        risky = {u["dependency"]: u for u in found if u["outcome"] in (BREAKS, SILENT)}
+        open_ones = [u for u in risky.values() if not u["together"]]
+        if not open_ones:
+            return
+        declared = {re.sub(r"[-_.]+", "-", re.match(r"[\w.-]+", r)[0]).lower() for r in original.spec.get("environment", {}).get("requirements", [])}
+        others = {u["dependency"]: u["to_version"] for u in found if u["dependency"] not in risky}
+        for name in sorted((declared - others.keys() - risky.keys()) & original.packages.keys()):  # packages that only the tests need
+            if newer := between(releases(name, original.python), original.packages[name]["version"], "99999"):
+                others[name] = newer[-1]
+        for u in open_ones:
             self._status(project, f"trying {u['dependency']} together with others")
-            try:
-                if check(u["dependency"], u["to_version"], safe)[0] != SAFE:
-                    continue
-                needed = dict(safe)
-                for name in safe:
-                    fewer = {n: v for n, v in needed.items() if n != name}
-                    if check(u["dependency"], u["to_version"], fewer)[0] == SAFE:
-                        needed = fewer
-            except RuntimeError:  # these versions cannot be installed together
+
+            def works(together: dict[str, str], u: dict = u) -> bool:
+                try:
+                    return original.check(u["dependency"], u["to_version"], together)[0] == SAFE
+                except RuntimeError:  # these versions cannot be installed together
+                    return False
+
+            if not others or not works(others):
                 continue
+            needed = dict(others)
+            for name in others:
+                if works(fewer := {n: v for n, v in needed.items() if n != name}):
+                    needed = fewer
             with connect(self.db_path) as db:
                 db.execute("UPDATE upgrades SET together=? WHERE project=? AND dependency=?", (json.dumps(needed), project, u["dependency"]))

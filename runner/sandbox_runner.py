@@ -65,6 +65,7 @@ def _run(env: dict, task: dict) -> subprocess.CompletedProcess:
         "--network", "none", "--read-only", "--tmpfs", "/tmp:size=64m,mode=1777", "--tmpfs", "/work:size=64m,mode=1777",
         "--user", "65534:65534", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
         "--memory", "512m", "--cpus", "1", "--pids-limit", "128",
+        "-e", "PYTHONHASHSEED=0",  # sets keep their order between runs
         "-e", "PYTHONDONTWRITEBYTECODE=1", "-e", "PYTHONPATH=/work/src:/work", tag,
     ]
     try:
