@@ -125,3 +125,17 @@ def test_changes_are_named_for_the_reviewer():
     failure["signature"] = signature(failure)
     assert field(failure) == "href" and describe(failure["signature"]) == "Worked before, now fails: ValidationError (string_type)"
     assert len(group([failure, {**failure, "case": "b"}])[0]["differences"]) == 2
+
+
+def test_a_run_without_model_credit_can_continue_later(run, monkeypatch):
+    working = graph.llm.generate, graph.llm.use_tools
+
+    def no_credit(*_):
+        raise graph.llm.ModelUnavailable("no credit")
+
+    monkeypatch.setattr(graph.llm, "generate", no_credit)
+    monkeypatch.setattr(graph.llm, "use_tools", no_credit)
+    assert run() == "needs_review"  # the reviewer sees what the bare upgrade changes
+    monkeypatch.setattr(graph.llm, "generate", working[0])
+    monkeypatch.setattr(graph.llm, "use_tools", working[1])
+    assert run(command=back(instruction="keep totals as numbers")) == "awaiting_approval"

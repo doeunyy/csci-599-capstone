@@ -160,7 +160,11 @@ def check_pulls(name: str):
 
 @app.post("/projects/{name}/pulls/watch", dependencies=[Depends(reviewer)])
 def watch_pulls(name: str, on: bool = Form(False)):
-    service.pulls.set_watch(service.repository(name), name, HOUR_S if on else 0)
+    repository = service.repository(name)
+    service.pulls.set_watch(repository, name, HOUR_S if on else 0)
+    if on:
+        threading.Thread(target=service.pulls.check_all, args=(repository, name, True), daemon=True).start()
+        time.sleep(0.5)
     return RedirectResponse(f"/projects/{name}", 303)
 
 

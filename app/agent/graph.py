@@ -224,7 +224,10 @@ class Migration:
                 return {"error": str(exc)}
 
         prompt = json.dumps({"migration": self.spec, "files": sorted(read_files(self.workspace)), "user_notes": self.notes})
-        usages = llm.use_tools(INSPECT, prompt, TOOLS, handle, MAX_TOOL_CALLS)
+        try:
+            usages = llm.use_tools(INSPECT, prompt, TOOLS, handle, MAX_TOOL_CALLS)
+        except llm.ModelUnavailable:  # the plan step reports it; without documents, reading is tried again after a review
+            return {"tokens": state["tokens"]}
         tokens = sum(u["input_tokens"] + u["output_tokens"] for u in usages)
         self.trace("inspected", usage=usages)
         return {"documents": documents, "tokens": tokens}
@@ -260,7 +263,7 @@ class Migration:
             "adaptable_tests": [p for p in files if is_test(p)] if "test_output" in state["evidence"] else [],
             "limits_per_attempt": {"files": MAX_FILES, "bytes": MAX_BYTES},
             "files": files,
-            "documents": state["documents"],
+            "documents": state.get("documents", {}),
             "user_notes": self.notes,
             "reviewer_instructions": state["instructions"],
             "lessons_from_past_migrations": [

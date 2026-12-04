@@ -15,7 +15,7 @@ THINKING = types.ThinkingConfig(thinking_level="low")
 
 
 class ModelUnavailable(Exception):
-    """The model API kept failing after several retries."""
+    """The model API kept failing after several retries, or the account has no credit."""
 
 
 def _request(contents, config):
@@ -25,6 +25,8 @@ def _request(contents, config):
         try:
             resp = client.models.generate_content(model=MODEL, contents=contents, config=config)
         except (errors.APIError, httpx2.TransportError) as exc:
+            if getattr(exc, "code", 503) == 402:
+                raise ModelUnavailable("The model account has no credit left. Add credit, then send the patch back to the agent.") from exc
             if getattr(exc, "code", 503) not in (429, 500, 502, 503, 504):
                 raise
             if attempt == 3:
