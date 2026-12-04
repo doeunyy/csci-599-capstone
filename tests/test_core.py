@@ -74,6 +74,7 @@ def test_variants_are_deterministic_and_keep_recorded_cases():
     corpus = [{"id": "a", "call": "m:f", "args": [{"n": 2, "when": "2026-01-01T00:00:00"}]}]
     cases = expand(corpus)
     assert cases[0] == corpus[0] and cases == expand(corpus)
+    assert [{"n": 102, "when": "2026-01-01T00:00:00"}] in [c["args"] for c in cases]  # an ordinary value, not only extreme ones
     assert [{"n": -2.5, "when": "2026-01-01T00:00:00"}] in [c["args"] for c in cases]
     assert [{"when": "2026-01-01T00:00:00"}] in [c["args"] for c in cases]
 

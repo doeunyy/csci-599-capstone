@@ -20,7 +20,7 @@ def _alternatives(value) -> list:
     if value is None or isinstance(value, bool):
         return []
     if isinstance(value, int):
-        return [str(value), value + 0.5, -(value + 0.5), value * 1000]
+        return [value + 100, str(value), value + 0.5, -(value + 0.5), value * 1000]  # an ordinary value first: reviewers see it as the example
     if isinstance(value, float):
         return [str(value), int(value)]
     if isinstance(value, str):

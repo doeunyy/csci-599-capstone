@@ -56,7 +56,7 @@ Only features a user would miss. Each came from a gap found while testing.
 | 1 | Any package from PyPI | done |
 | 2 | Upgrade scanner: safe, breaks tests, changes silently. Finds the release that changed and upgrades that only work together. Daily scans | done |
 | 3 | Recorder for real calls, with personal data replaced | done |
-| 4 | GitHub pull request with a behavior report | done, live test needs a token |
+| 4 | GitHub pull request with a behavior report | done, tested on a real repository (`doeunyy/tracelock-demo-photos` pull request 1) |
 | 5 | Challenger agent | dropped after a test showed no benefit. Replaced by binding error details |
 
 Cut order if behind: 5 (keep only the grouping), the number of NumPy apps in 4, 3. Never cut 6.

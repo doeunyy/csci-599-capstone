@@ -36,7 +36,7 @@ def report(spec: dict, events: list[dict], tests_changed: list[str]) -> str:
     if accepted:
         lines += ["**Accepted by the reviewer:**", *(f"- {_plain(t)}" + (f" (field {_plain(f)})" if f else "") for t, f in accepted), ""]
     if last.get("warnings"):
-        lines += [f"Invalid inputs fail differently in {len(last['warnings'])} ways. Check code that reads error details.", ""]
+        lines += [f"Invalid inputs that fail differently: {len(last['warnings'])}. Check code that reads error details.", ""]
     if baseline["not_observed"]:
         lines += [f"Not compared, because nothing calls them: {', '.join(_plain(n) for n in baseline['not_observed'][:12])}.", ""]
     if tests_changed:
