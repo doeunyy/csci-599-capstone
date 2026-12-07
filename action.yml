@@ -1,0 +1,17 @@
+name: TraceLock upgrade check
+description: Does this pull request's dependency upgrade change behavior that the tests do not check? Needs no model and no secrets.
+inputs:
+  base:
+    description: Revision to compare with. The default is the target of the pull request.
+    default: ${{ github.event.pull_request.base.sha }}
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      # Starts in the action's own folder, so that Python never imports a package of the repository being checked.
+      working-directory: ${{ github.action_path }}
+      env:
+        BASE: ${{ inputs.base }}
+      run: |
+        git -C "$GITHUB_WORKSPACE" fetch --no-tags --depth=1 origin "$BASE"
+        pipx run uv run --frozen --no-dev python -m app.check "$GITHUB_WORKSPACE" --base "$BASE"

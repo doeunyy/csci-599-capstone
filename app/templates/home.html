@@ -1,14 +1,28 @@
 {% extends "base.html" %}
 {% block body %}
+{% if repositories %}<h1>Your repositories</h1>
+<div class="scroll"><table><tr><th>Project</th><th>Upgrades that change behavior</th><th>Known vulnerabilities</th><th>Checked</th></tr>
+{% for p in repositories %}<tr><td><a href="/projects/{{ p.name }}">{{ p.name }}</a></td><td>{% if p.risky %}<span class="bad">{{ p.risky|join(", ") }}</span>{% elif p.watch.checked_at %}<span class="good">None</span>{% else %}<span class="muted">Not scanned</span>{% endif %}</td>
+<td>{% if p.vulnerable %}<span class="bad">{{ p.vulnerable|join(", ") }}</span>{% elif p.watch.checked_at %}<span class="good">None</span>{% endif %}</td>
+<td class="muted">{{ p.watch.status or ({"created_at": p.watch.checked_at}|started if p.watch.checked_at else "") }}{% if p.watch.every_s %} · daily{% endif %}</td></tr>{% endfor %}</table></div>{% endif %}
 <h1>New migration</h1>
-<div class="scroll"><table>
-<tr><th>Project</th><th>Dependency</th><th>Upgrade</th><th></th></tr>
-{% for p in projects %}<tr><td>{{ p.name }}</td><td>{{ p.dependency }}</td><td>{{ p.from_version }} → {{ p.to_version }}</td>
-<td>{% if p.migratable %}<form method="post" action="/runs"><input type="hidden" name="project" value="{{ p.name }}"><input name="notes" maxlength="1000" placeholder="Notes (optional)" aria-label="Notes for {{ p.name }}"> <button>Start migration</button></form>{% else %}<span class="good">Upgraded</span>{% endif %}</td></tr>{% endfor %}
-</table></div>
-<h2>History</h2>
+<form method="post" action="/runs" class="row">
+<label class="grow">Project<select name="project" required>
+{% for title, kind in (("Your repositories", "source"), ("Example applications", "example"), ("Prompt-injection tests", "attack")) %}<optgroup label="{{ title }}">
+{% for p in projects %}{% if (kind == "source" and p.source) or (kind == "attack" and p.name.startswith("attack_")) or (kind == "example" and not p.source and not p.name.startswith("attack_")) %}<option value="{{ p.name }}">{{ p.name }}: {{ p.dependency }} {{ p.from_version }} → {{ p.to_version }}</option>{% endif %}{% endfor %}</optgroup>{% endfor %}
+</select></label>
+<label class="grow">Notes for the agent (optional)<input name="notes" maxlength="1000"></label>
+<button class="primary">Start migration</button>
+</form>
+<h2>Migrations</h2>
 {% if runs %}<div class="scroll"><table>
-<tr><th>Run</th><th>Project</th><th>Status</th></tr>
-{% for r in runs %}<tr><td><a href="/runs/{{ r.id }}">{{ r.id }}</a></td><td>{{ r.project }}</td><td>{{ r.status.replace("_", " ") }}</td></tr>{% endfor %}
+<tr><th>Project</th><th>Status</th><th>Started</th></tr>
+{% for r in runs %}<tr><td><a href="/runs/{{ r.id }}">{{ r.project }}</a></td><td>{% include "status.html" %}</td><td class="muted">{{ r|started }}</td></tr>{% endfor %}
 </table></div>{% else %}<p class="muted">No migrations yet.</p>{% endif %}
+<h2>Add a GitHub repository</h2>
+<form method="post" action="/projects" class="row">
+<label class="grow">Address<input name="url" required placeholder="https://github.com/owner/repository"></label>
+<label>Commit or tag (optional)<input name="ref"></label>
+<button>Add</button></form>
+<p class="muted">Public repositories with Python code and tests.</p>
 {% endblock %}

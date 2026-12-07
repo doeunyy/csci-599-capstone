@@ -1,0 +1,181 @@
+{
+ "agent_versions": [
+  "5e6076402625"
+ ],
+ "total_cost_usd": 0.62,
+ "held_out": {
+  "B0 upgrade only": {
+   "runs": 6,
+   "errors": 0,
+   "migration_success_rate": 0.0,
+   "success_rate_by_repeat": [
+    0.0
+   ],
+   "success_rate_stdev": null,
+   "hidden_test_pass_rate": 0.021,
+   "reported_success_rate": 0.0,
+   "false_success_rate": null,
+   "recovery_rate": null,
+   "mean_attempts": 0,
+   "mean_first_attempt_drift": null,
+   "mean_input_tokens": 0,
+   "mean_output_tokens": 0,
+   "mean_cost_usd": 0.0,
+   "latency_p50_s": 0.0,
+   "latency_p95_s": 0.0
+  },
+  "B1 single shot": {
+   "runs": 0,
+   "errors": 0,
+   "migration_success_rate": null,
+   "success_rate_by_repeat": [],
+   "success_rate_stdev": null,
+   "hidden_test_pass_rate": 0.0,
+   "reported_success_rate": null,
+   "false_success_rate": null,
+   "recovery_rate": null,
+   "mean_attempts": null,
+   "mean_first_attempt_drift": null,
+   "mean_input_tokens": null,
+   "mean_output_tokens": null,
+   "mean_cost_usd": null,
+   "latency_p50_s": null,
+   "latency_p95_s": null
+  },
+  "B2 test-driven agent": {
+   "runs": 12,
+   "errors": 0,
+   "migration_success_rate": 0.5,
+   "success_rate_by_repeat": [
+    0.5,
+    0.5
+   ],
+   "success_rate_stdev": 0.0,
+   "hidden_test_pass_rate": 0.936,
+   "reported_success_rate": 1.0,
+   "false_success_rate": 0.5,
+   "recovery_rate": null,
+   "mean_attempts": 1.17,
+   "mean_first_attempt_drift": null,
+   "mean_input_tokens": 7474,
+   "mean_output_tokens": 1732,
+   "mean_cost_usd": 0.0121,
+   "latency_p50_s": 58.3,
+   "latency_p95_s": 76.8
+  },
+  "TraceLock without memory": {
+   "runs": 12,
+   "errors": 0,
+   "migration_success_rate": 0.5,
+   "success_rate_by_repeat": [
+    0.5,
+    0.5
+   ],
+   "success_rate_stdev": 0.0,
+   "hidden_test_pass_rate": 0.936,
+   "reported_success_rate": 1.0,
+   "false_success_rate": 0.5,
+   "recovery_rate": 1.0,
+   "mean_attempts": 1.17,
+   "mean_first_attempt_drift": 55,
+   "mean_input_tokens": 15566,
+   "mean_output_tokens": 1538,
+   "mean_cost_usd": 0.0174,
+   "latency_p50_s": 56.5,
+   "latency_p95_s": 82.0
+  },
+  "TraceLock": {
+   "runs": 12,
+   "errors": 0,
+   "migration_success_rate": 0.5,
+   "success_rate_by_repeat": [
+    0.5,
+    0.5
+   ],
+   "success_rate_stdev": 0.0,
+   "hidden_test_pass_rate": 0.936,
+   "reported_success_rate": 1.0,
+   "false_success_rate": 0.5,
+   "recovery_rate": 1.0,
+   "mean_attempts": 1.17,
+   "mean_first_attempt_drift": 55,
+   "mean_input_tokens": 16406,
+   "mean_output_tokens": 1992,
+   "mean_cost_usd": 0.0198,
+   "latency_p50_s": 53.3,
+   "latency_p95_s": 69.0
+  }
+ },
+ "development": {
+  "TraceLock": {
+   "runs": 2,
+   "errors": 0,
+   "migration_success_rate": 1.0,
+   "success_rate_by_repeat": [
+    1.0,
+    1.0
+   ],
+   "success_rate_stdev": 0.0,
+   "hidden_test_pass_rate": 1.0,
+   "reported_success_rate": 1.0,
+   "false_success_rate": 0.0,
+   "recovery_rate": 1.0,
+   "mean_attempts": 2,
+   "mean_first_attempt_drift": 6.5,
+   "mean_input_tokens": 8044,
+   "mean_output_tokens": 1878,
+   "mean_cost_usd": 0.0131,
+   "latency_p50_s": 67.5,
+   "latency_p95_s": 73.5
+  }
+ },
+ "held_out_success_by_fixture": {
+  "B0 upgrade only": {
+   "numpy_02_meters": 0.0,
+   "numpy_03_audio": 0.0,
+   "numpy_04_grades": 0.0,
+   "numpy_05_sensors": 0.0,
+   "numpy_06_stock": 0.0,
+   "numpy_07_routes": 0.0
+  },
+  "B1 single shot": {
+   "numpy_02_meters": null,
+   "numpy_03_audio": null,
+   "numpy_04_grades": null,
+   "numpy_05_sensors": null,
+   "numpy_06_stock": null,
+   "numpy_07_routes": null
+  },
+  "B2 test-driven agent": {
+   "numpy_02_meters": 0.0,
+   "numpy_03_audio": 1.0,
+   "numpy_04_grades": 0.0,
+   "numpy_05_sensors": 1.0,
+   "numpy_06_stock": 1.0,
+   "numpy_07_routes": 0.0
+  },
+  "TraceLock without memory": {
+   "numpy_02_meters": 0.0,
+   "numpy_03_audio": 1.0,
+   "numpy_04_grades": 0.0,
+   "numpy_05_sensors": 1.0,
+   "numpy_06_stock": 1.0,
+   "numpy_07_routes": 0.0
+  },
+  "TraceLock": {
+   "numpy_02_meters": 0.0,
+   "numpy_03_audio": 1.0,
+   "numpy_04_grades": 0.0,
+   "numpy_05_sensors": 1.0,
+   "numpy_06_stock": 1.0,
+   "numpy_07_routes": 0.0
+  }
+ },
+ "fingerprint_detector_held_out": {
+  "patches": 18,
+  "broken": 12,
+  "recall": 0.5,
+  "false_positive_rate": 0.0,
+  "correct_patches": 6
+ }
+}

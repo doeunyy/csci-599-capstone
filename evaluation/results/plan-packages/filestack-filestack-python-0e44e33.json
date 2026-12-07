@@ -1,0 +1,20 @@
+{
+ "project": "filestack-filestack-python-0e44e33",
+ "upgrades": 4,
+ "steps": [
+  {
+   "packages": {
+    "requests": "2.34.2",
+    "pytest-cov": "7.1.0",
+    "responses": "0.26.3",
+    "trafaret": "2.1.1"
+   },
+   "agent": false,
+   "why": "Together, tests pass and no difference was found",
+   "run_id": ""
+  }
+ ],
+ "left_out": {},
+ "trials": 1,
+ "seconds": 11
+}

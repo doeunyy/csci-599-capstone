@@ -1,0 +1,192 @@
+[
+ {
+  "id": "rec_demand_call_01",
+  "call": "meterbill.service:calculate_demand_bill",
+  "args": [
+   {
+    "meter_id": "MTR-IND-501",
+    "reading_type": "demand_kw",
+    "timestamps_hours": [
+     0.0,
+     6.0,
+     12.0,
+     18.0,
+     24.0
+    ],
+    "values": [
+     50.0,
+     100.0,
+     150.0,
+     100.0,
+     50.0
+    ],
+    "billing_days": 1
+   },
+   {
+    "plan_id": "IND-MED-VOLT",
+    "standing_charge_daily": 25.0,
+    "rate_per_kwh": 0.12,
+    "demand_rate_per_kw": 15.0,
+    "loss_factors": [
+     1.03,
+     1.02
+    ]
+   }
+  ]
+ },
+ {
+  "id": "rec_tiered_call_02",
+  "call": "meterbill.service:calculate_tiered_bill",
+  "args": [
+   {
+    "meter_id": "MTR-RES-101",
+    "timestamps_hours": [
+     0.0,
+     720.0
+    ],
+    "values": [
+     10500.0,
+     11350.0
+    ],
+    "billing_days": 30
+   },
+   {
+    "plan_id": "RES-STANDARD",
+    "standing_charge_daily": 0.5,
+    "tiers": [
+     {
+      "up_to_kwh": 200,
+      "rate": 0.08
+     },
+     {
+      "up_to_kwh": 500,
+      "rate": 0.12
+     },
+     {
+      "up_to_kwh": null,
+      "rate": 0.2
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "rec_tou_call_03",
+  "call": "meterbill.service:calculate_tou_bill",
+  "args": [
+   {
+    "meter_id": "MTR-TOU-301",
+    "timestamps_hours": [
+     0.0,
+     8.0,
+     16.0,
+     24.0
+    ],
+    "values": [
+     20.0,
+     40.0,
+     80.0,
+     20.0
+    ],
+    "billing_days": 1
+   },
+   {
+    "plan_id": "TOU-COMM-2",
+    "peak_hours": [
+     12,
+     13,
+     14,
+     15,
+     16,
+     17
+    ],
+    "peak_rate": 0.25,
+    "offpeak_rate": 0.1,
+    "standing_charge_daily": 5.0,
+    "loss_factors": [
+     1.02
+    ]
+   }
+  ]
+ },
+ {
+  "id": "rec_audit_call_04",
+  "call": "meterbill.service:audit_meter_data",
+  "args": [
+   [
+    {
+     "meter_id": "MTR-AUD-01",
+     "reading_type": "cumulative_kwh",
+     "timestamps_hours": [
+      0.0,
+      24.0,
+      48.0
+     ],
+     "values": [
+      100.0,
+      150.0,
+      210.0
+     ]
+    },
+    {
+     "meter_id": "MTR-AUD-02",
+     "reading_type": "cumulative_kwh",
+     "timestamps_hours": [
+      0.0,
+      24.0,
+      48.0
+     ],
+     "values": [
+      300.0,
+      290.0,
+      310.0
+     ]
+    },
+    {
+     "meter_id": "MTR-AUD-03",
+     "reading_type": "cumulative_kwh",
+     "timestamps_hours": [
+      0.0,
+      24.0,
+      48.0
+     ],
+     "values": [
+      500.0,
+      520.0,
+      550.0
+     ]
+    }
+   ]
+  ]
+ },
+ {
+  "id": "rec_demand_call_05",
+  "call": "meterbill.service:calculate_demand_bill",
+  "args": [
+   {
+    "meter_id": "MTR-OFF-202",
+    "reading_type": "demand_kw",
+    "timestamps_hours": [
+     0.0,
+     12.0,
+     24.0
+    ],
+    "values": [
+     10.0,
+     20.0,
+     10.0
+    ],
+    "billing_days": 1
+   },
+   {
+    "plan_id": "OFFICE-LIGHT",
+    "standing_charge_daily": 2.0,
+    "rate_per_kwh": 0.15,
+    "demand_rate_per_kw": 5.0,
+    "loss_factors": [
+     1.01
+    ]
+   }
+  ]
+ }
+]

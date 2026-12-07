@@ -1,0 +1,93 @@
+{
+ "repository": "snyk-labs/pysnyk",
+ "project": "snyk-labs-pysnyk-aac24b2",
+ "source": "https://github.com/snyk-labs/pysnyk/tree/aac24b2066a39e98864ec394f9149c6a076ff69c",
+ "as_of": "2024-01-13",
+ "tests": 118,
+ "calls": 45,
+ "dependencies": {
+  "importlib-metadata": 0,
+  "mashumaro": 10,
+  "requests": 0
+ },
+ "status": "",
+ "seconds": 33,
+ "upgrades": [
+  {
+   "project": "snyk-labs-pysnyk-aac24b2",
+   "dependency": "requests",
+   "module": "requests",
+   "from_version": "2.31.0",
+   "to_version": "2.34.2",
+   "outcome": "tests pass, not used by any compared call",
+   "tests_before": 118,
+   "tests_after": 118,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796376715.36112,
+   "together": {},
+   "advisories": [
+    {
+     "id": "CVE-2024-47081",
+     "source": "GHSA-9hjg-9r4m-mvj7",
+     "summary": "Requests vulnerable to .netrc credentials leak via malicious URLs",
+     "severity": "moderate",
+     "fixed": "2.32.4"
+    },
+    {
+     "id": "CVE-2024-35195",
+     "source": "GHSA-9wx4-h78v-vm56",
+     "summary": "Requests `Session` object does not verify requests after making first request with verify=False",
+     "severity": "moderate",
+     "fixed": "2.32.0"
+    },
+    {
+     "id": "CVE-2026-25645",
+     "source": "GHSA-gc5v-m9x4-r6x2",
+     "summary": "Requests has Insecure Temp File Reuse in its extract_zipped_paths() utility function",
+     "severity": "moderate",
+     "fixed": "2.33.0"
+    }
+   ],
+   "advice": "safe",
+   "secure_version": "2.33.0"
+  },
+  {
+   "project": "snyk-labs-pysnyk-aac24b2",
+   "dependency": "importlib-metadata",
+   "module": "importlib_metadata",
+   "from_version": "7.0.1",
+   "to_version": "10.2.0",
+   "outcome": "tests pass, not used by any compared call",
+   "tests_before": 118,
+   "tests_after": 118,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796376704.443594,
+   "together": {},
+   "advisories": [],
+   "advice": "",
+   "secure_version": ""
+  },
+  {
+   "project": "snyk-labs-pysnyk-aac24b2",
+   "dependency": "mashumaro",
+   "module": "mashumaro",
+   "from_version": "3.11",
+   "to_version": "3.23",
+   "outcome": "safe",
+   "tests_before": 118,
+   "tests_after": 118,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796376710.938116,
+   "together": {},
+   "advisories": [],
+   "advice": "",
+   "secure_version": ""
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+ "project": "pycasbin-sqlalchemy-adapter-297c753",
+ "upgrades": 2,
+ "steps": [
+  {
+   "packages": {
+    "casbin": "1.43.0",
+    "sqlalchemy": "2.1.9"
+   },
+   "agent": false,
+   "why": "Together, tests pass and no difference was found",
+   "run_id": ""
+  }
+ ],
+ "left_out": {},
+ "trials": 1,
+ "seconds": 16
+}

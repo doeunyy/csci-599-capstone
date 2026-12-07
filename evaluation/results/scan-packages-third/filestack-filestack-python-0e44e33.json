@@ -1,0 +1,105 @@
+{
+ "repository": "filestack/filestack-python",
+ "project": "filestack-filestack-python-0e44e33",
+ "source": "https://github.com/filestack/filestack-python/tree/0e44e337e88051ade0b2873c600ada0744d10794",
+ "as_of": "2024-09-17",
+ "tests": 101,
+ "calls": 88,
+ "dependencies": {
+  "pytest-cov": 0,
+  "requests": 5,
+  "responses": 0,
+  "trafaret": 50
+ },
+ "status": "",
+ "seconds": 22,
+ "upgrades": [
+  {
+   "project": "filestack-filestack-python-0e44e33",
+   "dependency": "requests",
+   "module": "requests",
+   "from_version": "2.32.3",
+   "to_version": "2.34.2",
+   "outcome": "safe",
+   "tests_before": 101,
+   "tests_after": 101,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796376598.301916,
+   "together": {},
+   "advisories": [
+    {
+     "id": "CVE-2024-47081",
+     "source": "GHSA-9hjg-9r4m-mvj7",
+     "summary": "Requests vulnerable to .netrc credentials leak via malicious URLs",
+     "severity": "moderate",
+     "fixed": "2.32.4"
+    },
+    {
+     "id": "CVE-2026-25645",
+     "source": "GHSA-gc5v-m9x4-r6x2",
+     "summary": "Requests has Insecure Temp File Reuse in its extract_zipped_paths() utility function",
+     "severity": "moderate",
+     "fixed": "2.33.0"
+    }
+   ],
+   "advice": "safe",
+   "secure_version": "2.33.0"
+  },
+  {
+   "project": "filestack-filestack-python-0e44e33",
+   "dependency": "pytest-cov",
+   "module": "pytest_cov",
+   "from_version": "5.0.0",
+   "to_version": "7.1.0",
+   "outcome": "tests pass, not used by any compared call",
+   "tests_before": 101,
+   "tests_after": 101,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796376594.666147,
+   "together": {},
+   "advisories": [],
+   "advice": "",
+   "secure_version": ""
+  },
+  {
+   "project": "filestack-filestack-python-0e44e33",
+   "dependency": "responses",
+   "module": "responses",
+   "from_version": "0.14.0",
+   "to_version": "0.26.3",
+   "outcome": "tests pass, not used by any compared call",
+   "tests_before": 101,
+   "tests_after": 101,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796376601.500445,
+   "together": {},
+   "advisories": [],
+   "advice": "",
+   "secure_version": ""
+  },
+  {
+   "project": "filestack-filestack-python-0e44e33",
+   "dependency": "trafaret",
+   "module": "trafaret",
+   "from_version": "2.0.2",
+   "to_version": "2.1.1",
+   "outcome": "safe",
+   "tests_before": 101,
+   "tests_after": 101,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796376605.5708501,
+   "together": {},
+   "advisories": [],
+   "advice": "",
+   "secure_version": ""
+  }
+ ]
+}

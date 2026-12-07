@@ -1,0 +1,62 @@
+{
+ "repository": "andrewromanenco/cocommit",
+ "project": "andrewromanenco-cocommit-788888a",
+ "source": "https://github.com/andrewromanenco/cocommit/tree/788888a35eeafd80b81a1ae62bf96d0cb06a0369",
+ "as_of": "2025-03-23",
+ "tests": 18,
+ "calls": 21,
+ "dependencies": [
+  "click",
+  "gitpython",
+  "langchain"
+ ],
+ "status": "",
+ "seconds": 21,
+ "upgrades": [
+  {
+   "project": "andrewromanenco-cocommit-788888a",
+   "dependency": "gitpython",
+   "module": "git",
+   "from_version": "3.1.44",
+   "to_version": "3.2.1",
+   "outcome": "tests pass, not used by any compared call",
+   "tests_before": 18,
+   "tests_after": 18,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796368431.3429482,
+   "together": {}
+  },
+  {
+   "project": "andrewromanenco-cocommit-788888a",
+   "dependency": "langchain",
+   "module": "langchain",
+   "from_version": "0.3.21",
+   "to_version": "1.5.2",
+   "outcome": "tests pass, not used by any compared call",
+   "tests_before": 18,
+   "tests_after": 18,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796368436.487165,
+   "together": {}
+  },
+  {
+   "project": "andrewromanenco-cocommit-788888a",
+   "dependency": "click",
+   "module": "click",
+   "from_version": "8.1.8",
+   "to_version": "8.5.1",
+   "outcome": "safe",
+   "tests_before": 18,
+   "tests_after": 18,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796368426.9061959,
+   "together": {}
+  }
+ ]
+}

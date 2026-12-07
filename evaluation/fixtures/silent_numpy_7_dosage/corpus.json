@@ -1,0 +1,54 @@
+[
+ {
+  "id": "call_1",
+  "call": "vetdosage.service:calculate_tiered_dosage",
+  "args": [
+   [
+    2.5,
+    5.0,
+    8.0
+   ],
+   1.5,
+   100.0
+  ]
+ },
+ {
+  "id": "call_2",
+  "call": "vetdosage.service:calculate_tiered_dosage",
+  "args": [
+   [
+    12.0,
+    24.0
+   ],
+   3.0,
+   50.0
+  ]
+ },
+ {
+  "id": "call_3",
+  "call": "vetdosage.service:compute_infusion_matrix",
+  "args": [
+   [
+    4.0,
+    8.0,
+    12.0
+   ],
+   [
+    0.5,
+    1.0
+   ]
+  ]
+ },
+ {
+  "id": "call_4",
+  "call": "vetdosage.service:check_zero_drift",
+  "args": [
+   [
+    5.0,
+    2.5,
+    1.0
+   ],
+   5.0
+  ]
+ }
+]

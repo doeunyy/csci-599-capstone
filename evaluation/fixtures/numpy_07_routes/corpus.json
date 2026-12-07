@@ -1,0 +1,147 @@
+[
+ {
+  "id": "call_01",
+  "call": "routedispatch.service:compute_route_metrics",
+  "args": [
+   {
+    "route_id": "RT-METRO-01",
+    "legs": [
+     {
+      "start_node": "Depot",
+      "end_node": "Store_A",
+      "distance_km": 15.0,
+      "load_kg": 3000.0
+     },
+     {
+      "start_node": "Store_A",
+      "end_node": "Store_B",
+      "distance_km": 25.0,
+      "load_kg": 2000.0
+     },
+     {
+      "start_node": "Store_B",
+      "end_node": "Depot",
+      "distance_km": 10.0,
+      "load_kg": 500.0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "call_02",
+  "call": "routedispatch.service:analyze_delivery_efficiency",
+  "args": [
+   {
+    "route_id": "RT-HILL-02",
+    "legs": [
+     {
+      "start_node": "Base",
+      "end_node": "Waypoint_1",
+      "distance_km": 20.0,
+      "load_kg": 1500.0
+     },
+     {
+      "start_node": "Waypoint_1",
+      "end_node": "Waypoint_2",
+      "distance_km": 30.0,
+      "load_kg": 1200.0
+     },
+     {
+      "start_node": "Waypoint_2",
+      "end_node": "Summit",
+      "distance_km": 15.0,
+      "load_kg": 800.0
+     }
+    ]
+   },
+   [
+    1.02,
+    1.05,
+    1.03
+   ]
+  ]
+ },
+ {
+  "id": "call_03",
+  "call": "routedispatch.service:simulate_telemetry_fuel_cost",
+  "args": [
+   {
+    "route_id": "RT-EXPRESS-03",
+    "legs": [
+     {
+      "start_node": "Hub_North",
+      "end_node": "Hub_Central",
+      "distance_km": 42.5,
+      "load_kg": 4000.0
+     },
+     {
+      "start_node": "Hub_Central",
+      "end_node": "Hub_South",
+      "distance_km": 57.5,
+      "load_kg": 3500.0
+     }
+    ]
+   },
+   0.32,
+   true
+  ]
+ },
+ {
+  "id": "call_04",
+  "call": "routedispatch.service:audit_fleet_compliance",
+  "args": [
+   [
+    {
+     "route_id": "RT-VAN-01",
+     "legs": [
+      {
+       "start_node": "D1",
+       "end_node": "S1",
+       "distance_km": 12.0,
+       "load_kg": 1100.0
+      },
+      {
+       "start_node": "S1",
+       "end_node": "S2",
+       "distance_km": 8.0,
+       "load_kg": 950.0
+      }
+     ]
+    },
+    {
+     "route_id": "RT-VAN-02",
+     "legs": [
+      {
+       "start_node": "D1",
+       "end_node": "S3",
+       "distance_km": 25.0,
+       "load_kg": 1600.0
+      }
+     ]
+    }
+   ],
+   {
+    "max_capacity_kg": 1500.0,
+    "max_leg_distance_km": 50.0
+   }
+  ]
+ },
+ {
+  "id": "call_05",
+  "call": "routedispatch.service:compute_route_metrics",
+  "args": [
+   {
+    "route_id": "RT-SINGLE-05",
+    "legs": [
+     {
+      "start_node": "A",
+      "end_node": "B",
+      "distance_km": 80.0,
+      "load_kg": 5000.0
+     }
+    ]
+   }
+  ]
+ }
+]

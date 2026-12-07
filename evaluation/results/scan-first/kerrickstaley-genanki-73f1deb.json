@@ -1,0 +1,46 @@
+{
+ "repository": "kerrickstaley/genanki",
+ "project": "kerrickstaley-genanki-73f1deb",
+ "source": "https://github.com/kerrickstaley/genanki/tree/73f1debfd74d25245403186d52a093e6d846da41",
+ "as_of": "2024-12-30",
+ "tests": 36,
+ "calls": 15,
+ "dependencies": [
+  "frozendict",
+  "pyyaml"
+ ],
+ "status": "",
+ "seconds": 18,
+ "upgrades": [
+  {
+   "project": "kerrickstaley-genanki-73f1deb",
+   "dependency": "frozendict",
+   "module": "frozendict",
+   "from_version": "2.4.6",
+   "to_version": "2.5.1",
+   "outcome": "safe",
+   "tests_before": 36,
+   "tests_after": 36,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796368104.157094,
+   "together": {}
+  },
+  {
+   "project": "kerrickstaley-genanki-73f1deb",
+   "dependency": "pyyaml",
+   "module": "_yaml",
+   "from_version": "6.0.2",
+   "to_version": "6.0.4",
+   "outcome": "safe",
+   "tests_before": 36,
+   "tests_after": 36,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796368110.8663418,
+   "together": {}
+  }
+ ]
+}

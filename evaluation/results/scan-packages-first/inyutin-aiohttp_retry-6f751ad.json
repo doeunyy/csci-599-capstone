@@ -1,0 +1,46 @@
+{
+ "repository": "inyutin/aiohttp_retry",
+ "project": "inyutin-aiohttp_retry-6f751ad",
+ "source": "https://github.com/inyutin/aiohttp_retry/tree/6f751ad61c07e1a958b04bb4ed690261ffae6f10",
+ "as_of": "2026-04-08",
+ "tests": 42,
+ "calls": 36,
+ "dependencies": {
+  "aiohttp": 16,
+  "yarl": 0
+ },
+ "status": "",
+ "seconds": 100,
+ "upgrades": [
+  {
+   "project": "inyutin-aiohttp_retry-6f751ad",
+   "dependency": "yarl",
+   "module": "yarl",
+   "from_version": "1.23.0",
+   "to_version": "1.25.1",
+   "outcome": "tests pass, not used by any compared call",
+   "tests_before": 42,
+   "tests_after": 42,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796373717.4779782,
+   "together": {}
+  },
+  {
+   "project": "inyutin-aiohttp_retry-6f751ad",
+   "dependency": "aiohttp",
+   "module": "aiohttp",
+   "from_version": "3.13.5",
+   "to_version": "3.14.5",
+   "outcome": "safe",
+   "tests_before": 42,
+   "tests_after": 42,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796373688.875502,
+   "together": {}
+  }
+ ]
+}

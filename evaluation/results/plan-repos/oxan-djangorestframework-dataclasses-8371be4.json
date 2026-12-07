@@ -1,0 +1,19 @@
+{
+ "project": "oxan-djangorestframework-dataclasses-8371be4",
+ "upgrades": 3,
+ "steps": [
+  {
+   "packages": {
+    "django": "6.1.4",
+    "djangorestframework": "3.18.3",
+    "typing-extensions": "4.16.0"
+   },
+   "agent": false,
+   "why": "Same behavior when upgraded together",
+   "run_id": ""
+  }
+ ],
+ "left_out": {},
+ "trials": 1,
+ "seconds": 27
+}

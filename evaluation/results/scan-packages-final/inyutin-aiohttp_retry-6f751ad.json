@@ -1,0 +1,270 @@
+{
+ "repository": "inyutin/aiohttp_retry",
+ "project": "inyutin-aiohttp_retry-6f751ad",
+ "source": "https://github.com/inyutin/aiohttp_retry/tree/6f751ad61c07e1a958b04bb4ed690261ffae6f10",
+ "as_of": "2026-04-08",
+ "tests": 42,
+ "calls": 36,
+ "dependencies": {
+  "aiohttp": 16,
+  "yarl": 0
+ },
+ "status": "",
+ "seconds": 83,
+ "upgrades": [
+  {
+   "project": "inyutin-aiohttp_retry-6f751ad",
+   "dependency": "aiohttp",
+   "module": "aiohttp",
+   "from_version": "3.13.5",
+   "to_version": "3.14.5",
+   "outcome": "safe",
+   "tests_before": 42,
+   "tests_after": 42,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796380990.892477,
+   "together": {},
+   "advisories": [
+    {
+     "id": "CVE-2026-128127",
+     "source": "GHSA-24c4-3p7v-29cm",
+     "summary": "AIOHTTP: Base64 multipart parts bypass client_max_size",
+     "severity": "high",
+     "fixed": "3.14.4"
+    },
+    {
+     "id": "CVE-2026-128130",
+     "source": "GHSA-28qf-cpwq-vmc2",
+     "summary": "AIOHTTP: Pure-Python parser request replay and buffer growth behind a declined upgrade",
+     "severity": "high",
+     "fixed": "3.14.4"
+    },
+    {
+     "id": "CVE-2026-54279",
+     "source": "GHSA-2fqr-mr3j-6wp8",
+     "summary": "aiohttp: Host-Only Cookies Become Domain Cookies After CookieJar Persistence",
+     "severity": "low",
+     "fixed": "3.14.1"
+    },
+    {
+     "id": "CVE-2026-123817",
+     "source": "GHSA-2g87-pp6c-29x5",
+     "summary": "aiohttp: Multiple instances of excessive or unbounded memory/CPU use",
+     "severity": "high",
+     "fixed": "3.14.4"
+    },
+    {
+     "id": "CVE-2026-128128",
+     "source": "GHSA-3rp8-rxj8-mvjw",
+     "summary": "AIOHTTP: WebSocket max_msg_size bypass via integer overflow",
+     "severity": "high",
+     "fixed": "3.14.4"
+    },
+    {
+     "id": "CVE-2026-111063",
+     "source": "GHSA-494j-54xm-rwp3",
+     "summary": "AIOHTTP: Secure attribute not enforced for shared cookie",
+     "severity": "moderate",
+     "fixed": "3.14.4"
+    },
+    {
+     "id": "CVE-2026-54273",
+     "source": "GHSA-4fvr-rgm6-gqmc",
+     "summary": "aiohttp: HTTP/1 Pipelined Requests Queue Without Limit",
+     "severity": "moderate",
+     "fixed": "3.14.1"
+    },
+    {
+     "id": "CVE-2026-54275",
+     "source": "GHSA-4m7w-qmgq-4wj5",
+     "summary": "aiohttp: TLS Server Hostname Override Is Ignored When Reusing HTTPS Connections",
+     "severity": "low",
+     "fixed": "3.14.1"
+    },
+    {
+     "id": "CVE-2026-128125",
+     "source": "GHSA-5pv8-vvhc-h7jv",
+     "summary": "AIOHTTP: Unbounded cookie storage in client CookieJar",
+     "severity": "moderate",
+     "fixed": "3.14.4"
+    },
+    {
+     "id": "CVE-2026-128132",
+     "source": "GHSA-5rmc-48h2-hvcm",
+     "summary": "AIOHTTP: WebSocket receive queue limits bypassed by small or compressed messages",
+     "severity": "high",
+     "fixed": "3.14.4"
+    },
+    {
+     "id": "CVE-2026-111064",
+     "source": "GHSA-5wr8-gcqf-gqf3",
+     "summary": "aiohttp server lacks an initial request/header timeout",
+     "severity": "high",
+     "fixed": "3.14.4"
+    },
+    {
+     "id": "CVE-2026-54277",
+     "source": "GHSA-63hw-fmq6-xxg2",
+     "summary": "aiohttp: C HTTP Parser Bypasses max_line_size for Fragmented Lines",
+     "severity": "moderate",
+     "fixed": "3.14.1"
+    },
+    {
+     "id": "CVE-2026-111065",
+     "source": "GHSA-6cjc-53gc-5rqm",
+     "summary": "AIOHTTP: Connector pool exhaustion via Max-Age overflow",
+     "severity": "moderate",
+     "fixed": "3.14.4"
+    },
+    {
+     "id": "CVE-2026-54280",
+     "source": "GHSA-9x8q-7h8h-wcw9",
+     "summary": "aiohttp: Payload Response Resources Are Not Closed After Mid-Body Disconnect",
+     "severity": "low",
+     "fixed": "3.14.1"
+    },
+    {
+     "id": "CVE-2026-111066",
+     "source": "GHSA-9xw5-w5jj-pvcg",
+     "summary": "AIOHTTP: File descriptor exhaustion in multipart requests",
+     "severity": "high",
+     "fixed": "3.14.4"
+    },
+    {
+     "id": "CVE-2026-69244",
+     "source": "GHSA-cq5v-8q36-5273",
+     "summary": "AIOHTTP: Out-of-bounds heap read in C HTTP response parser error path (malformed chunked response)",
+     "severity": "high",
+     "fixed": "3.14.3"
+    },
+    {
+     "id": "CVE-2026-111748",
+     "source": "GHSA-f9xw-jh8m-3mwq",
+     "summary": "AIOHTTP: Absolute-form request targets can spoof Request.scheme",
+     "severity": "moderate",
+     "fixed": "3.14.4"
+    },
+    {
+     "id": "CVE-2026-54278",
+     "source": "GHSA-g3cq-j2xw-wf74",
+     "summary": "aiohttp: Unread Compressed Request Bodies Bypass client_max_size During Cleanup",
+     "severity": "moderate",
+     "fixed": "3.14.1"
+    },
+    {
+     "id": "CVE-2026-111749",
+     "source": "GHSA-gx76-c99x-2c96",
+     "summary": "AIOHTTP: Cookie from subdomain can remove Host-Only Scope from existing cookies",
+     "severity": "low",
+     "fixed": "3.14.4"
+    },
+    {
+     "id": "CVE-2026-128131",
+     "source": "GHSA-h4cc-hm5h-fmm9",
+     "summary": "AIOHTTP: Concatenated compressed streams cause excessive CPU use",
+     "severity": "high",
+     "fixed": "3.14.4"
+    },
+    {
+     "id": "CVE-2026-47265",
+     "source": "GHSA-hg6j-4rv6-33pg",
+     "summary": "AIOHTTP is vulnerable to cross-origin redirect with per-request cookies",
+     "severity": "moderate",
+     "fixed": "3.14.0"
+    },
+    {
+     "id": "CVE-2026-54276",
+     "source": "GHSA-hpj7-wq8m-9hgp",
+     "summary": "aiohttp: DigestAuthMiddleware Applies Credentials to Cross-Origin Redirect Challenges",
+     "severity": "moderate",
+     "fixed": "3.14.1"
+    },
+    {
+     "id": "CVE-2026-34993",
+     "source": "GHSA-jg22-mg44-37j8",
+     "summary": "AIOHTTP is Vulnerable to Deserialization of Untrusted Data",
+     "severity": "moderate",
+     "fixed": "3.14.0"
+    },
+    {
+     "id": "CVE-2026-128124",
+     "source": "GHSA-jm3w-gw2p-xjfj",
+     "summary": "AIOHTTP: Event loop stall in add_domain() wildcard matching",
+     "severity": "high",
+     "fixed": "3.14.4"
+    },
+    {
+     "id": "CVE-2026-50269",
+     "source": "GHSA-m6qw-4cw2-hm4m",
+     "summary": "aiohttp: CRLF injection in multipart headers",
+     "severity": "low",
+     "fixed": "3.14.0"
+    },
+    {
+     "id": "CVE-2026-69243",
+     "source": "GHSA-mfx4-hv73-q22v",
+     "summary": "AIOHTTP: HTTP request smuggling via WebSocket upgrade",
+     "severity": "moderate",
+     "fixed": "3.14.2"
+    },
+    {
+     "id": "CVE-2026-59881",
+     "source": "GHSA-mq44-7p77-q5h7",
+     "summary": "AIOHTTP: WebSocket client accepts compressed frames without negotiated permessage-deflate",
+     "severity": "moderate",
+     "fixed": "3.14.2"
+    },
+    {
+     "id": "CVE-2026-111750",
+     "source": "GHSA-pqxq-w44r-73xw",
+     "summary": "AIOHTTP: Pure-Python parser request smuggling",
+     "severity": "moderate",
+     "fixed": "3.14.4"
+    },
+    {
+     "id": "CVE-2026-128129",
+     "source": "GHSA-pw86-h8fm-j323",
+     "summary": "AIOHTTP: Unbounded buffering of data received during an upgrade request",
+     "severity": "high",
+     "fixed": "3.14.4"
+    },
+    {
+     "id": "CVE-2026-54274",
+     "source": "GHSA-xcgm-r5h9-7989",
+     "summary": "aiohttp: Incomplete websocket frame payloads bypass memory limits",
+     "severity": "moderate",
+     "fixed": "3.14.1"
+    },
+    {
+     "id": "CVE-2026-128126",
+     "source": "GHSA-xgw8-8ccx-rmqh",
+     "summary": "AIOHTTP: Too many URL-encoded form fields block the event loop",
+     "severity": "high",
+     "fixed": "3.14.4"
+    }
+   ],
+   "advice": "safe",
+   "secure_version": "3.14.4"
+  },
+  {
+   "project": "inyutin-aiohttp_retry-6f751ad",
+   "dependency": "yarl",
+   "module": "yarl",
+   "from_version": "1.23.0",
+   "to_version": "1.25.1",
+   "outcome": "tests pass, not used by any compared call",
+   "tests_before": 42,
+   "tests_after": 42,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796381011.417367,
+   "together": {},
+   "advisories": [],
+   "advice": "",
+   "secure_version": ""
+  }
+ ]
+}

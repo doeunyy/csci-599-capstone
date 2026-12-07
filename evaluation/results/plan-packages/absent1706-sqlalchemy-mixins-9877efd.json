@@ -1,0 +1,18 @@
+{
+ "project": "absent1706-sqlalchemy-mixins-9877efd",
+ "upgrades": 2,
+ "steps": [
+  {
+   "packages": {
+    "six": "1.17.0",
+    "sqlalchemy": "2.1.9"
+   },
+   "agent": false,
+   "why": "Together, tests pass and no difference was found",
+   "run_id": ""
+  }
+ ],
+ "left_out": {},
+ "trials": 1,
+ "seconds": 47
+}

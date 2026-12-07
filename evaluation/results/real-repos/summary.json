@@ -1,0 +1,125 @@
+{
+ "agent_versions": [
+  "48d1b22e9089"
+ ],
+ "total_cost_usd": 5.16,
+ "B0 upgrade only": {
+  "dymmond/edgy": "0/31",
+  "denisart/graphql-query": "0/79",
+  "StellarCN/stellar-model": "13/120",
+  "scjorge/pydantic_br": "0/593",
+  "kpn/combadge": "0/37"
+ },
+ "overall": {
+  "B2 test-driven agent": {
+   "runs": 10,
+   "errors": 0,
+   "mean_share_of_graded_tests": 0.497,
+   "runs_with_all_graded_tests": 0.4,
+   "reported_success": 8,
+   "reported_success_but_tests_fail": 4,
+   "mean_cost_usd": 0.1355,
+   "median_seconds": 151.3,
+   "mean_attempts": 2.1
+  },
+  "TraceLock without memory": {
+   "runs": 10,
+   "errors": 0,
+   "mean_share_of_graded_tests": 0.595,
+   "runs_with_all_graded_tests": 0.4,
+   "reported_success": 6,
+   "reported_success_but_tests_fail": 4,
+   "mean_cost_usd": 0.2167,
+   "median_seconds": 183.35000000000002,
+   "mean_attempts": 2.8
+  },
+  "TraceLock": {
+   "runs": 10,
+   "errors": 1,
+   "mean_share_of_graded_tests": 0.495,
+   "runs_with_all_graded_tests": 0.3,
+   "reported_success": 6,
+   "reported_success_but_tests_fail": 4,
+   "mean_cost_usd": 0.1633,
+   "median_seconds": 128.15,
+   "mean_attempts": 2.4
+  }
+ },
+ "by_repository": {
+  "dymmond/edgy": {
+   "B2 test-driven agent": [
+    0,
+    0
+   ],
+   "TraceLock without memory": [
+    0,
+    0
+   ],
+   "TraceLock": [
+    0,
+    0
+   ],
+   "graded": 31
+  },
+  "denisart/graphql-query": {
+   "B2 test-driven agent": [
+    0,
+    0
+   ],
+   "TraceLock without memory": [
+    0,
+    0
+   ],
+   "TraceLock": [
+    0,
+    0
+   ],
+   "graded": 79
+  },
+  "StellarCN/stellar-model": {
+   "B2 test-driven agent": [
+    120,
+    120
+   ],
+   "TraceLock without memory": [
+    120,
+    120
+   ],
+   "TraceLock": [
+    120,
+    null
+   ],
+   "graded": 120
+  },
+  "scjorge/pydantic_br": {
+   "B2 test-driven agent": [
+    593,
+    593
+   ],
+   "TraceLock without memory": [
+    593,
+    593
+   ],
+   "TraceLock": [
+    593,
+    593
+   ],
+   "graded": 593
+  },
+  "kpn/combadge": {
+   "B2 test-driven agent": [
+    36,
+    0
+   ],
+   "TraceLock without memory": [
+    36,
+    36
+   ],
+   "TraceLock": [
+    36,
+    36
+   ],
+   "graded": 37
+  }
+ }
+}

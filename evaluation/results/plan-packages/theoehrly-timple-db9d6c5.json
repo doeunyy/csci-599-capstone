@@ -1,0 +1,25 @@
+{
+ "project": "theoehrly-timple-db9d6c5",
+ "upgrades": 2,
+ "steps": [
+  {
+   "packages": {
+    "matplotlib": "3.11.2"
+   },
+   "agent": false,
+   "why": "Together, tests pass and no difference was found",
+   "run_id": ""
+  },
+  {
+   "packages": {
+    "numpy": "2.4.6"
+   },
+   "agent": true,
+   "why": "Breaks tests",
+   "run_id": ""
+  }
+ ],
+ "left_out": {},
+ "trials": 2,
+ "seconds": 61
+}

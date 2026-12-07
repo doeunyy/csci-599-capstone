@@ -1,0 +1,33 @@
+{
+ "repository": "nttcslab-sp/kaldiio",
+ "project": "nttcslab-sp-kaldiio-7533933",
+ "source": "https://github.com/nttcslab-sp/kaldiio/tree/7533933a533281c22046b53fd92995f87ad05cad",
+ "as_of": "2025-03-06",
+ "tests": 116,
+ "calls": 399,
+ "dependencies": {
+  "numpy": 227
+ },
+ "status": "",
+ "seconds": 16,
+ "upgrades": [
+  {
+   "project": "nttcslab-sp-kaldiio-7533933",
+   "dependency": "numpy",
+   "module": "numpy",
+   "from_version": "2.2.3",
+   "to_version": "2.5.5",
+   "outcome": "safe",
+   "tests_before": 116,
+   "tests_after": 116,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796376709.788578,
+   "together": {},
+   "advisories": [],
+   "advice": "",
+   "secure_version": ""
+  }
+ ]
+}

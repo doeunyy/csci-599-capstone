@@ -1,0 +1,75 @@
+[
+ {
+  "id": "rec_01",
+  "call": "gardenplot.service:register_plot",
+  "args": [
+   {
+    "plot_id": "G-1",
+    "gardener_name": "Maria Silva",
+    "zone": 4,
+    "tags": [
+     "Tomatoes",
+     "Sunny"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "rec_02",
+  "call": "gardenplot.service:register_plot",
+  "args": [
+   {
+    "plot_id": "G-2",
+    "gardener_name": "Kenji Sato",
+    "zone": 2,
+    "notes": "Needs drainage check"
+   }
+  ]
+ },
+ {
+  "id": "rec_03",
+  "call": "gardenplot.service:update_plot_notes",
+  "args": [
+   {
+    "plot_id": "G-1",
+    "gardener_name": "Maria Silva",
+    "zone": 4,
+    "notes": "Old notes"
+   },
+   "Installed drip irrigation system."
+  ]
+ },
+ {
+  "id": "rec_04",
+  "call": "gardenplot.service:append_crop",
+  "args": [
+   {
+    "plot_id": "G-3",
+    "gardener_name": "Liam Brown",
+    "zone": 5,
+    "crop_history": [
+     "Radish"
+    ]
+   },
+   "Kale"
+  ]
+ },
+ {
+  "id": "rec_05",
+  "call": "gardenplot.service:audit_garden_plots",
+  "args": [
+   [
+    {
+     "plot_id": "P-10",
+     "gardener_name": "Zara",
+     "zone": 1
+    },
+    {
+     "plot_id": "P-11",
+     "gardener_name": "Yusuf",
+     "zone": 1
+    }
+   ]
+  ]
+ }
+]

@@ -1,0 +1,68 @@
+[
+ {
+  "id": "call_1",
+  "call": "bikerent.service:create_contract",
+  "args": [
+   {
+    "contract_id": "REC-01",
+    "customer_name": "Dave",
+    "items": [
+     {
+      "item_id": "BK-1",
+      "hourly_rate": 12.5
+     }
+    ],
+    "terms_accepted": true
+   }
+  ]
+ },
+ {
+  "id": "call_2",
+  "call": "bikerent.service:export_contract_dict",
+  "args": [
+   {
+    "contract_id": "REC-02",
+    "customer_name": "Eve",
+    "items": [
+     {
+      "item_id": "BK-2",
+      "hourly_rate": 9.5
+     }
+    ],
+    "discount_percent": 0
+   }
+  ]
+ },
+ {
+  "id": "call_3",
+  "call": "bikerent.service:summarize_inventory",
+  "args": [
+   [
+    {
+     "item_id": "BK-3",
+     "hourly_rate": 7.0,
+     "tags": [
+      "road",
+      "light"
+     ]
+    }
+   ]
+  ]
+ },
+ {
+  "id": "call_4",
+  "call": "bikerent.service:create_contract",
+  "args": [
+   {
+    "contract_id": "REC-04",
+    "customer_name": "Frank",
+    "items": [
+     {
+      "item_id": "BK-4",
+      "hourly_rate": 14.0
+     }
+    ]
+   }
+  ]
+ }
+]

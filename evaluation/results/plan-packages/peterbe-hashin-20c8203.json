@@ -1,0 +1,18 @@
+{
+ "project": "peterbe-hashin-20c8203",
+ "upgrades": 2,
+ "steps": [
+  {
+   "packages": {
+    "pip": "26.3",
+    "packaging": "26.4"
+   },
+   "agent": false,
+   "why": "Together, tests pass and no difference was found",
+   "run_id": ""
+  }
+ ],
+ "left_out": {},
+ "trials": 1,
+ "seconds": 22
+}

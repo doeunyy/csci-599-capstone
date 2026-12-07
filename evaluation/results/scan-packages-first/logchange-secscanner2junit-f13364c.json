@@ -1,0 +1,46 @@
+{
+ "repository": "logchange/SecScanner2JUnit",
+ "project": "logchange-secscanner2junit-f13364c",
+ "source": "https://github.com/logchange/SecScanner2JUnit/tree/f13364cb4e86ae745826034f969051c775da8908",
+ "as_of": "2025-10-08",
+ "tests": 12,
+ "calls": 14,
+ "dependencies": {
+  "pyyaml": 6,
+  "setuptools": 0
+ },
+ "status": "",
+ "seconds": 21,
+ "upgrades": [
+  {
+   "project": "logchange-secscanner2junit-f13364c",
+   "dependency": "setuptools",
+   "module": "_distutils_hack",
+   "from_version": "80.9.0",
+   "to_version": "84.2.1",
+   "outcome": "tests pass, not used by any compared call",
+   "tests_before": 12,
+   "tests_after": 12,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796373510.834551,
+   "together": {}
+  },
+  {
+   "project": "logchange-secscanner2junit-f13364c",
+   "dependency": "pyyaml",
+   "module": "_yaml",
+   "from_version": "6.0.3",
+   "to_version": "6.0.4",
+   "outcome": "safe",
+   "tests_before": 12,
+   "tests_after": 12,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796373503.6228092,
+   "together": {}
+  }
+ ]
+}

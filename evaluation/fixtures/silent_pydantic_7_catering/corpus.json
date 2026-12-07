@@ -1,0 +1,83 @@
+[
+ {
+  "id": "call_1",
+  "call": "catering.service:create_order_quote",
+  "args": [
+   {
+    "order_id": "ORD-901",
+    "customer_name": "Alpha Inc",
+    "contact_number": "+1-800-555-0100",
+    "items": [
+     {
+      "item_name": "Coffee & Tea Station",
+      "quantity": 1,
+      "unit_price": 75.0,
+      "dietary": {
+       "vegetarian": true,
+       "gluten_free": true,
+       "special_instructions": "Decaf options"
+      }
+     }
+    ],
+    "discount_pct": 5,
+    "delivery_fee": 10.0
+   }
+  ]
+ },
+ {
+  "id": "call_2",
+  "call": "catering.service:update_dietary_requirements",
+  "args": [
+   {
+    "vegetarian": true,
+    "gluten_free": true,
+    "allergens": [
+     "peanuts",
+     "tree nuts"
+    ],
+    "special_instructions": "Nut-free kitchen required"
+   }
+  ]
+ },
+ {
+  "id": "call_3",
+  "call": "catering.service:duplicate_order_with_changes",
+  "args": [
+   {
+    "order_id": "ORD-902",
+    "customer_name": "Gamma Org",
+    "contact_number": "+1-800-555-0101",
+    "items": [
+     {
+      "item_name": "Wraps",
+      "quantity": 3,
+      "unit_price": 12.0
+     }
+    ],
+    "discount_pct": 0,
+    "delivery_fee": 5.0
+   },
+   "ORD-902-DUP",
+   "+1-800-555-0199"
+  ]
+ },
+ {
+  "id": "call_4",
+  "call": "catering.service:create_order_quote",
+  "args": [
+   {
+    "order_id": "ORD-903",
+    "customer_name": "Delta Tech",
+    "contact_number": "+1-800-555-0102",
+    "items": [
+     {
+      "item_name": "Breakfast Burritos",
+      "quantity": 10,
+      "unit_price": 8.5
+     }
+    ],
+    "delivery_fee": 0.0
+   }
+  ]
+ }
+]

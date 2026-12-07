@@ -1,0 +1,20 @@
+{
+ "project": "kapicorp-kadet-25453d4",
+ "upgrades": 4,
+ "steps": [
+  {
+   "packages": {
+    "typeguard": "4.6.1",
+    "pydantic": "2.14.4",
+    "python-box": "8.1.0",
+    "pyyaml": "6.0.4"
+   },
+   "agent": false,
+   "why": "Together, tests pass and no difference was found",
+   "run_id": ""
+  }
+ ],
+ "left_out": {},
+ "trials": 1,
+ "seconds": 12
+}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Recording added</h1>
+<p>{{ report.added }} new calls will be checked in every later scan and migration of <a href="/projects/{{ name }}">{{ name }}</a>.</p>
+{% if report.duplicate or report.unknown_function or report.malformed %}<p class="muted">Skipped: {{ report.duplicate }} duplicates or over the limit, {{ report.unknown_function }} for functions this repository does not have, {{ report.malformed }} malformed.</p>{% endif %}
+{% endblock %}

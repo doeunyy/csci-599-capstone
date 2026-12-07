@@ -1,0 +1,18 @@
+{
+ "project": "kerrickstaley-genanki-73f1deb",
+ "upgrades": 2,
+ "steps": [
+  {
+   "packages": {
+    "frozendict": "2.5.1",
+    "pyyaml": "6.0.4"
+   },
+   "agent": false,
+   "why": "Same behavior when upgraded together",
+   "run_id": ""
+  }
+ ],
+ "left_out": {},
+ "trials": 1,
+ "seconds": 8
+}

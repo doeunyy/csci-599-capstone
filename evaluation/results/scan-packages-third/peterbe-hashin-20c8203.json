@@ -1,0 +1,95 @@
+{
+ "repository": "peterbe/hashin",
+ "project": "peterbe-hashin-20c8203",
+ "source": "https://github.com/peterbe/hashin/tree/20c8203ad8d94bb9616ccfb6aab6484b077f7a08",
+ "as_of": "2026-11-16",
+ "tests": 68,
+ "calls": 81,
+ "dependencies": {
+  "packaging": 80,
+  "pip": 0
+ },
+ "status": "",
+ "seconds": 33,
+ "upgrades": [
+  {
+   "project": "peterbe-hashin-20c8203",
+   "dependency": "pip",
+   "module": "pip",
+   "from_version": "25.0.1",
+   "to_version": "26.3",
+   "outcome": "tests pass, not used by any compared call",
+   "tests_before": 68,
+   "tests_after": 68,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796376638.547742,
+   "together": {},
+   "advisories": [
+    {
+     "id": "CVE-2025-8869",
+     "source": "GHSA-4xh5-x5gv-qwph",
+     "summary": "pip's fallback tar extraction doesn't check symbolic links point to extraction directory",
+     "severity": "moderate",
+     "fixed": "25.3"
+    },
+    {
+     "id": "CVE-2026-3219",
+     "source": "GHSA-58qw-9mgm-455v",
+     "summary": "pip has an interpretation conflict due to handling both concatenated tar and ZIP files as ZIP files",
+     "severity": "moderate",
+     "fixed": "26.1"
+    },
+    {
+     "id": "CVE-2026-1703",
+     "source": "GHSA-6vgw-5pg2-w6jp",
+     "summary": "pip Path Traversal vulnerability",
+     "severity": "low",
+     "fixed": "26.0"
+    },
+    {
+     "id": "CVE-2026-6357",
+     "source": "GHSA-jp4c-xjxw-mgf9",
+     "summary": "pip Vulnerable to Inclusion of Functionality from Untrusted Control Sphere",
+     "severity": "moderate",
+     "fixed": "26.1"
+    },
+    {
+     "id": "CVE-2026-13346",
+     "source": "GHSA-qwm4-qh6w-59xr",
+     "summary": "pip would incorrectly handle doubly-encoded package URLs from indexes",
+     "severity": "moderate",
+     "fixed": "26.2.0"
+    },
+    {
+     "id": "CVE-2026-8643",
+     "source": "GHSA-wf93-45jw-7689",
+     "summary": " pip: Path traversal in console_scripts/gui_scripts\u00a0entry point names allows installing scripts outside of target directory",
+     "severity": "moderate",
+     "fixed": "26.1.2"
+    }
+   ],
+   "advice": "safe",
+   "secure_version": "26.2.0"
+  },
+  {
+   "project": "peterbe-hashin-20c8203",
+   "dependency": "packaging",
+   "module": "packaging",
+   "from_version": "26.3",
+   "to_version": "26.4",
+   "outcome": "safe",
+   "tests_before": 68,
+   "tests_after": 68,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796376630.127716,
+   "together": {},
+   "advisories": [],
+   "advice": "",
+   "secure_version": ""
+  }
+ ]
+}

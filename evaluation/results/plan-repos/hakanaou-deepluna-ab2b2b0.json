@@ -1,0 +1,21 @@
+{
+ "project": "hakanaou-deepluna-ab2b2b0",
+ "upgrades": 5,
+ "steps": [
+  {
+   "packages": {
+    "certifi": "2026.11.20",
+    "idna": "3.21",
+    "requests": "2.34.2",
+    "urllib3": "2.8.0",
+    "charset-normalizer": "3.5.3"
+   },
+   "agent": false,
+   "why": "Same behavior when upgraded together",
+   "run_id": ""
+  }
+ ],
+ "left_out": {},
+ "trials": 1,
+ "seconds": 10
+}

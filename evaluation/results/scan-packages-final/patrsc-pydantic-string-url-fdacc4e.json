@@ -1,0 +1,80 @@
+{
+ "repository": "patrsc/pydantic-string-url",
+ "project": "patrsc-pydantic-string-url-fdacc4e",
+ "source": "https://github.com/patrsc/pydantic-string-url/tree/fdacc4e9a74f267c5f445bffc33ff748ec8f67e5",
+ "as_of": "2024-10-25",
+ "tests": 14,
+ "calls": 20,
+ "dependencies": {
+  "pydantic": 41
+ },
+ "status": "",
+ "seconds": 50,
+ "upgrades": [
+  {
+   "project": "patrsc-pydantic-string-url-fdacc4e",
+   "dependency": "pydantic",
+   "module": "pydantic",
+   "from_version": "2.9.2",
+   "to_version": "2.14.4",
+   "outcome": "changes behavior silently",
+   "tests_before": 14,
+   "tests_after": 14,
+   "changes": [
+    {
+     "id": "6f376d6df58e",
+     "signature": "text_changed",
+     "field": "__type__",
+     "text": "Text changes",
+     "example": {
+      "case": "HttpUrl #0",
+      "before": "Url",
+      "after": "HttpUrl"
+     },
+     "differences": [
+      "e3733dd15f78703d13d7390978886cea20d298758e6e23ce40b8857be957a76f",
+      "223e5e0c8afc10af886518e275feb673d4c9ae0581ececd5c5959b55168c46de",
+      "c94bd2675aa2dda5aa90b625eae7536547b502fbd3bb218c2de9e4a31ec279dc",
+      "4ee67585b3ee3ae1e2380de383484d24a2f5750173431b3758e620d3b2b62ed4",
+      "54072bcebdedab1562def9c80bfe3abba0241eb535feb8ddb9abd0239699e7c5",
+      "7e730e432a5591004d2b47a19c29b052fa8d5236370585cb419b1155c042985f",
+      "4d539ff319d7e141b3e5f2a129886a09579c8b71e52beae58cb7de28d81fc270",
+      "d41657288318079df877e9eb04beb351e6404fbd188827d46dcac70cd6ceeaf1",
+      "55868704dced3a6359f21184ae0de2cd0f18febe1b40def6791d6429057e1dcb",
+      "7d474ce16ca7bb7f682cf0b947d4fe22c2d450ad6be705ecb20e744f7ec26c89"
+     ]
+    },
+    {
+     "id": "537e29be37e8",
+     "signature": "text_changed",
+     "field": "url",
+     "text": "Text changes",
+     "example": {
+      "case": "HttpUrl #0",
+      "before": "Url('http://www.example.com/')",
+      "after": "HttpUrl('http://www.example.com/')"
+     },
+     "differences": [
+      "d1cde681672ef6f292c1d3518ba8c37aa0593b69a005bda7bef7881e47a33ff1",
+      "1c42660b4060647175aa755abfa5b07fca732c572094af65ab9a5d6bc1057ee1",
+      "0d09892b4fe4811cfce25d52675b24e25db95001353b612e04ff89c9c27e1c91",
+      "d6ce75578ec64f9b28458b06946f59ccf6fd45be494cb40167f8f2fd4f436fcc",
+      "85279583d7537833c9a4c66272cf3c9b397a6c32dea659c1bae8b3ffda0ef96f",
+      "c6d1fb4aa414d88e4844e1abf2e4802552f474b45b546e4257e54318129a3a1f",
+      "d4c0cad4396cedfc64dfc2f3fdf7d86ced0142797b43f9a7e65ada67b76fee7c",
+      "298ad099a47b3f07fe1b6d6a624b3088cf155820c488f32bb5a7f555c087a148",
+      "efcfe1b11c84b2aecc16ba877cbfdb57cdd92292361448671c45d8c79ffb3d95",
+      "918dd50708e9a76f6934d977bd224ba8af5015c62441be855b7461aca707ace2"
+     ]
+    }
+   ],
+   "last_same": "",
+   "first_different": "2.10.0",
+   "checked_at": 1796380908.957116,
+   "together": {},
+   "advisories": [],
+   "advice": "",
+   "secure_version": ""
+  }
+ ]
+}

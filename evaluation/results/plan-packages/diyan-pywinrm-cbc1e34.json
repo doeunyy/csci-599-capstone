@@ -1,0 +1,18 @@
+{
+ "project": "diyan-pywinrm-cbc1e34",
+ "upgrades": 2,
+ "steps": [
+  {
+   "packages": {
+    "requests": "2.34.2",
+    "xmltodict": "1.0.5"
+   },
+   "agent": false,
+   "why": "Together, tests pass and no difference was found",
+   "run_id": ""
+  }
+ ],
+ "left_out": {},
+ "trials": 1,
+ "seconds": 14
+}

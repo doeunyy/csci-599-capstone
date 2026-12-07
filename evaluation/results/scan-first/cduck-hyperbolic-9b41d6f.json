@@ -1,0 +1,46 @@
+{
+ "repository": "cduck/hyperbolic",
+ "project": "cduck-hyperbolic-9b41d6f",
+ "source": "https://github.com/cduck/hyperbolic/tree/9b41d6f798fbff5c1438f047f67c123d99dc69b4",
+ "as_of": "2024-03-05",
+ "tests": 23,
+ "calls": 22,
+ "dependencies": [
+  "drawsvg",
+  "numpy"
+ ],
+ "status": "",
+ "seconds": 26,
+ "upgrades": [
+  {
+   "project": "cduck-hyperbolic-9b41d6f",
+   "dependency": "drawsvg",
+   "module": "drawsvg",
+   "from_version": "2.3.0",
+   "to_version": "2.5.1",
+   "outcome": "safe",
+   "tests_before": 23,
+   "tests_after": 23,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796368091.5242398,
+   "together": {}
+  },
+  {
+   "project": "cduck-hyperbolic-9b41d6f",
+   "dependency": "numpy",
+   "module": "numpy",
+   "from_version": "1.26.4",
+   "to_version": "2.5.5",
+   "outcome": "safe",
+   "tests_before": 23,
+   "tests_after": 23,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796368100.557607,
+   "together": {}
+  }
+ ]
+}

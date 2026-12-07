@@ -1,0 +1,1 @@
+<span class="status {{ {"applied": "good", "awaiting_approval": "wait", "needs_review": "wait", "running": "", "rejected": "", "undone": ""}.get(r.status, "bad") }}">{{ r.status.replace("_", " ")|capitalize }}</span>

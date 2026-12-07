@@ -1,0 +1,46 @@
+{
+ "repository": "s4v4g3/otel-extensions-python",
+ "project": "s4v4g3-otel-extensions-python-7892110",
+ "source": "https://github.com/s4v4g3/otel-extensions-python/tree/789211091777d009ddb5ee2f9c151eebf6aa610f",
+ "as_of": "2024-10-21",
+ "tests": 39,
+ "calls": 32,
+ "dependencies": {
+  "opentelemetry-api": 40,
+  "opentelemetry-sdk": 40
+ },
+ "status": "",
+ "seconds": 23,
+ "upgrades": [
+  {
+   "project": "s4v4g3-otel-extensions-python-7892110",
+   "dependency": "opentelemetry-api",
+   "module": "opentelemetry",
+   "from_version": "1.27.0",
+   "to_version": "1.45.3",
+   "outcome": "safe",
+   "tests_before": 39,
+   "tests_after": 39,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796373527.165157,
+   "together": {}
+  },
+  {
+   "project": "s4v4g3-otel-extensions-python-7892110",
+   "dependency": "opentelemetry-sdk",
+   "module": "opentelemetry",
+   "from_version": "1.27.0",
+   "to_version": "1.45.3",
+   "outcome": "safe",
+   "tests_before": 39,
+   "tests_after": 39,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796373533.975584,
+   "together": {}
+  }
+ ]
+}

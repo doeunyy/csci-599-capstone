@@ -1,0 +1,102 @@
+[
+ {
+  "id": "call-1",
+  "call": "phonerepair.service:register_repair_job",
+  "args": [
+   {
+    "id": "JOB-001",
+    "customer": {
+     "full_name": "john doe",
+     "contact_number": "12345",
+     "alternate_emails": [
+      "jd@test.org"
+     ]
+    },
+    "device_model": "iPhone 11",
+    "items": [
+     {
+      "part_code": "BAT-11",
+      "quantity": 1,
+      "unit_cost": 40.0,
+      "unused_tag": "deprecated_meta"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "call-2",
+  "call": "phonerepair.service:add_replacement_parts",
+  "args": [
+   {
+    "id": "JOB-002",
+    "customer": {
+     "full_name": "Jane Doe",
+     "contact_number": "98765"
+    },
+    "device_model": "Galaxy A52",
+    "items": []
+   },
+   [
+    {
+     "part_code": "SCR-A52",
+     "quantity": 1,
+     "unit_cost": 65.5
+    }
+   ]
+  ]
+ },
+ {
+  "id": "call-3",
+  "call": "phonerepair.service:update_job_status",
+  "args": [
+   {
+    "id": "JOB-003",
+    "customer": {
+     "full_name": "Mark Spencer",
+     "contact_number": "45678",
+     "alternate_emails": [
+      "mark@spencer.co"
+     ]
+    },
+    "device_model": "iPad Air",
+    "items": [
+     {
+      "part_code": "CHG-PORT",
+      "quantity": 1,
+      "unit_cost": 25.0,
+      "notes": "Initial check"
+     }
+    ],
+    "status": "in_progress"
+   },
+   "waiting_parts",
+   "Needs OEM connector"
+  ]
+ },
+ {
+  "id": "call-4",
+  "call": "phonerepair.service:summarize_job",
+  "args": [
+   {
+    "id": "JOB-004",
+    "customer": {
+     "full_name": "sara connor",
+     "contact_number": "333444",
+     "alternate_emails": [
+      "sara@cyberdyne.io"
+     ]
+    },
+    "device_model": "OnePlus 9",
+    "items": [
+     {
+      "part_code": "SPK-OP9",
+      "quantity": 2,
+      "unit_cost": 15.0
+     }
+    ],
+    "diagnostic_code": 500
+   }
+  ]
+ }
+]

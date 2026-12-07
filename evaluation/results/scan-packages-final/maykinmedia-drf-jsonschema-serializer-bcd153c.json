@@ -1,0 +1,346 @@
+{
+ "repository": "maykinmedia/drf-jsonschema-serializer",
+ "project": "maykinmedia-drf-jsonschema-serializer-bcd153c",
+ "source": "https://github.com/maykinmedia/drf-jsonschema-serializer/tree/bcd153ca8243766a43b842546ca9e3e1704e5716",
+ "as_of": "2025-05-14",
+ "tests": 837,
+ "calls": 13,
+ "dependencies": {
+  "django": 71,
+  "djangorestframework": 128,
+  "jsonschema": 126
+ },
+ "status": "",
+ "seconds": 37,
+ "upgrades": [
+  {
+   "project": "maykinmedia-drf-jsonschema-serializer-bcd153c",
+   "dependency": "django",
+   "module": "django",
+   "from_version": "5.2.1",
+   "to_version": "6.1.4",
+   "outcome": "safe",
+   "tests_before": 837,
+   "tests_after": 837,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796380789.775865,
+   "together": {},
+   "advisories": [
+    {
+     "id": "CVE-2025-13473",
+     "source": "GHSA-2mcm-79hx-8fxw",
+     "summary": "Django has Observable Timing Discrepancy",
+     "severity": "low",
+     "fixed": "5.2.11"
+    },
+    {
+     "id": "CVE-2025-14550",
+     "source": "GHSA-33mw-q7rj-mjwj",
+     "summary": "Django has Inefficient Algorithmic Complexity",
+     "severity": "low",
+     "fixed": "5.2.11"
+    },
+    {
+     "id": "CVE-2026-48588",
+     "source": "GHSA-3h9f-r86x-qvjx",
+     "summary": "Django: cache middleware may expose private responses when unrelated request cookies are present",
+     "severity": "low",
+     "fixed": "5.2.16"
+    },
+    {
+     "id": "CVE-2026-1285",
+     "source": "GHSA-4rrr-2h4v-f3j9",
+     "summary": "Django has Inefficient Algorithmic Complexity",
+     "severity": "low",
+     "fixed": "5.2.11"
+    },
+    {
+     "id": "CVE-2026-6907",
+     "source": "GHSA-5hrc-gvxj-w55p",
+     "summary": "Django Uses Cache Containing Sensitive Information",
+     "severity": "low",
+     "fixed": "5.2.14"
+    },
+    {
+     "id": "CVE-2026-33033",
+     "source": "GHSA-5mf9-h53q-7mhq",
+     "summary": "Django has potential DoS via MultiPartParser through crafted multipart uploads",
+     "severity": "moderate",
+     "fixed": "5.2.13"
+    },
+    {
+     "id": "CVE-2026-1312",
+     "source": "GHSA-6426-9fv3-65x8",
+     "summary": "Django has an SQL Injection issue",
+     "severity": "moderate",
+     "fixed": "5.2.11"
+    },
+    {
+     "id": "CVE-2025-57833",
+     "source": "GHSA-6w2r-r2m5-xq5w",
+     "summary": "Django is subject to SQL injection through its column aliases",
+     "severity": "high",
+     "fixed": "5.2.6"
+    },
+    {
+     "id": "CVE-2026-35192",
+     "source": "GHSA-7h2m-m8vj-598h",
+     "summary": "Django Uses Persistent Cookies Containing Sensitive Information ",
+     "severity": "low",
+     "fixed": "5.2.14"
+    },
+    {
+     "id": "CVE-2025-48432",
+     "source": "GHSA-7xr5-9hcq-chf9",
+     "summary": "Django Improper Output Neutralization for Logs vulnerability",
+     "severity": "moderate",
+     "fixed": "5.2.2"
+    },
+    {
+     "id": "CVE-2026-8404",
+     "source": "GHSA-8cjm-8mp7-r2xf",
+     "summary": "Django: UpdateCacheMiddleware may disclose cached responses due to case-sensitive Cache-Control handling",
+     "severity": "low",
+     "fixed": "5.2.15"
+    },
+    {
+     "id": "CVE-2026-25673",
+     "source": "GHSA-8p8v-wh79-9r56",
+     "summary": "Django vulnerable to Uncontrolled Resource Consumption",
+     "severity": "high",
+     "fixed": "5.2.12"
+    },
+    {
+     "id": "CVE-2026-53878",
+     "source": "GHSA-8qcx-xf44-272x",
+     "summary": "Django: DomainNameValidator permits newline characters that may enable HTTP header injection",
+     "severity": "moderate",
+     "fixed": "5.2.16"
+    },
+    {
+     "id": "CVE-2026-48587",
+     "source": "GHSA-923m-gv2p-w5qp",
+     "summary": "Django: has_vary_header may expose cached responses when Vary values contain whitespace",
+     "severity": "low",
+     "fixed": "5.2.15"
+    },
+    {
+     "id": "CVE-2026-33034",
+     "source": "GHSA-933h-hp56-hf7m",
+     "summary": "Django: SGI requests with a missing or understated `Content-Length` header could bypass the `DATA_UPLOAD_MAX_MEMORY_SIZE` limit",
+     "severity": "high",
+     "fixed": "5.2.13"
+    },
+    {
+     "id": "CVE-2026-53877",
+     "source": "GHSA-crhf-3pfg-w68w",
+     "summary": " Django: GDALRaster may over-read heap memory when constructed from bytes",
+     "severity": "moderate",
+     "fixed": "5.2.16"
+    },
+    {
+     "id": "CVE-2025-64459",
+     "source": "GHSA-frmv-pr5f-9mcr",
+     "summary": "Django vulnerable to SQL injection via _connector keyword argument in QuerySet and Q objects.",
+     "severity": "critical",
+     "fixed": "5.2.8"
+    },
+    {
+     "id": "CVE-2026-1287",
+     "source": "GHSA-gvg8-93h5-g6qq",
+     "summary": "Django has an SQL Injection issue",
+     "severity": "high",
+     "fixed": "5.2.11"
+    },
+    {
+     "id": "CVE-2026-6873",
+     "source": "GHSA-h7pc-vwp9-298g",
+     "summary": "Django: signed cookies are vulnerable to salt namespace collisions",
+     "severity": "low",
+     "fixed": "5.2.15"
+    },
+    {
+     "id": "CVE-2025-59681",
+     "source": "GHSA-hpr9-3m2g-3j9p",
+     "summary": "Django vulnerable to SQL injection in column aliases",
+     "severity": "high",
+     "fixed": "5.2.7"
+    },
+    {
+     "id": "CVE-2026-25674",
+     "source": "GHSA-mjgh-79qc-68w3",
+     "summary": "Django has a Race Condition vulnerability",
+     "severity": "low",
+     "fixed": "5.2.12"
+    },
+    {
+     "id": "CVE-2026-7666",
+     "source": "GHSA-mm6v-q8q9-pgcf",
+     "summary": "Django fails to prevent reuse of a partially-initialized connection after a failed `STARTTLS` handshake",
+     "severity": "low",
+     "fixed": "5.2.15"
+    },
+    {
+     "id": "CVE-2026-4292",
+     "source": "GHSA-mmwr-2jhp-mc7j",
+     "summary": "Django vulnerable to privilege abuse in ModelAdmin.list_editable",
+     "severity": "low",
+     "fixed": "5.2.13"
+    },
+    {
+     "id": "CVE-2026-3902",
+     "source": "GHSA-mvfq-ggxm-9mc5",
+     "summary": "Django vulnerable to ASGI header spoofing via underscore/hyphen conflation",
+     "severity": "high",
+     "fixed": "5.2.13"
+    },
+    {
+     "id": "CVE-2026-1207",
+     "source": "GHSA-mwm9-4648-f68q",
+     "summary": "Django has an SQL Injection issue",
+     "severity": "high",
+     "fixed": "5.2.11"
+    },
+    {
+     "id": "CVE-2026-4277",
+     "source": "GHSA-pwjp-ccjc-ghwg",
+     "summary": "Django vulnerable to privilege abuse in GenericInlineModelAdmin",
+     "severity": "low",
+     "fixed": "5.2.13"
+    },
+    {
+     "id": "CVE-2026-15830",
+     "source": "GHSA-q238-5cxm-5c9h",
+     "summary": "Django GeoDjango vulnerable to denial of service through deeply nested geometry collections",
+     "severity": "moderate",
+     "fixed": "5.2.17"
+    },
+    {
+     "id": "CVE-2025-59682",
+     "source": "GHSA-q95w-c7qg-hrff",
+     "summary": "Django vulnerable to partial directory traversal via archives",
+     "severity": "low",
+     "fixed": "5.2.7"
+    },
+    {
+     "id": "CVE-2026-35193",
+     "source": "GHSA-qpc8-7fxc-cm4p",
+     "summary": "Django: UpdateCacheMiddleware may disclose private cached responses by omitting Authorization from Vary",
+     "severity": "low",
+     "fixed": "5.2.15"
+    },
+    {
+     "id": "CVE-2025-64458",
+     "source": "GHSA-qw25-v68c-qjf3",
+     "summary": "Django has a denial-of-service vulnerability in HttpResponseRedirect and HttpResponsePermanentRedirect on Windows",
+     "severity": "high",
+     "fixed": "5.2.8"
+    },
+    {
+     "id": "CVE-2025-13372",
+     "source": "GHSA-rqw2-ghq9-44m7",
+     "summary": "Django is vulnerable to SQL injection in column aliases",
+     "severity": "moderate",
+     "fixed": "5.2.9"
+    },
+    {
+     "id": "CVE-2025-64460",
+     "source": "GHSA-vrcr-9hj9-jcg6",
+     "summary": "Django is vulnerable to DoS via XML serializer text extraction",
+     "severity": "moderate",
+     "fixed": "5.2.9"
+    },
+    {
+     "id": "CVE-2026-5766",
+     "source": "GHSA-w26r-rmm8-9c29",
+     "summary": "Django has an Improper Handling of Length Parameter Inconsistency",
+     "severity": "moderate",
+     "fixed": "5.2.14"
+    },
+    {
+     "id": "CVE-2026-15307",
+     "source": "GHSA-wvqv-fj8w-qmhm",
+     "summary": "Django GeoDjango spatial lookups allow file writes and outbound requests through GDAL raster parsing",
+     "severity": "high",
+     "fixed": "5.2.17"
+    }
+   ],
+   "advice": "safe",
+   "secure_version": "5.2.17"
+  },
+  {
+   "project": "maykinmedia-drf-jsonschema-serializer-bcd153c",
+   "dependency": "djangorestframework",
+   "module": "rest_framework",
+   "from_version": "3.16.0",
+   "to_version": "3.18.3",
+   "outcome": "safe",
+   "tests_before": 837,
+   "tests_after": 837,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796380796.935196,
+   "together": {},
+   "advisories": [
+    {
+     "id": "CVE-2026-73228",
+     "source": "GHSA-2m8g-3cmr-wg3w",
+     "summary": "Django REST framework: Potential bypass of Django `DATA_UPLOAD_MAX_MEMORY_SIZE` when parsing oversized JSON and urlencoded request bodies via DRF `request.data`",
+     "severity": "moderate",
+     "fixed": "3.17.2"
+    },
+    {
+     "id": "CVE-2026-114138",
+     "source": "GHSA-33wh-fxxf-88vv",
+     "summary": "Django REST framework: Accept header with many large quoted parameters burns ~19s of CPU per request in content negotiation",
+     "severity": "high",
+     "fixed": "3.18.2"
+    },
+    {
+     "id": "CVE-2026-114136",
+     "source": "GHSA-3547-9m27-7rxg",
+     "summary": "Django REST framework: JSONParser applies an attacker-named codec to the request stream",
+     "severity": "high",
+     "fixed": "3.18.2"
+    },
+    {
+     "id": "CVE-2026-73229",
+     "source": "GHSA-g47c-3xmw-q6m2",
+     "summary": "Django REST framework: AdminRenderer may disclose GET-protected data when rendering invalid write requests",
+     "severity": "moderate",
+     "fixed": "3.17.2"
+    },
+    {
+     "id": "CVE-2026-114137",
+     "source": "GHSA-xw6w-gcfp-cf8m",
+     "summary": "Django REST framework: TokenProxy.delete() reports success and revokes nothing",
+     "severity": "high",
+     "fixed": "3.18.2"
+    }
+   ],
+   "advice": "safe",
+   "secure_version": "3.18.2"
+  },
+  {
+   "project": "maykinmedia-drf-jsonschema-serializer-bcd153c",
+   "dependency": "jsonschema",
+   "module": "jsonschema",
+   "from_version": "4.23.0",
+   "to_version": "4.26.0",
+   "outcome": "safe",
+   "tests_before": 837,
+   "tests_after": 837,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796380804.4335098,
+   "together": {},
+   "advisories": [],
+   "advice": "",
+   "secure_version": ""
+  }
+ ]
+}

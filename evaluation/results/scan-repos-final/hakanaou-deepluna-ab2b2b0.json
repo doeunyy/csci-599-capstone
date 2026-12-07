@@ -1,0 +1,253 @@
+{
+ "repository": "Hakanaou/deepLuna",
+ "project": "hakanaou-deepluna-ab2b2b0",
+ "source": "https://github.com/Hakanaou/deepLuna/tree/ab2b2b08235f7da6571d5dcb0dbf19a99669e38b",
+ "as_of": "2023-09-04",
+ "tests": 24,
+ "calls": 15,
+ "dependencies": [
+  "certifi",
+  "charset-normalizer",
+  "idna",
+  "requests",
+  "urllib3"
+ ],
+ "status": "",
+ "seconds": 31,
+ "upgrades": [
+  {
+   "project": "hakanaou-deepluna-ab2b2b0",
+   "dependency": "certifi",
+   "module": "certifi",
+   "from_version": "2021.5.30",
+   "to_version": "2026.11.20",
+   "outcome": "tests pass, not used by any compared call",
+   "tests_before": 24,
+   "tests_after": 24,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796381133.538708,
+   "together": {},
+   "advisories": [
+    {
+     "id": "CVE-2024-39689",
+     "source": "GHSA-248v-346w-9cwc",
+     "summary": "Certifi removes GLOBALTRUST root certificate",
+     "severity": "low",
+     "fixed": "2024.7.4"
+    },
+    {
+     "id": "CVE-2022-23491",
+     "source": "GHSA-43fp-rhv2-5gv8",
+     "summary": "Certifi removing TrustCor root certificate",
+     "severity": "moderate",
+     "fixed": "2022.12.7"
+    },
+    {
+     "id": "CVE-2026-144304",
+     "source": "GHSA-6q48-6c7w-9gw2",
+     "summary": "certifi bundles emSign root CAs with compromised intermediate CA keys",
+     "severity": "critical",
+     "fixed": "2026.10.18"
+    },
+    {
+     "id": "CVE-2023-37920",
+     "source": "GHSA-xqr8-7jwr-rhp7",
+     "summary": "Removal of e-Tugra root certificate",
+     "severity": "high",
+     "fixed": "2023.7.22"
+    }
+   ],
+   "advice": "safe",
+   "secure_version": "2026.10.18"
+  },
+  {
+   "project": "hakanaou-deepluna-ab2b2b0",
+   "dependency": "idna",
+   "module": "idna",
+   "from_version": "3.2",
+   "to_version": "3.21",
+   "outcome": "tests pass, not used by any compared call",
+   "tests_before": 24,
+   "tests_after": 24,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796381142.3263822,
+   "together": {},
+   "advisories": [
+    {
+     "id": "CVE-2026-45409",
+     "source": "GHSA-65pc-fj4g-8rjx",
+     "summary": "Internationalized Domain Names in Applications (IDNA): Specially crafted inputs to idna.encode() can bypass CVE-2024-3651 fix",
+     "severity": "moderate",
+     "fixed": "3.15"
+    },
+    {
+     "id": "CVE-2024-3651",
+     "source": "GHSA-jjg7-2v4v-x38h",
+     "summary": "Internationalized Domain Names in Applications (IDNA) vulnerable to denial of service from specially crafted inputs to idna.encode",
+     "severity": "moderate",
+     "fixed": "3.7"
+    }
+   ],
+   "advice": "safe",
+   "secure_version": "3.15"
+  },
+  {
+   "project": "hakanaou-deepluna-ab2b2b0",
+   "dependency": "requests",
+   "module": "requests",
+   "from_version": "2.26.0",
+   "to_version": "2.34.2",
+   "outcome": "tests pass, not used by any compared call",
+   "tests_before": 24,
+   "tests_after": 24,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796381145.3335419,
+   "together": {},
+   "advisories": [
+    {
+     "id": "CVE-2024-47081",
+     "source": "GHSA-9hjg-9r4m-mvj7",
+     "summary": "Requests vulnerable to .netrc credentials leak via malicious URLs",
+     "severity": "moderate",
+     "fixed": "2.32.4"
+    },
+    {
+     "id": "CVE-2024-35195",
+     "source": "GHSA-9wx4-h78v-vm56",
+     "summary": "Requests `Session` object does not verify requests after making first request with verify=False",
+     "severity": "moderate",
+     "fixed": "2.32.0"
+    },
+    {
+     "id": "CVE-2026-25645",
+     "source": "GHSA-gc5v-m9x4-r6x2",
+     "summary": "Requests has Insecure Temp File Reuse in its extract_zipped_paths() utility function",
+     "severity": "moderate",
+     "fixed": "2.33.0"
+    },
+    {
+     "id": "CVE-2023-32681",
+     "source": "GHSA-j8r2-6x86-q33q",
+     "summary": "Unintended leak of Proxy-Authorization header in requests",
+     "severity": "moderate",
+     "fixed": "2.31.0"
+    }
+   ],
+   "advice": "safe",
+   "secure_version": "2.33.0"
+  },
+  {
+   "project": "hakanaou-deepluna-ab2b2b0",
+   "dependency": "urllib3",
+   "module": "urllib3",
+   "from_version": "1.26.6",
+   "to_version": "2.8.0",
+   "outcome": "tests pass, not used by any compared call",
+   "tests_before": 24,
+   "tests_after": 24,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796381148.418266,
+   "together": {},
+   "advisories": [
+    {
+     "id": "CVE-2025-66471",
+     "source": "GHSA-2xpw-w6gg-jr37",
+     "summary": "urllib3 streaming API improperly handles highly compressed data",
+     "severity": "high",
+     "fixed": "2.6.0"
+    },
+    {
+     "id": "CVE-2024-37891",
+     "source": "GHSA-34jh-p97f-mpxf",
+     "summary": "urllib3's Proxy-Authorization request header isn't stripped during cross-origin redirects",
+     "severity": "moderate",
+     "fixed": "1.26.19"
+    },
+    {
+     "id": "CVE-2026-21441",
+     "source": "GHSA-38jv-5279-wg99",
+     "summary": "Decompression-bomb safeguards bypassed when following HTTP redirects (streaming API)",
+     "severity": "high",
+     "fixed": "2.6.3"
+    },
+    {
+     "id": "CVE-2026-97687",
+     "source": "GHSA-8988-9cw3-xx77",
+     "summary": "urllib3: HTTPS proxy TLS configuration may be ignored or overridden",
+     "severity": "high",
+     "fixed": "2.8.0"
+    },
+    {
+     "id": "CVE-2023-45803",
+     "source": "GHSA-g4mx-q9vg-27p4",
+     "summary": "urllib3's request body not stripped after redirect from 303 status changes request method to GET",
+     "severity": "moderate",
+     "fixed": "1.26.18"
+    },
+    {
+     "id": "CVE-2025-66418",
+     "source": "GHSA-gm62-xv2j-4w53",
+     "summary": "urllib3 allows an unbounded number of links in the decompression chain",
+     "severity": "high",
+     "fixed": "2.6.0"
+    },
+    {
+     "id": "CVE-2025-50181",
+     "source": "GHSA-pq67-6m6q-mj2v",
+     "summary": "urllib3 redirects are not disabled when retries are disabled on PoolManager instantiation",
+     "severity": "moderate",
+     "fixed": "2.5.0"
+    },
+    {
+     "id": "CVE-2026-44431",
+     "source": "GHSA-qccp-gfcp-xxvc",
+     "summary": "urllib3: Sensitive headers forwarded across origins in proxied low-level redirects",
+     "severity": "high",
+     "fixed": "2.7.0"
+    },
+    {
+     "id": "CVE-2023-43804",
+     "source": "GHSA-v845-jxx5-vc9f",
+     "summary": "`Cookie` HTTP header isn't stripped on cross-origin redirects",
+     "severity": "high",
+     "fixed": "1.26.17"
+    },
+    {
+     "id": "CVE-2026-97689",
+     "source": "GHSA-vxq7-64xx-v4gw",
+     "summary": "urllib3: HTTPResponse.stream()/read_chunked() buffers an unbounded chunk-size line into memory",
+     "severity": "high",
+     "fixed": "2.8.0"
+    }
+   ],
+   "advice": "safe",
+   "secure_version": "2.8.0"
+  },
+  {
+   "project": "hakanaou-deepluna-ab2b2b0",
+   "dependency": "charset-normalizer",
+   "module": "charset_normalizer",
+   "from_version": "2.0.4",
+   "to_version": "3.5.3",
+   "outcome": "tests pass, not used by any compared call",
+   "tests_before": 24,
+   "tests_after": 24,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796381138.51722,
+   "together": {},
+   "advisories": [],
+   "advice": "",
+   "secure_version": ""
+  }
+ ]
+}

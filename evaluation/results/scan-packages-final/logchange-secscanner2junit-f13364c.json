@@ -1,0 +1,67 @@
+{
+ "repository": "logchange/SecScanner2JUnit",
+ "project": "logchange-secscanner2junit-f13364c",
+ "source": "https://github.com/logchange/SecScanner2JUnit/tree/f13364cb4e86ae745826034f969051c775da8908",
+ "as_of": "2025-10-08",
+ "tests": 12,
+ "calls": 14,
+ "dependencies": {
+  "pyyaml": 6,
+  "setuptools": 0
+ },
+ "status": "",
+ "seconds": 18,
+ "upgrades": [
+  {
+   "project": "logchange-secscanner2junit-f13364c",
+   "dependency": "setuptools",
+   "module": "_distutils_hack",
+   "from_version": "80.9.0",
+   "to_version": "84.2.1",
+   "outcome": "tests pass, not used by any compared call",
+   "tests_before": 12,
+   "tests_after": 12,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796380872.97475,
+   "together": {},
+   "advisories": [
+    {
+     "id": "CVE-2026-59890",
+     "source": "GHSA-h35f-9h28-mq5c",
+     "summary": "setuptools: MANIFEST.in exclusion bypass in sdist via Unicode normalization collision (NFC/NFD) on macOS APFS/HFS+",
+     "severity": "moderate",
+     "fixed": "83.0.0"
+    },
+    {
+     "id": "GHSA-xmj3-9gf7-h52w",
+     "source": "GHSA-xmj3-9gf7-h52w",
+     "summary": "setuptools: Windows path escape via namespace_packages.txt during legacy wheel installation  Description",
+     "severity": "low",
+     "fixed": "84.1.0"
+    }
+   ],
+   "advice": "safe",
+   "secure_version": "84.1.0"
+  },
+  {
+   "project": "logchange-secscanner2junit-f13364c",
+   "dependency": "pyyaml",
+   "module": "_yaml",
+   "from_version": "6.0.3",
+   "to_version": "6.0.4",
+   "outcome": "safe",
+   "tests_before": 12,
+   "tests_after": 12,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796380867.767918,
+   "together": {},
+   "advisories": [],
+   "advice": "",
+   "secure_version": ""
+  }
+ ]
+}

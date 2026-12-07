@@ -22,7 +22,7 @@ def _diff(before, after, path: str) -> list[dict]:
 
 
 def compare(baseline: dict, candidate: dict) -> list[dict]:
-    """Differences that block a migration. Details of an exception are reported by error_detail_changes instead."""
+    """All differences in results and exception types. Details of an exception are reported by error_changes."""
     drift = []
     for case_id, before in baseline.items():
         after = candidate.get(case_id)
@@ -36,18 +36,37 @@ def compare(baseline: dict, candidate: dict) -> list[dict]:
     return drift
 
 
-def error_detail_changes(baseline: dict, candidate: dict) -> list[dict]:
-    """Same exception type, but different codes, locations or messages for callers that read them.
+def split_drift(drift: list[dict], baseline: dict, recorded: set[str]) -> tuple[list[dict], list[dict]]:
+    """Separate differences that block a migration from ones that only warn the reviewer.
 
-    Often impossible to reproduce on a new major version, so these warn the reviewer instead of blocking.
-    One entry per kind of change, with an example input.
+    Blocking: an input that used to work now behaves differently, or a recorded input that used to be rejected is now
+    accepted. How an invalid input fails may change: maintainers accept that in real migrations.
+    """
+    blocking, warning = [], []
+    for d in drift:
+        rejected_before = baseline[d["case"]]["exception"] is not None
+        now_accepted = d["after"] is not None and rejected_before and d["after"].get("exception") is None
+        blocks = not rejected_before or (now_accepted and d["case"] in recorded)
+        (blocking if blocks else warning).append(d)
+    return blocking, warning
+
+
+def _as_error(observation: dict) -> list[dict]:
+    return [{"loc": [], "type": observation["exception"] or "accepted", "msg": observation.get("detail", "")[:200]}]
+
+
+def error_changes(baseline: dict, candidate: dict, failures: list[dict]) -> list[dict]:
+    """What changed for inputs that fail, one entry per kind of change with an example.
+
+    Covers a different exception (`failures`) and the same exception with other codes, locations or messages.
     """
     changes = {}
+    pairs = [(d["case"], _as_error(d["before"]), _as_error(d["after"] or {"exception": "no result"})) for d in failures]
     for case_id, before in baseline.items():
         after = candidate.get(case_id)
-        if not after or not before["exception"] or before["exception"] != after["exception"]:
-            continue
-        old, new = before.get("errors") or [], after.get("errors") or []
+        if after and before["exception"] and before["exception"] == after["exception"]:
+            pairs.append((case_id, before.get("errors") or [], after.get("errors") or []))
+    for case_id, old, new in pairs:
         if old != new:
             key = (tuple(e["type"] for e in old), tuple(e["type"] for e in new))
             changes.setdefault(key, {"case": case_id, "before": old, "after": new, "count": 0})["count"] += 1

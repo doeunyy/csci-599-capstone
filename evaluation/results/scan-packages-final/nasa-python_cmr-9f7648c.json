@@ -1,0 +1,33 @@
+{
+ "repository": "nasa/python_cmr",
+ "project": "nasa-python_cmr-9f7648c",
+ "source": "https://github.com/nasa/python_cmr/tree/9f7648ccb925b9c0eb50241e35f15d6454e89505",
+ "as_of": "2026-08-23",
+ "tests": 122,
+ "calls": 178,
+ "dependencies": {
+  "python-dateutil": 24
+ },
+ "status": "",
+ "seconds": 17,
+ "upgrades": [
+  {
+   "project": "nasa-python_cmr-9f7648c",
+   "dependency": "python-dateutil",
+   "module": "dateutil",
+   "from_version": "2.9.0.post0",
+   "to_version": "4.0.0",
+   "outcome": "safe",
+   "tests_before": 122,
+   "tests_after": 122,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796380854.5101912,
+   "together": {},
+   "advisories": [],
+   "advice": "",
+   "secure_version": ""
+  }
+ ]
+}

@@ -1,0 +1,113 @@
+[
+ {
+  "id": "call_01_analyze_mono",
+  "call": "audiomix.service:analyze_clip",
+  "args": [
+   {
+    "samples": [
+     [
+      0.0,
+      0.5,
+      1.0,
+      0.5,
+      0.0,
+      -0.5,
+      -1.0,
+      -0.5
+     ]
+    ],
+    "sample_rate": 8000
+   }
+  ]
+ },
+ {
+  "id": "call_02_gain_stages",
+  "call": "audiomix.service:apply_gain_stages",
+  "args": [
+   {
+    "samples": [
+     [
+      0.1,
+      0.2,
+      0.3
+     ]
+    ],
+    "sample_rate": 44100
+   },
+   [
+    -6.0205999,
+    6.0205999
+   ]
+  ]
+ },
+ {
+  "id": "call_03_normalize",
+  "call": "audiomix.service:normalize_clip",
+  "args": [
+   {
+    "samples": [
+     [
+      0.25,
+      -0.5,
+      0.25
+     ]
+    ],
+    "sample_rate": 48000
+   },
+   -3.010299956639812
+  ]
+ },
+ {
+  "id": "call_04_mix",
+  "call": "audiomix.service:mix_tracks",
+  "args": [
+   [
+    {
+     "clip": {
+      "samples": [
+       [
+        0.5,
+        0.5
+       ]
+      ],
+      "sample_rate": 44100
+     },
+     "gain_db": -6.020599913279624,
+     "pan": -1.0
+    },
+    {
+     "clip": {
+      "samples": [
+       [
+        0.8,
+        0.8
+       ]
+      ],
+      "sample_rate": 44100
+     },
+     "gain_db": 0.0,
+     "pan": 1.0
+    }
+   ],
+   0.0
+  ]
+ },
+ {
+  "id": "call_05_quantize",
+  "call": "audiomix.service:quantize_to_pcm16",
+  "args": [
+   {
+    "samples": [
+     [
+      0.0,
+      0.5,
+      -0.5,
+      1.0,
+      -1.0
+     ]
+    ],
+    "sample_rate": 44100
+   }
+  ]
+ }
+]

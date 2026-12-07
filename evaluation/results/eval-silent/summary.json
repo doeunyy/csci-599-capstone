@@ -1,0 +1,152 @@
+{
+ "agent_versions": [
+  "5e6076402625"
+ ],
+ "total_cost_usd": 0.1,
+ "held_out": {
+  "B0 upgrade only": {
+   "runs": 1,
+   "errors": 0,
+   "migration_success_rate": 0.0,
+   "success_rate_by_repeat": [
+    0.0
+   ],
+   "success_rate_stdev": null,
+   "hidden_test_pass_rate": 0.429,
+   "reported_success_rate": 1.0,
+   "false_success_rate": 1.0,
+   "recovery_rate": null,
+   "mean_attempts": 0,
+   "mean_first_attempt_drift": null,
+   "mean_input_tokens": 0,
+   "mean_output_tokens": 0,
+   "mean_cost_usd": 0.0,
+   "latency_p50_s": 0.0,
+   "latency_p95_s": 0.0
+  },
+  "B1 single shot": {
+   "runs": 0,
+   "errors": 0,
+   "migration_success_rate": null,
+   "success_rate_by_repeat": [],
+   "success_rate_stdev": null,
+   "hidden_test_pass_rate": 0.0,
+   "reported_success_rate": null,
+   "false_success_rate": null,
+   "recovery_rate": null,
+   "mean_attempts": null,
+   "mean_first_attempt_drift": null,
+   "mean_input_tokens": null,
+   "mean_output_tokens": null,
+   "mean_cost_usd": null,
+   "latency_p50_s": null,
+   "latency_p95_s": null
+  },
+  "B2 test-driven agent": {
+   "runs": 3,
+   "errors": 0,
+   "migration_success_rate": 0.0,
+   "success_rate_by_repeat": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "success_rate_stdev": 0.0,
+   "hidden_test_pass_rate": 0.429,
+   "reported_success_rate": 1.0,
+   "false_success_rate": 1.0,
+   "recovery_rate": null,
+   "mean_attempts": 1.33,
+   "mean_first_attempt_drift": null,
+   "mean_input_tokens": 5131,
+   "mean_output_tokens": 1553,
+   "mean_cost_usd": 0.0097,
+   "latency_p50_s": 38.6,
+   "latency_p95_s": 41.3
+  },
+  "TraceLock without memory": {
+   "runs": 3,
+   "errors": 0,
+   "migration_success_rate": 1.0,
+   "success_rate_by_repeat": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "success_rate_stdev": 0.0,
+   "hidden_test_pass_rate": 1.0,
+   "reported_success_rate": 0.667,
+   "false_success_rate": 0.0,
+   "recovery_rate": 0.667,
+   "mean_attempts": 3.33,
+   "mean_first_attempt_drift": 2,
+   "mean_input_tokens": 16666,
+   "mean_output_tokens": 3097,
+   "mean_cost_usd": 0.0241,
+   "latency_p50_s": 64.0,
+   "latency_p95_s": 64.3
+  },
+  "TraceLock": {
+   "runs": 0,
+   "errors": 0,
+   "migration_success_rate": null,
+   "success_rate_by_repeat": [],
+   "success_rate_stdev": null,
+   "hidden_test_pass_rate": 0.0,
+   "reported_success_rate": null,
+   "false_success_rate": null,
+   "recovery_rate": null,
+   "mean_attempts": null,
+   "mean_first_attempt_drift": null,
+   "mean_input_tokens": null,
+   "mean_output_tokens": null,
+   "mean_cost_usd": null,
+   "latency_p50_s": null,
+   "latency_p95_s": null
+  }
+ },
+ "development": {
+  "TraceLock": {
+   "runs": 0,
+   "errors": 0,
+   "migration_success_rate": null,
+   "success_rate_by_repeat": [],
+   "success_rate_stdev": null,
+   "hidden_test_pass_rate": 0.0,
+   "reported_success_rate": null,
+   "false_success_rate": null,
+   "recovery_rate": null,
+   "mean_attempts": null,
+   "mean_first_attempt_drift": null,
+   "mean_input_tokens": null,
+   "mean_output_tokens": null,
+   "mean_cost_usd": null,
+   "latency_p50_s": null,
+   "latency_p95_s": null
+  }
+ },
+ "held_out_success_by_fixture": {
+  "B0 upgrade only": {
+   "silent_pydantic_3_clinic": 0.0
+  },
+  "B1 single shot": {
+   "silent_pydantic_3_clinic": null
+  },
+  "B2 test-driven agent": {
+   "silent_pydantic_3_clinic": 0.0
+  },
+  "TraceLock without memory": {
+   "silent_pydantic_3_clinic": 1.0
+  },
+  "TraceLock": {
+   "silent_pydantic_3_clinic": null
+  }
+ },
+ "fingerprint_detector_held_out": {
+  "patches": 4,
+  "broken": 4,
+  "recall": 1.0,
+  "false_positive_rate": null,
+  "correct_patches": 0
+ }
+}

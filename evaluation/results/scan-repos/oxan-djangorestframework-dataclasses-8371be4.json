@@ -1,0 +1,62 @@
+{
+ "repository": "oxan/djangorestframework-dataclasses",
+ "project": "oxan-djangorestframework-dataclasses-8371be4",
+ "source": "https://github.com/oxan/djangorestframework-dataclasses/tree/8371be49f16c884f073e1b8d61cd95bb97f4b781",
+ "as_of": "2025-05-14",
+ "tests": 80,
+ "calls": 17,
+ "dependencies": [
+  "django",
+  "djangorestframework",
+  "typing-extensions"
+ ],
+ "status": "",
+ "seconds": 25,
+ "upgrades": [
+  {
+   "project": "oxan-djangorestframework-dataclasses-8371be4",
+   "dependency": "typing-extensions",
+   "module": "typing_extensions",
+   "from_version": "4.13.2",
+   "to_version": "4.16.0",
+   "outcome": "tests pass, not used by any compared call",
+   "tests_before": 80,
+   "tests_after": 80,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796368440.927478,
+   "together": {}
+  },
+  {
+   "project": "oxan-djangorestframework-dataclasses-8371be4",
+   "dependency": "django",
+   "module": "django",
+   "from_version": "5.2.1",
+   "to_version": "6.1.4",
+   "outcome": "safe",
+   "tests_before": 80,
+   "tests_after": 80,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796368429.71371,
+   "together": {}
+  },
+  {
+   "project": "oxan-djangorestframework-dataclasses-8371be4",
+   "dependency": "djangorestframework",
+   "module": "rest_framework",
+   "from_version": "3.16.0",
+   "to_version": "3.18.3",
+   "outcome": "safe",
+   "tests_before": 80,
+   "tests_after": 80,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796368435.6233878,
+   "together": {}
+  }
+ ]
+}

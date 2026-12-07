@@ -1,0 +1,77 @@
+[
+ {
+  "id": "call_1",
+  "call": "tracklabel.service:register_manifest",
+  "args": [
+   {
+    "tracking_id": "TRK-9001",
+    "weight_kg": 4.2,
+    "status_code": "100",
+    "route_id": 88,
+    "tags": [
+     "standard"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "call_2",
+  "call": "tracklabel.service:duplicate_with_override",
+  "args": [
+   {
+    "tracking_id": "TRK-9002",
+    "weight_kg": 1.5,
+    "status_code": 100,
+    "route_id": "RT-12",
+    "tags": []
+   },
+   {
+    "status_code": 300
+   }
+  ]
+ },
+ {
+  "id": "call_3",
+  "call": "tracklabel.service:update_event_checkpoint",
+  "args": [
+   {
+    "tracking_id": "TRK-9003",
+    "weight_kg": 2.0,
+    "status_code": 100,
+    "route_id": 5,
+    "events": [
+     {
+      "event_code": "SORT",
+      "location": "HUB_NORTH",
+      "checkpoint_index": 1
+     }
+    ]
+   },
+   0,
+   2
+  ]
+ },
+ {
+  "id": "call_4",
+  "call": "tracklabel.service:format_summary",
+  "args": [
+   {
+    "tracking_id": "TRK-9004",
+    "weight_kg": 0.8,
+    "status_code": 100,
+    "route_id": "EXPRESS",
+    "customer_notes": "Priority",
+    "tags": [
+     "air"
+    ],
+    "events": [
+     {
+      "event_code": "PICKUP",
+      "location": "ORIGIN",
+      "checkpoint_index": 0
+     }
+    ]
+   }
+  ]
+ }
+]

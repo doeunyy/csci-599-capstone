@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block head %}{% if (watch.status and not watch.status.startswith("failed")) or (pull_watch and pull_watch.status and not pull_watch.status.startswith("failed")) %}<meta http-equiv="refresh" content="4">{% endif %}{% endblock %}
+{% block body %}
+<h1>{{ project.name }}</h1>
+<p>{% if project.source %}<a href="{{ project.source }}">{{ project.source }}</a>{% else %}Example application{% endif %}</p>
+<h2>Dependency upgrades</h2>
+<p>TraceLock installs each newer release in a sandbox, runs the tests and compares the recorded behavior. No model is involved. With daily scans, it also prepares upgrades that remove known vulnerabilities, for you to approve.</p>
+<div class="row"><form method="post" action="/projects/{{ project.name }}/scan"><button class="primary">Scan now</button></form>
+<form method="post" action="/projects/{{ project.name }}/watch"><input type="hidden" name="on" value="{{ "false" if watch.every_s else "true" }}"><button>{{ "Stop daily scans" if watch.every_s else "Scan daily" }}</button></form>
+{% if upgrades and (not watch.status or watch.status.startswith("failed")) %}<form method="post" action="/projects/{{ project.name }}/plan"><button>{{ "Plan again" if plan else "Plan all upgrades" }}</button></form>{% endif %}</div>
+{% if watch.status %}<p class="{{ "bad" if watch.status.startswith("failed") else "muted" }}">{{ watch.status|capitalize }}</p>{% endif %}
+{% if upgrades %}<div class="scroll"><table><tr><th>Dependency</th><th>Upgrade</th><th>Result</th><th class="num">Tests passing</th><th>Same behavior up to</th><th></th></tr>
+{% for u in upgrades %}<tr><td>{{ u.dependency }}</td><td>{{ u.from_version }} → {{ u.to_version }}</td>
+<td class="{{ {"safe": "good", "changes behavior silently": "bad", "breaks tests": "bad"}.get(u.outcome, "muted") }}">{{ u.outcome|capitalize }}</td>
+<td class="num">{{ u.tests_before }} → {{ u.tests_after }}</td><td>{% if u.outcome == "safe" %}{{ u.to_version }}{% elif u.first_different %}{{ u.last_same or u.from_version }}<br><span class="muted">changes in {{ u.first_different }}</span>{% endif %}</td>
+<td>{% if u.outcome != "could not be checked" %}<form method="post" action="/runs"><input type="hidden" name="project" value="{{ project.name }}"><input type="hidden" name="dependency" value="{{ u.dependency }}"><button>{{ "Prepare upgrade" if u.outcome not in ("breaks tests", "changes behavior silently") else "Migrate to %s"|format(u.to_version) }}</button>{% if u.last_same %} <button name="scope" value="same">Only to {{ u.last_same }}</button>{% endif %}{% if u.together %} <button class="primary" name="scope" value="together">Together with {% for n, v in u.together.items() %}{{ n }} {{ v }}{{ ", " if not loop.last }}{% endfor %}</button>{% endif %}</form>{% endif %}</td></tr>
+{% if u.advisories %}<tr><td></td><td colspan="5"><span class="bad">{{ u.advisories|length }} known vulnerabilit{{ "ies" if u.advisories|length > 1 else "y" }} in {{ u.from_version }}</span>:
+{% for a in u.advisories[:6] %}<a href="https://osv.dev/vulnerability/{{ a.source }}" title="{{ a.summary }}">{{ a.id }}</a>{% if a.severity %} ({{ a.severity }}){% endif %}{{ ", " if not loop.last }}{% endfor %}{% if u.advisories|length > 6 %} and {{ u.advisories|length - 6 }} more{% endif %}.
+{% if u.advice == "safe" %}<span class="good">This upgrade removes {{ "them" if u.advisories|length > 1 else "it" }}.</span>
+{% elif u.advice == "partial" %}<span class="good">{{ u.last_same }} removes {{ "them" if u.advisories|length > 1 else "it" }} without changing behavior.</span>
+{% elif u.advice == "migrate" %}The first fixed version already changes behavior. <form method="post" action="/runs" style="display:inline"><input type="hidden" name="project" value="{{ project.name }}"><input type="hidden" name="dependency" value="{{ u.dependency }}"><button name="scope" value="secure">Migrate to {{ u.secure_version }}, the first fixed version</button></form>
+{% else %}<span class="muted">No upgrade removes all of them yet.</span>{% endif %}</td></tr>{% endif %}
+{% for c in u.changes[:3] %}<tr><td></td><td colspan="2" class="muted">{{ c.text }}{% if c.field %} (<code>{{ c.field }}</code>){% endif %}, {{ c.differences|length }} input{{ "s" if c.differences|length > 1 }}</td><td colspan="3"><code class="del">{{ c.example.before|brief(80) }}</code> → <code class="add">{{ c.example.after|brief(80) }}</code></td></tr>{% endfor %}{% endfor %}
+</table></div>
+{% if not watch.status and upgrades|selectattr("outcome", "equalto", "tests pass, not used by any compared call")|list %}<form method="post" action="/projects/{{ project.name }}/written-calls"><p>Some packages are not used by any recorded call. The agent can write inputs that use them. They run only in the sandbox.</p><button>Let the agent write calls</button></form>{% endif %}
+{% elif watch.checked_at and not watch.status %}<p>Every direct dependency is already at its newest release.</p>{% elif not watch.status %}<p class="muted">Not scanned yet.</p>{% endif %}
+{% if plan %}<h2>Plan for all upgrades</h2>
+<p>Each step is verified and waits for your approval. The next one starts after your decision.</p>
+{% set open = plan.steps|selectattr("run_id", "equalto", "")|list %}{% set approved = runs|selectattr("status", "equalto", "applied")|map(attribute="id")|select("in", plan.steps|map(attribute="run_id")|list)|list %}
+{% if plan.steps %}<div class="scroll"><table><tr><th class="num">Step</th><th>Upgrades</th><th>Expected</th><th>Status</th></tr>
+{% for s in plan.steps %}<tr><td class="num">{{ loop.index }}</td><td>{% for n, v in s.packages.items() %}{{ n }} {{ v }}{{ ", " if not loop.last }}{% endfor %}</td>
+<td class="{{ "bad" if s.agent else "good" }}">{{ s.why }}{% if s.agent %}<br><span class="muted">The agent adapts the code</span>{% endif %}</td>
+<td>{% if s.run_id and states[s.run_id] %}{% set r = states[s.run_id] %}<a href="/runs/{{ s.run_id }}">{% include "status.html" %}</a>{% else %}<span class="muted">Not started</span>{% endif %}</td></tr>{% endfor %}</table></div>
+<div class="row">{% if open %}<form method="post" action="/projects/{{ project.name }}/plan/next"><button class="primary">{{ "Start" if open|length == plan.steps|length else "Start next step" }}</button></form>{% endif %}
+{% if plan.pull_request %}<a href="{{ plan.pull_request }}">Pull request on GitHub</a>{% elif project.source and approved %}<form method="post" action="/projects/{{ project.name }}/plan/pull-request"><button>Open one pull request with the approved steps</button></form>{% endif %}</div>{% endif %}
+{% for n, why in plan.left_out.items() %}<p class="muted">{{ n }} is left out: {{ why }}.</p>{% endfor %}{% endif %}
+{% if repository %}<h2>Upgrade pull requests</h2>
+<p>Bots such as Dependabot open pull requests for new releases. TraceLock checks whether the project behaves the same with them. It never merges.</p>
+<div class="row"><form method="post" action="/projects/{{ project.name }}/pulls"><button class="primary">Check open pull requests</button></form>
+<form method="post" action="/projects/{{ project.name }}/pulls/watch"><input type="hidden" name="on" value="{{ "false" if pull_watch.every_s else "true" }}"><button>{{ "Stop hourly checks" if pull_watch.every_s else "Check hourly and comment on GitHub" }}</button></form></div>
+{% if pull_watch.status %}<p class="{{ "bad" if pull_watch.status.startswith("failed") else "muted" }}">{{ pull_watch.status|capitalize }}</p>{% endif %}
+{% if pulls %}<div class="scroll"><table><tr><th>Pull request</th><th>Upgrade</th><th>Result</th><th class="num">Tests passing</th><th class="num">Different inputs</th><th></th></tr>
+{% for c in pulls %}<tr><td><a href="https://github.com/{{ repository }}/pull/{{ c.number }}">{{ c.number }}</a></td>
+<td>{% for n, v in c.upgrades.items() %}{{ n }} {{ v[0] }} → {{ v[1] }}<br>{% endfor %}</td>
+{% if c.outcome == "could not be checked" %}<td colspan="3" class="muted">{{ c.outcome|capitalize }}: {{ c.detail }}</td>{% else %}<td class="{{ {"safe": "good", "changes behavior silently": "bad", "breaks tests": "bad"}.get(c.outcome, "muted") }}">{{ c.outcome|capitalize }}</td>
+<td class="num">{{ c.tests_before }} → {{ c.tests_after }}</td><td class="num">{{ c.different }} of {{ c.inputs }}</td>{% endif %}
+<td class="row">{% if c.fixes %}<span class="good">Removes {{ c.fixes|length }} known vulnerabilit{{ "ies" if c.fixes|length > 1 else "y" }}</span>{% endif %}<form method="post" action="/projects/{{ project.name }}/pulls/{{ c.number }}/comment"><button>{{ "Update comment" if c.comment else "Comment on GitHub" }}</button></form>
+{% if c.outcome in ("breaks tests", "changes behavior silently") %}<form method="post" action="/runs"><input type="hidden" name="project" value="{{ c.detail }}"><input type="hidden" name="dependency" value="{{ c.upgrades|first }}">{% if c.upgrades|length > 1 %}<input type="hidden" name="scope" value="together">{% endif %}<button class="primary">Prepare a fix</button></form>{% endif %}</td></tr>{% endfor %}
+</table></div>{% elif pull_watch.checked_at and not pull_watch.status %}<p>No open pull request only raises versions.</p>{% endif %}{% endif %}
+<h2>Real use</h2>
+<p>{{ calls }} recorded call{{ "s" if calls != 1 }} besides the ones the tests make. To add more, run your application with <a href="/recorder.py">tracelock_recorder.py</a> and upload the file it writes. Personal data is replaced before it is written, and again on upload.</p>
+<pre>import tracelock_recorder
+tracelock_recorder.start("your_package", "calls.jsonl")</pre>
+<form method="post" action="/projects/{{ project.name }}/calls" enctype="multipart/form-data" class="row"><label>Recording<input type="file" name="recording" accept=".jsonl" required></label><button>Upload</button></form>
+{% if runs %}<h2>Migrations</h2><div class="scroll"><table><tr><th>Started</th><th>Status</th></tr>
+{% for r in runs %}<tr><td><a href="/runs/{{ r.id }}">{{ r|started }}</a></td><td>{% include "status.html" %}</td></tr>{% endfor %}</table></div>{% endif %}
+{% endblock %}

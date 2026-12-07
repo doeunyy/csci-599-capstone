@@ -1,0 +1,19 @@
+{
+ "project": "andrewromanenco-cocommit-788888a",
+ "upgrades": 3,
+ "steps": [
+  {
+   "packages": {
+    "gitpython": "3.2.1",
+    "langchain": "1.5.2",
+    "click": "8.5.1"
+   },
+   "agent": false,
+   "why": "Same behavior when upgraded together",
+   "run_id": ""
+  }
+ ],
+ "left_out": {},
+ "trials": 1,
+ "seconds": 21
+}

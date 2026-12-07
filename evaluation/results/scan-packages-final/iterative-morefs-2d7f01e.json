@@ -1,0 +1,41 @@
+{
+ "repository": "iterative/morefs",
+ "project": "iterative-morefs-2d7f01e",
+ "source": "https://github.com/iterative/morefs/tree/2d7f01e1e9c5a6706b1a2cef14f2fa47e04aa7b5",
+ "as_of": "2025-11-06",
+ "tests": 58,
+ "calls": 39,
+ "dependencies": {
+  "fsspec": 136
+ },
+ "status": "",
+ "seconds": 16,
+ "upgrades": [
+  {
+   "project": "iterative-morefs-2d7f01e",
+   "dependency": "fsspec",
+   "module": "fsspec",
+   "from_version": "2025.10.0",
+   "to_version": "2026.9.0",
+   "outcome": "safe",
+   "tests_before": 58,
+   "tests_after": 58,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796380909.27038,
+   "together": {},
+   "advisories": [
+    {
+     "id": "CVE-2026-104851",
+     "source": "GHSA-27vj-qcqg-25rc",
+     "summary": "fsspec: Server-Side Template Injection in ReferenceFileSystem leads to Remote Code Execution",
+     "severity": "high",
+     "fixed": "2026.6.0"
+    }
+   ],
+   "advice": "safe",
+   "secure_version": "2026.6.0"
+  }
+ ]
+}

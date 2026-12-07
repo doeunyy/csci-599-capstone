@@ -1,0 +1,22 @@
+{
+ "project": "pkshatechnology-research-tdmelodic-e7fdb63",
+ "upgrades": 6,
+ "steps": [
+  {
+   "packages": {
+    "tqdm": "4.70.1",
+    "matplotlib": "3.11.2",
+    "mecab-python3": "1.0.12",
+    "numpy": "2.5.5",
+    "python-levenshtein": "0.27.5",
+    "regex": "2026.12.2"
+   },
+   "agent": false,
+   "why": "Same behavior when upgraded together",
+   "run_id": ""
+  }
+ ],
+ "left_out": {},
+ "trials": 1,
+ "seconds": 21
+}

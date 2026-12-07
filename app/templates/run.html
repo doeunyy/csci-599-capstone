@@ -1,40 +1,76 @@
 {% extends "base.html" %}
 {% block head %}{% if run.status == "running" %}<meta http-equiv="refresh" content="3">{% endif %}{% endblock %}
 {% block body %}
+{% set r = run %}
 <h1>{{ run.project }}</h1>
-<p>Status: <strong>{{ run.status.replace("_", " ") }}</strong>{% if run.detail %} <span class="bad">{{ run.detail }}</span>{% endif %}</p>
+<p>{{ project.dependency }} {{ project.from_version }} → {{ project.to_version }} · {% include "status.html" %}{% if project.automatic %} · <span class="muted">Prepared automatically, because {{ project.from_version }} has known vulnerabilities. No model was used.</span>{% endif %}{% if run.detail %} <span class="bad">{{ run.detail }}</span>{% endif %}</p>
+
+{% if run.status == "applied" and project.source %}{% if pull_request %}<p><a href="{{ pull_request }}">Pull request on GitHub</a></p>
+{% else %}<form method="post" action="/runs/{{ run.id }}/pull-request"><p>The patch is approved and applied to TraceLock's copy.</p><button class="primary">Open pull request on GitHub</button></form>{% endif %}{% endif %}
+{% if can_undo %}<form method="post" action="/runs/{{ run.id }}/undo"><p class="muted">Restores TraceLock's copy as it was before this patch.{% if pull_request %} The pull request on GitHub stays open.{% endif %}</p><button>Undo this patch</button></form>{% endif %}
+{% if progress %}<h2>Progress</h2>
+<div class="scroll"><table><tr><th>Step</th><th>Repository tests</th><th class="num">Behavior differences</th><th class="bars"></th></tr>
+{% for p in progress %}<tr><td class="step">{{ p.label }}</td>{% if p.note %}<td colspan="3" class="muted">{{ p.note }}</td>{% else %}
+<td class="{{ "good" if p.tests else "bad" }}">{{ "Pass" if p.tests else "Fail" }}</td><td class="num">{{ p.differences }}</td>
+<td class="bars"><div class="bar{% if not p.differences %} none{% endif %}" style="width:{{ p.width }}%"></div></td>{% endif %}</tr>{% endfor %}
+</table></div>{% endif %}
 
 {% if review %}
-<h2>Review patch</h2>
-<pre>{% for line in review.diff.splitlines() %}<span{% if line.startswith("+") %} class="add"{% elif line.startswith("-") %} class="del"{% endif %}>{{ line }}</span>{% endfor %}</pre>
-<p class="muted">Patch SHA-256 <code>{{ review.sha256 }}</code></p>
-{% if review.token %}
-<p>All repository tests pass, and recorded inputs return the same results and the same kinds of errors. Other inputs were not checked.</p>
-{% if warnings %}<h3 class="bad">Error details changed</h3><p>Code that reads error codes, locations or messages may break.</p>
-<div class="scroll"><table><tr><th>Example input</th><th>Before</th><th>After</th><th>Inputs</th></tr>
-{% for w in warnings %}<tr><td>{{ w.case }}</td><td>{% for e in w.before[:3] %}<code>{{ e.type }}</code> {{ e.msg }}<br>{% endfor %}</td><td>{% for e in w.after[:3] %}<code>{{ e.type }}</code> {{ e.msg }}<br>{% endfor %}</td><td>{{ w.count }}</td></tr>{% endfor %}</table></div>{% endif %}
-{% if not_observed %}<h3 class="bad">Functions that were never exercised</h3><p>{{ not_observed|join(", ") }}</p>{% endif %}
 <form method="post" action="/runs/{{ run.id }}/decision">
-<input type="hidden" name="token" value="{{ review.token }}">
+<input type="hidden" name="token" value="{{ review.token or "" }}">
+{% if review.token and review.changes %}<h2>Decide on {{ review.changes|length }} behavior change{{ "s" if review.changes|length > 1 }}</h2>
+<p>These remain after the last attempt. Choose for each one, then send the patch back. It is checked again before you approve it.</p>
+<div class="scroll"><table><tr><th>Change</th><th>Example</th><th class="num">Inputs</th><th>Your decision</th></tr>
+{% for c in review.changes %}<tr><td>{{ c.text }}{% if c.field %}<br>Field <code>{{ c.field }}</code>{% endif %}</td>
+<td>{{ c.example.case }}<br><code class="del">{{ c.example.before|brief }}</code><br><code class="add">{{ c.example.after|brief }}</code></td>
+<td class="num">{{ c.differences|length }}</td>
+<td class="choice"><label><input type="radio" name="change_{{ c.id }}" value="keep"{% if not c.earlier or c.earlier.choice == "keep" %} checked{% endif %}> Keep old behavior</label>
+<label><input type="radio" name="change_{{ c.id }}" value="accept"{% if c.earlier and c.earlier.choice == "accept" %} checked{% endif %}> Accept new behavior</label>
+{% if c.earlier %}<span class="muted">Suggested: your earlier choice in {{ c.earlier.project }}</span>{% endif %}</td></tr>{% endfor %}</table></div>{% endif %}
+
+<h2>Patch</h2>
+{% for f in files %}<details{% if files|length <= 6 %} open{% endif %}><summary><h3><code>{{ f.path }}</code></h3> <span class="good">+{{ f.added }}</span> <span class="bad">−{{ f.removed }}</span>{% if f.path in review.tests %} <span class="bad">test</span>{% endif %}</summary>
+<pre>{% for line in f.lines %}<span{% if line.startswith("+") %} class="add"{% elif line.startswith("-") %} class="del"{% endif %}>{{ line }}</span>{% endfor %}</pre></details>{% endfor %}
+<p class="muted"><a href="/runs/{{ run.id }}/patch">Download patch</a> · SHA-256 <code>{{ review.sha256 }}</code></p>
+
+{% if review.token %}
+{% if warnings %}<details><summary><h3 class="bad">Invalid inputs fail differently</h3> ({{ warnings|length }} kind{{ "s" if warnings|length > 1 }})</summary><p>Code that catches these exceptions or reads error codes, locations or messages may break.</p>
+<div class="scroll"><table><tr><th>Example input</th><th>Before</th><th>After</th><th class="num">Inputs</th></tr>
+{% for w in (warnings|sort(attribute='count', reverse=true))[:8] %}<tr><td>{{ w.case }}</td><td>{% for e in w.before[:3] %}<code>{{ e.type }}</code> {{ e.msg }}<br>{% endfor %}</td><td>{% for e in w.after[:3] %}<code>{{ e.type }}</code> {{ e.msg }}<br>{% endfor %}</td><td class="num">{{ w.count }}</td></tr>{% endfor %}</table></div>{% if warnings|length > 8 %}<p class="muted">{{ warnings|length - 8 }} rarer kinds not shown.</p>{% endif %}</details>{% endif %}
+{% if not_observed %}<details><summary><h3 class="bad">Functions that were never exercised</h3> ({{ not_observed|length }})</summary><p>{{ not_observed|join(", ") }}</p></details>{% endif %}
+<div class="decision"><h2>Your decision</h2>
+{% if run.status == "needs_review" %}<p><strong class="bad">Not verified.</strong> This is the best attempt. Approving it now also accepts every remaining change and failing test.</p>{% else %}<p><strong class="good">Verified.</strong> No repository test that passed before fails now. Recorded inputs return the same results, except for changes you accepted. Other inputs were not checked.</p>{% endif %}
+{% if review.tests %}<p><strong class="bad">This patch changes tests:</strong> {{ review.tests|join(", ") }}. The agent may only change data classes, imports and renamed methods there, never assertions.</p>
+<p><label><input type="checkbox" name="tests_confirmed" value="true" required> I reviewed the changes to the tests</label></p>{% endif %}
+{% if warnings %}<p><label><input type="checkbox" name="strict_errors" value="true"> When sent back, also keep error codes, locations and messages as they were, because other code reads them</label></p>{% endif %}
+<p><label for="instruction">Instruction for the agent, if you send it back (optional)</label><br><textarea id="instruction" name="instruction" rows="2" maxlength="1000"></textarea></p>
 <button class="primary" name="decision" value="approve">Approve and apply</button>
-<button name="decision" value="reject">Reject</button>
+<button formaction="/runs/{{ run.id }}/revision" formnovalidate>Send back to the agent</button>
+<button name="decision" value="reject" formnovalidate>Reject</button></div>
+{% elif run.status in ("awaiting_approval", "needs_review") %}<p class="bad">The repository changed after this patch was verified, so it can no longer be approved.</p>{% endif %}
 </form>
-{% elif run.status == "awaiting_approval" %}<p class="bad">The repository changed after this patch was verified, so it can no longer be approved.</p>{% endif %}
 {% endif %}
 
 <h2>Execution trace</h2>
 {% for e in events %}
-{% if e.event == "baseline" %}<div class="step"><h3>Recorded original behavior</h3><p>{{ e.observations|length }} inputs</p>{% if e.not_observed %}<p class="bad">Never exercised, so not compared: {{ e.not_observed|join(", ") }}. Review changes to these functions by hand.</p>{% endif %}</div>
-{% elif e.event == "memory_recalled" %}<div class="step"><h3>Recalled {{ e.lessons|length }} lessons from past migrations</h3><ul>{% for l in e.lessons %}<li><code>{{ l.failure_signature }}</code>: {{ l.successful_strategy }}</li>{% endfor %}</ul></div>
-{% elif e.event == "plan" %}<div class="step"><h3>Plan {{ e.attempt }}</h3><p>{{ e.diagnosis }}</p>{% if e.lesson_decisions %}<ul>{% for l in e.lesson_decisions %}<li>{{ "Applied" if l.applies else "Not applicable" }}: <code>{{ l.failure_signature }}</code>. {{ l.reason }}</li>{% endfor %}</ul>{% endif %}<ol>{% for s in e.plan %}<li>{{ s }}</li>{% endfor %}</ol>
-<p class="muted">{{ e.usage.model }}, {{ e.usage.input_tokens }} tokens in, {{ e.usage.output_tokens }} out, {{ e.usage.seconds }} s</p></div>
-{% elif e.event == "tool_call" %}<div class="step"><h3{% if not e.allowed %} class="bad"{% endif %}>{{ "Read" if e.allowed else "Blocked by policy" }}: <code>{{ e.tool }} {{ e.args.values()|join(" ") }}</code></h3>{% if e.reason %}<p>{{ e.reason }}</p>{% endif %}</div>
-{% elif e.event == "policy_rejected" %}<div class="step"><h3 class="bad">Blocked by policy</h3><p>{{ e.reason }}</p></div>
-{% elif e.event == "verify" %}<div class="step"><h3 class="{{ 'good' if e.passed else 'bad' }}">Verification {{ "passed" if e.passed else "failed" }}</h3>
-<p>Repository tests {{ "pass" if e.tests_passed else "fail" }}. {{ e.drift|length }} behavior differences.</p>
-{% if e.drift %}<div class="scroll"><table><tr><th>Input</th><th>Difference</th><th>Before</th><th>After</th></tr>
-{% for d in e.drift[:12] %}<tr><td>{{ d.case }}</td><td>{{ d.kind.replace("_", " ") }}</td><td><code>{{ d.before|string|truncate(160) }}</code></td><td><code>{{ d.after|string|truncate(160) }}</code></td></tr>{% endfor %}</table></div>{% if e.drift|length > 12 %}<p class="muted">{{ e.drift|length - 12 }} more not shown.</p>{% endif %}{% endif %}</div>
-{% elif e.event == "memory_stored" %}<div class="step"><h3>Stored {{ e.lessons|length }} lessons</h3></div>
+{% if e.event == "baseline" %}<details><summary><h3>Recorded original behavior</h3> {{ e.observations|length }} inputs</summary>{% if e.not_observed %}<p class="bad">Never exercised, so not compared: {{ e.not_observed|join(", ") }}. Review changes to these functions by hand.</p>{% endif %}</details>
+{% elif e.event == "memory_recalled" and e.examples %}<details><summary><h3>Recalled {{ e.examples|length }} approved migration{{ "s" if e.examples|length > 1 }}</h3></summary>{% for x in e.examples %}<p><a href="/runs/{{ x.run_id }}">{{ x.run_id }}</a></p><ul>{% for k, v in x.fixes.items() %}<li><code>{{ k }}</code>: {{ v }}</li>{% endfor %}</ul>{% endfor %}</details>
+{% elif e.event == "plan" %}<details open><summary><h3>Plan {{ e.attempt }}</h3></summary><p>{{ e.diagnosis }}</p>{% if e.lesson_decisions %}<ul>{% for l in e.lesson_decisions %}<li>{{ "Applied" if l.applies else "Not applicable" }}: <code>{{ l.failure_signature }}</code>. {{ l.reason }}</li>{% endfor %}</ul>{% endif %}<ol>{% for s in e.plan %}<li>{{ s }}</li>{% endfor %}</ol>
+<p class="muted">{{ e.usage.model }}, {{ e.usage.input_tokens }} tokens in, {{ e.usage.output_tokens }} out, {{ e.usage.seconds }} s</p></details>
+{% elif e.event == "tool_call" %}<details{% if not e.allowed %} open{% endif %}><summary><h3{% if not e.allowed %} class="bad"{% endif %}>{{ "Read" if e.allowed else "Blocked by policy" }}</h3> <code>{{ e.args.values()|join(" ") }}</code></summary>{% if e.reason %}<p>{{ e.reason }}</p>{% endif %}</details>
+{% elif e.event == "policy_rejected" %}<details open><summary><h3 class="bad">Blocked by policy</h3></summary><p>{{ e.reason }}</p></details>
+{% elif e.event == "verify" %}<details open><summary><h3 class="{{ 'good' if e.passed else 'bad' }}">{{ "Attempt %s"|format(e.attempt) if e.attempt else "Version raised, code unchanged" }}: {{ "same behavior" if e.passed else "not the same yet" }}</h3></summary>
+<p>Repository tests {{ "pass" if e.tests_passed else "fail" }}. {{ e.drift|length }} behavior differences{% if e.groups %} of {{ e.groups|length }} kind{{ "s" if e.groups|length > 1 }}{% endif %}.</p>
+{% if e.groups %}<div class="scroll"><table><tr><th>Change</th><th>Example input</th><th>Before</th><th>After</th><th class="num">Inputs</th></tr>
+{% for g in e.groups[:8] %}<tr><td>{{ g.text }}{% if g.field %}<br><code>{{ g.field }}</code>{% endif %}</td><td>{{ g.example.case }}</td><td><code class="del">{{ g.example.before|brief }}</code></td><td><code class="add">{{ g.example.after|brief }}</code></td><td class="num">{{ g.differences|length }}</td></tr>{% endfor %}</table></div>{% if e.groups|length > 8 %}<p class="muted">{{ e.groups|length - 8 }} rarer kinds not shown.</p>{% endif %}{% endif %}</details>
+{% elif e.event == "reviewed" %}<details open><summary><h3>You sent it back</h3></summary><ul>{% for text, field in e.accepted %}<li>Accepted: {{ text }}{% if field %} (<code>{{ field }}</code>){% endif %}</li>{% endfor %}{% for text, field in e.kept %}<li>Keep old behavior: {{ text }}{% if field %} (<code>{{ field }}</code>){% endif %}</li>{% endfor %}{% if e.strict_errors %}<li>Keep error codes, locations and messages</li>{% endif %}{% if e.instruction %}<li>Instruction: {{ e.instruction }}</li>{% endif %}</ul></details>
+{% elif e.event == "nothing_to_change" %}<details><summary><h3>The agent has nothing more to change and asks you</h3></summary></details>
+{% elif e.event == "not_repairable_here" %}<details open><summary><h3 class="bad">The agent says this cannot be repaired in the repository</h3></summary><p>{{ e.reason }}</p></details>
+{% elif e.event == "versions_found" %}<details open><summary><h3 class="good">Found versions that work together</h3></summary><p>{% for n, limit in e.limits.items() %}<code>{{ n }}{{ limit }}</code> {% endfor %}is now part of the patch. Code found it by trying, not the model.</p></details>
+{% elif e.event == "model_unavailable" %}<details open><summary><h3 class="bad">The agent could not continue</h3></summary><p>{{ e.reason }}</p></details>
+{% elif e.event == "incomplete" %}<details open><summary><h3 class="bad">Not finished</h3></summary><p>The best attempt leaves {{ e.differences }} behavior differences and {{ e.missing_tests }} failing tests.</p></details>
+{% elif e.event == "tests_added" %}<details open><summary><h3 class="good">Added {{ e.count }} test{{ "s" if e.count != 1 }}</h3> <code>{{ e.path }}</code></summary><p>They check behavior that no test covered. Each one passed before the upgrade, fails when only the version is raised, and passes with this patch. Code wrote them, not the model.</p></details>
+{% elif e.event == "memory_stored" and e.fixes is defined %}<details><summary><h3>Stored as an example</h3> used in other projects once you approve it</summary><ul>{% for k, v in e.fixes.items() %}<li><code>{{ k }}</code>: {{ v }}</li>{% endfor %}</ul></details>
 {% endif %}
 {% else %}<p class="muted">Starting.</p>{% endfor %}
 {% endblock %}

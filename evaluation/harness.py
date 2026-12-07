@@ -1,6 +1,6 @@
 """Reproducible evaluation. Every run is recorded, including failures and errors.
 
-Usage: uv run python -m evaluation.harness [--fixtures NAME ...] [--reps N] [--out DIR]
+Usage: uv run python -m evaluation.harness [--group NAME] [--configs NAME ...] [--reps N] [--out DIR]
 """
 import argparse
 import gzip
@@ -16,17 +16,17 @@ from pathlib import Path
 from app.agent.graph import Migration
 from app.execution.fingerprint import compare
 from app.execution.patch import read_files
+from app.execution.sandbox_client import environment
 from app.execution.variants import expand
+from app.llm import PRICE_IN, PRICE_OUT
 from app.memory.experience_store import ExperienceStore
 from runner import sandbox_runner as sandbox
 
 ROOT = Path(__file__).parent
 FIXTURES = ROOT / "fixtures"
-# Fixtures 01-08 were used to develop the agent. They only give the memory its earlier experience.
-DEVELOPMENT = sorted(p.name for p in FIXTURES.iterdir() if p.is_dir() and p.name < "pydantic_09")
-HELD_OUT = sorted(p.name for p in FIXTURES.iterdir() if p.is_dir() and p.name >= "pydantic_09")
-# Gemini 3.8 Flash paid tier, USD per token. Input price checked 2026-12-02, output price 2026-10-22.
-PRICE_IN, PRICE_OUT = 0.75e-6, 3.75e-6
+# These were used to develop the agent. They only give the memory its earlier experience.
+DEVELOPMENT = [*sorted(p.name for p in FIXTURES.glob("pydantic_0[1-8]*")), "numpy_01_photos"]
+HELD_OUT = sorted(p.name for p in FIXTURES.iterdir() if p.is_dir() and p.name not in DEVELOPMENT)
 
 # B0 only upgrades the dependency. B1 asks the model once. B2 iterates on the repository's own tests, like an
 # ordinary coding agent. The last two are TraceLock without and with its memory of earlier migrations.
@@ -37,6 +37,9 @@ CONFIGS = {
     "TraceLock without memory": {},
     "TraceLock": {},
 }
+
+
+budget, spent = 20.0, 0.0
 
 
 def agent_hash() -> str:
@@ -52,21 +55,25 @@ def load(name: str) -> tuple[Path, dict, list]:
 def score(name: str, workspace: Path) -> dict:
     """Judge a finished workspace with tests the agent never saw, and with the fingerprint detector."""
     root, spec, corpus = load(name)
-    dep, files, inputs = spec["dependency"], read_files(workspace), expand(corpus)
-    visible = sandbox.run_tests(dep, spec["to_version"], files)
-    hidden = sandbox.run_tests(dep, spec["to_version"], files, read_files(root / "hidden_tests"))
-    original = read_files(root / "repo")
-    baseline = sandbox.profile(dep, spec["from_version"], original, inputs)
-    stable = {k: v for k, v in sandbox.profile(dep, spec["from_version"], original, inputs).items() if baseline.get(k) == v}
-    total = sandbox.run_tests(dep, spec["from_version"], original, read_files(root / "hidden_tests"))["passed"]
+    old, new = environment(spec, "from_version"), environment(spec, "to_version")
+    files, inputs, original = read_files(workspace), expand(corpus), read_files(root / "repo")
+    visible = sandbox.run_tests(new, files)
+    hidden = sandbox.run_tests(new, files, read_files(root / "hidden_tests"))
+    baseline = sandbox.profile(old, original, inputs)
+    stable = {k: v for k, v in sandbox.profile(old, original, inputs).items() if baseline.get(k) == v}
+    total = sandbox.run_tests(old, original, read_files(root / "hidden_tests"))["passed"]
     return {
         "visible_pass": visible["ok"] and visible["passed"] > 0,
         "hidden_passed": hidden["passed"], "hidden_total": total, "hidden_pass": hidden["ok"] and hidden["passed"] == total,
-        "drift_found": len(compare(stable, sandbox.profile(dep, spec["to_version"], files, inputs))),
+        "drift_found": len(compare(stable, sandbox.profile(new, files, inputs))),
     }
 
 
 def run_one(config: str, name: str, rep: int, out: Path, memory: ExperienceStore | None = None) -> dict:
+    global spent
+    if spent >= budget:
+        print(f"{config:26} {name:22} rep {rep} NOT RUN: budget reached", flush=True)
+        return {}
     root, spec, corpus = load(name)
     work = Path(tempfile.mkdtemp())
     row = {"config": config, "fixture": name, "rep": rep, "agent": agent_hash(), "error": None}
@@ -86,7 +93,7 @@ def run_one(config: str, name: str, rep: int, out: Path, memory: ExperienceStore
             trace = (run_dir / "trace.jsonl").read_text()
             events = [json.loads(line) for line in trace.splitlines()]
             usages = [e["usage"] for e in events if e["event"] == "plan"] + [u for e in events if e["event"] == "inspected" for u in e["usage"]]
-            verifies = [e for e in events if e["event"] == "verify"]
+            verifies = [e for e in events if e["event"] == "verify" and e["attempt"]]
             row.update(
                 claimed=status == "awaiting_approval", attempts=sum(e["event"] == "plan" for e in events),
                 input_tokens=sum(u["input_tokens"] for u in usages), output_tokens=sum(u["output_tokens"] for u in usages),
@@ -105,6 +112,7 @@ def run_one(config: str, name: str, rep: int, out: Path, memory: ExperienceStore
     except Exception as exc:
         row["error"] = f"{type(exc).__name__}: {exc}"[:300]
     row["cost_usd"] = round(row.get("input_tokens", 0) * PRICE_IN + row.get("output_tokens", 0) * PRICE_OUT, 5)
+    spent += row["cost_usd"]
     with (out / "results.jsonl").open("a") as f:
         f.write(json.dumps(row) + "\n")
     print(f"{config:26} {name:22} rep {rep} claimed={row.get('claimed')} hidden={row.get('hidden_passed')}/{row.get('hidden_total')}"
@@ -121,16 +129,24 @@ def memory_sequence(names: list[str], rep: int, out: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--fixtures", nargs="*", default=HELD_OUT)
+    parser.add_argument("--group", choices=("pydantic", "numpy", "silent"), default="pydantic")
+    parser.add_argument("--budget", type=float, default=20.0, help="stop starting new runs after this many dollars")
+    parser.add_argument("--skip", nargs="*", default=[], help="applications that already have results")
+    parser.add_argument("--configs", nargs="*", default=list(CONFIGS))
     parser.add_argument("--reps", type=int, default=3)
     parser.add_argument("--out", type=Path, default=ROOT / "results" / f"eval-{date.today()}")
     args = parser.parse_args()
+    fixtures, earlier = ([n for n in names if n.startswith(args.group) and n not in args.skip] for names in (HELD_OUT, DEVELOPMENT))
+    global budget
+    budget = args.budget
     args.out.mkdir(parents=True)  # never mix results from two evaluations
     with ThreadPoolExecutor(8) as pool:
-        jobs = [pool.submit(memory_sequence, [*DEVELOPMENT, *args.fixtures], rep, args.out) for rep in range(args.reps)]
+        jobs = [pool.submit(memory_sequence, [*earlier, *fixtures], rep, args.out)
+                for rep in range(args.reps) if "TraceLock" in args.configs]
         jobs += [pool.submit(run_one, config, name, rep, args.out)
-                 for config, options in CONFIGS.items() if config != "TraceLock"
-                 for name in args.fixtures for rep in range(1 if options is None else args.reps)]
+                 for rep in range(args.reps) for name in fixtures  # one repeat at a time, so a budget stop stays balanced
+                 for config, options in CONFIGS.items()
+                 if config != "TraceLock" and config in args.configs and (options is not None or rep == 0)]
         for job in jobs:
             job.result()
 

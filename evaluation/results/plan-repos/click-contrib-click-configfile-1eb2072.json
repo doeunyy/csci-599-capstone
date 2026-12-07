@@ -1,0 +1,18 @@
+{
+ "project": "click-contrib-click-configfile-1eb2072",
+ "upgrades": 2,
+ "steps": [
+  {
+   "packages": {
+    "click": "8.5.1",
+    "six": "1.17.0"
+   },
+   "agent": false,
+   "why": "Same behavior when upgraded together",
+   "run_id": ""
+  }
+ ],
+ "left_out": {},
+ "trials": 1,
+ "seconds": 10
+}

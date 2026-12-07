@@ -1,0 +1,70 @@
+[
+ {
+  "id": "runner_elite_sub_2_10",
+  "call": "marathonsplits.service:analyze_runner_splits",
+  "args": [
+   [
+    880.0,
+    1762.0,
+    2645.0,
+    3530.0,
+    4415.0,
+    5302.0,
+    6190.0,
+    7080.0,
+    7500.0
+   ]
+  ]
+ },
+ {
+  "id": "runner_amateur_sub_4",
+  "call": "marathonsplits.service:analyze_runner_splits",
+  "args": [
+   [
+    1650.0,
+    3310.0,
+    4980.0,
+    6670.0,
+    8380.0,
+    10110.0,
+    11870.0,
+    13650.0,
+    14400.0
+   ]
+  ]
+ },
+ {
+  "id": "runner_even_split",
+  "call": "marathonsplits.service:analyze_runner_splits",
+  "args": [
+   [
+    1500.0,
+    3000.0,
+    4500.0,
+    6000.0,
+    7500.0,
+    9000.0,
+    10500.0,
+    12000.0,
+    12650.0
+   ]
+  ]
+ },
+ {
+  "id": "runner_positive_split",
+  "call": "marathonsplits.service:analyze_runner_splits",
+  "args": [
+   [
+    1300.0,
+    2620.0,
+    3960.0,
+    5320.0,
+    6710.0,
+    8140.0,
+    9620.0,
+    11150.0,
+    11800.0
+   ]
+  ]
+ }
+]

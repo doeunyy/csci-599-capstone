@@ -1,0 +1,33 @@
+{
+ "repository": "bulkan/robotframework-archivelibrary",
+ "project": "bulkan-robotframework-archivelibrary-e638d48",
+ "source": "https://github.com/bulkan/robotframework-archivelibrary/tree/e638d483697a0b0c2aa40cbb4320f286f9abd1d0",
+ "as_of": "2024-10-26",
+ "tests": 10,
+ "calls": 10,
+ "dependencies": {
+  "robotframework": 24
+ },
+ "status": "",
+ "seconds": 14,
+ "upgrades": [
+  {
+   "project": "bulkan-robotframework-archivelibrary-e638d48",
+   "dependency": "robotframework",
+   "module": "robot",
+   "from_version": "7.1.1",
+   "to_version": "7.5.1",
+   "outcome": "safe",
+   "tests_before": 10,
+   "tests_after": 10,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796380838.1498408,
+   "together": {},
+   "advisories": [],
+   "advice": "",
+   "secure_version": ""
+  }
+ ]
+}

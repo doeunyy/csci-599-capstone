@@ -1,0 +1,18 @@
+{
+ "project": "logchange-secscanner2junit-f13364c",
+ "upgrades": 2,
+ "steps": [
+  {
+   "packages": {
+    "setuptools": "84.2.1",
+    "pyyaml": "6.0.4"
+   },
+   "agent": false,
+   "why": "Together, tests pass and no difference was found",
+   "run_id": ""
+  }
+ ],
+ "left_out": {},
+ "trials": 1,
+ "seconds": 11
+}

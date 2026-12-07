@@ -1,0 +1,52 @@
+{
+ "repository": "click-contrib/click-configfile",
+ "project": "click-contrib-click-configfile-1eb2072",
+ "source": "https://github.com/click-contrib/click-configfile/tree/1eb207286bab0818a0a2ece5b87a5c3e16644740",
+ "as_of": "2023-09-07",
+ "tests": 59,
+ "calls": 35,
+ "dependencies": [
+  "click",
+  "six"
+ ],
+ "status": "",
+ "seconds": 21,
+ "upgrades": [
+  {
+   "project": "click-contrib-click-configfile-1eb2072",
+   "dependency": "click",
+   "module": "click",
+   "from_version": "8.1.7",
+   "to_version": "8.5.1",
+   "outcome": "safe",
+   "tests_before": 59,
+   "tests_after": 59,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796381111.256669,
+   "together": {},
+   "advisories": [],
+   "advice": "",
+   "secure_version": ""
+  },
+  {
+   "project": "click-contrib-click-configfile-1eb2072",
+   "dependency": "six",
+   "module": "six",
+   "from_version": "1.16.0",
+   "to_version": "1.17.0",
+   "outcome": "safe",
+   "tests_before": 59,
+   "tests_after": 59,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796381117.182271,
+   "together": {},
+   "advisories": [],
+   "advice": "",
+   "secure_version": ""
+  }
+ ]
+}

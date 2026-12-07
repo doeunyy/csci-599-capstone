@@ -1,0 +1,132 @@
+{
+ "repository": "picklepete/pyicloud",
+ "project": "picklepete-pyicloud-622cd16",
+ "source": "https://github.com/picklepete/pyicloud/tree/622cd160d8a259db644c8b3f3c96f76795a12f74",
+ "as_of": "2024-10-25",
+ "tests": 19,
+ "calls": 13,
+ "dependencies": [
+  "certifi",
+  "click",
+  "keyring",
+  "requests",
+  "tzlocal"
+ ],
+ "status": "",
+ "seconds": 44,
+ "upgrades": [
+  {
+   "project": "picklepete-pyicloud-622cd16",
+   "dependency": "certifi",
+   "module": "certifi",
+   "from_version": "2024.8.30",
+   "to_version": "2026.11.20",
+   "outcome": "tests pass, not used by any compared call",
+   "tests_before": 19,
+   "tests_after": 19,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796381115.9535758,
+   "together": {},
+   "advisories": [
+    {
+     "id": "CVE-2026-144304",
+     "source": "GHSA-6q48-6c7w-9gw2",
+     "summary": "certifi bundles emSign root CAs with compromised intermediate CA keys",
+     "severity": "critical",
+     "fixed": "2026.10.18"
+    }
+   ],
+   "advice": "safe",
+   "secure_version": "2026.10.18"
+  },
+  {
+   "project": "picklepete-pyicloud-622cd16",
+   "dependency": "requests",
+   "module": "requests",
+   "from_version": "2.32.3",
+   "to_version": "2.34.2",
+   "outcome": "tests pass, not used by any compared call",
+   "tests_before": 19,
+   "tests_after": 19,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796381135.004874,
+   "together": {},
+   "advisories": [
+    {
+     "id": "CVE-2024-47081",
+     "source": "GHSA-9hjg-9r4m-mvj7",
+     "summary": "Requests vulnerable to .netrc credentials leak via malicious URLs",
+     "severity": "moderate",
+     "fixed": "2.32.4"
+    },
+    {
+     "id": "CVE-2026-25645",
+     "source": "GHSA-gc5v-m9x4-r6x2",
+     "summary": "Requests has Insecure Temp File Reuse in its extract_zipped_paths() utility function",
+     "severity": "moderate",
+     "fixed": "2.33.0"
+    }
+   ],
+   "advice": "safe",
+   "secure_version": "2.33.0"
+  },
+  {
+   "project": "picklepete-pyicloud-622cd16",
+   "dependency": "click",
+   "module": "click",
+   "from_version": "8.1.7",
+   "to_version": "8.5.1",
+   "outcome": "tests pass, not used by any compared call",
+   "tests_before": 19,
+   "tests_after": 19,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796381123.313754,
+   "together": {},
+   "advisories": [],
+   "advice": "",
+   "secure_version": ""
+  },
+  {
+   "project": "picklepete-pyicloud-622cd16",
+   "dependency": "tzlocal",
+   "module": "tzlocal",
+   "from_version": "5.2",
+   "to_version": "5.4.5",
+   "outcome": "tests pass, not used by any compared call",
+   "tests_before": 19,
+   "tests_after": 19,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796381139.920927,
+   "together": {},
+   "advisories": [],
+   "advice": "",
+   "secure_version": ""
+  },
+  {
+   "project": "picklepete-pyicloud-622cd16",
+   "dependency": "keyring",
+   "module": "keyring",
+   "from_version": "25.4.1",
+   "to_version": "25.7.0",
+   "outcome": "safe",
+   "tests_before": 19,
+   "tests_after": 19,
+   "changes": [],
+   "last_same": "",
+   "first_different": "",
+   "checked_at": 1796381129.650383,
+   "together": {},
+   "advisories": [],
+   "advice": "",
+   "secure_version": ""
+  }
+ ]
+}

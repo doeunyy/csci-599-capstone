@@ -1,0 +1,39 @@
+name: Tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pipx install uv
+      - run: uvx ruff check --select E9,F app runner tests
+      - run: uv run --frozen pytest -q
+
+  # The real sandbox must notice a change that all tests of this application miss.
+  silent-change:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pipx install uv
+      - run: |
+          cp -r evaluation/fixtures/numpy_01_photos/repo "$RUNNER_TEMP/photos"
+          git -C "$RUNNER_TEMP/photos" init -q
+          git -C "$RUNNER_TEMP/photos" add -A
+          git -C "$RUNNER_TEMP/photos" -c user.name=ci -c user.email=ci@example.com commit -qm photos
+          status=0
+          uv run --frozen --no-dev python -m app.check "$RUNNER_TEMP/photos" --to numpy==2.4.0 > report.txt || status=$?
+          cat report.txt
+          test "$status" = 1
+          grep -q "behavior changes, although all tests pass" report.txt
+
+  # The action itself, on this repository's own pull requests.
+  action:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./

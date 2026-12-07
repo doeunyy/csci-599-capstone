@@ -1,0 +1,43 @@
+[
+ {
+  "id": "call_1",
+  "call": "creditunion.service:build_repayment_summary",
+  "args": [
+   "AUTO-2021",
+   20000.0,
+   0.04,
+   24,
+   [
+    50.0
+   ],
+   5,
+   0.5,
+   [
+    100.0,
+    200.0
+   ]
+  ]
+ },
+ {
+  "id": "call_2",
+  "call": "creditunion.service:calculate_polarity_flag",
+  "args": [
+   150.0
+  ]
+ },
+ {
+  "id": "call_3",
+  "call": "creditunion.service:evaluate_tier_delta",
+  "args": [
+   5,
+   1.5
+  ]
+ },
+ {
+  "id": "call_4",
+  "call": "creditunion.service:format_rate_boundary",
+  "args": [
+   0.5
+  ]
+ }
+]

@@ -1,0 +1,144 @@
+[
+ {
+  "id": "call_1",
+  "call": "inktrack.service:evaluate_ink_batch",
+  "args": [
+   {
+    "densities": [
+     [
+      1.0,
+      2.0
+     ],
+     [
+      0.5,
+      1.5
+     ]
+    ],
+    "base_weights": [
+     2.0,
+     3.0
+    ],
+    "spread_data": [
+     [
+      0.1,
+      0.9
+     ],
+     [
+      0.2,
+      0.4
+     ]
+    ],
+    "cmyk_curves": [
+     [
+      0.1,
+      0.2,
+      0.4
+     ],
+     [
+      0.4,
+      0.2,
+      0.1
+     ]
+    ],
+    "viscosity": 12.0,
+    "cycles": [
+     1,
+     2
+    ],
+    "grid_base": 12
+   }
+  ]
+ },
+ {
+  "id": "call_2",
+  "call": "inktrack.service:evaluate_ink_batch",
+  "args": [
+   {
+    "densities": [
+     [
+      0.5,
+      1.5
+     ]
+    ],
+    "base_weights": [
+     1.0,
+     1.0
+    ],
+    "spread_data": [
+     [
+      0.0,
+      1.0
+     ]
+    ],
+    "cmyk_curves": [
+     [
+      0.1,
+      0.9
+     ]
+    ],
+    "viscosity": 8.5,
+    "cycles": [
+     0,
+     1
+    ],
+    "grid_base": 4
+   }
+  ]
+ },
+ {
+  "id": "call_3",
+  "call": "inktrack.service:summarize_press_run",
+  "args": [
+   "RUN-ALPHA",
+   [
+    {
+     "viscosity": 15.0,
+     "cycles": [
+      1
+     ],
+     "grid_base": 8
+    }
+   ]
+  ]
+ },
+ {
+  "id": "call_4",
+  "call": "inktrack.service:evaluate_ink_batch",
+  "args": [
+   {
+    "densities": [
+     [
+      1.2,
+      1.8
+     ],
+     [
+      0.6,
+      2.4
+     ]
+    ],
+    "base_weights": [
+     3.0,
+     1.0
+    ],
+    "spread_data": [
+     [
+      0.2,
+      0.7
+     ]
+    ],
+    "cmyk_curves": [
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "viscosity": 20.0,
+    "cycles": [
+     2,
+     4
+    ],
+    "grid_base": 16
+   }
+  ]
+ }
+]
