@@ -35,6 +35,17 @@ MAX_CONTEXT = 150_000  # characters of source in one prompt
 MAX_EVIDENCE = 40_000  # characters of behavior differences in one prompt
 MAX_TEST_OUTPUT = 8_000  # characters of test output in one prompt
 MAX_VALUE = 1_200  # characters of one recorded value in a prompt
+MAX_ERROR_KINDS = 24  # changed refusals shown when the reviewer keeps error details
+# How to keep old error details, per dependency. Only shown when the reviewer asked to keep them.
+KEEP_ERRORS = {
+    "": "Make the new version report the same error code, message, location and number of errors as the old one did.",
+    "pydantic": ("Field constraints and built-in checks of the new version use new codes and messages. Where the old details must stay, "
+                 "check the rule yourself in a field_validator or model_validator and raise "
+                 "pydantic_core.PydanticCustomError(<old code>, '{message}', {'message': <old message>}): the template is formatted, "
+                 "so pass the old message as context, never inside the template. Remove the Field constraint it replaces, because a "
+                 "failing constraint stops before the validator runs. A ValueError gets the prefix 'Value error, ', a custom error "
+                 "does not. Where the old version reported one error, report one."),
+}
 
 INSPECT = """You prepare the migration of a Python application to a new major version of one dependency.
 Use the tools to read the documentation, configuration and tests that could constrain the migration, then stop.
@@ -157,7 +168,7 @@ def _shorten(value):
 
 class Migration:
     def __init__(self, repo: Path, spec: dict, corpus: list[dict], run_dir: Path, memory: ExperienceStore | None,
-                 notes: str = "", max_attempts: int = MAX_ATTEMPTS, fingerprint: bool = True):
+                 notes: str = "", max_attempts: int = MAX_ATTEMPTS, fingerprint: bool = True, strict_errors: bool = False):
         self.repo, self.spec, self.run_dir, self.memory, self.notes = repo, spec, run_dir, memory, notes
         saved = run_dir / "recorded.json"  # behavior recorded earlier in this run survives a restart
         self._use_calls(json.loads(saved.read_text()) if saved.exists() else corpus)
@@ -165,6 +176,7 @@ class Migration:
             self.corpus = json.loads((run_dir / "corpus.json").read_text())
         self.module = spec.get("module", spec.get("dependency"))  # PyYAML is imported as yaml
         self.max_attempts, self.fingerprint = max_attempts, fingerprint  # the evaluation's baselines turn these down
+        self.strict_errors = strict_errors  # the reviewer said from the start that callers read error details
         self.remarks: list[str] = []  # what the model should know about how its last edits were applied
         self.workspace = run_dir / "workspace"
         # A symlink could pull host files into the workspace, and from there into the model's context.
@@ -208,7 +220,7 @@ class Migration:
         for path, text in raise_version(read_files(self.workspace), self.spec).items():
             (self.workspace / path).write_text(text)
         return {"baseline": baseline, "tests": tests["passed"], "tests_ok": tests["ok"], "known_failures": _failed(tests["output"]), "best": None, "tokens": 0, "attempts": 0, "evidence": {}, "seen": [], "repeated": [], "broken_by_upgrade": {}, "accepted_kinds": [],
-                "history": [], "accepted": [], "instructions": [], "instruction_open": False, "strict_errors": False,
+                "history": [], "accepted": [], "instructions": [], "instruction_open": False, "strict_errors": self.strict_errors,
                 "status": "started", "attempt_limit": self.max_attempts, "token_limit": TOKEN_BUDGET, "recalled": {}, "fixes": {}}
 
     def inspect(self, state: State) -> State:
@@ -421,6 +433,9 @@ class Migration:
             (self.run_dir / "best.json").write_text(json.dumps(group(drift)))
         examples = self._examples(drift, state["baseline"])
         evidence = {"behavior_drift": examples, "differences_by_signature": Counter(d["signature"] for d in drift)}
+        if kept := [d for d in drift if d["kind"] == "error_details"]:
+            evidence["error_details_to_keep"] = self._kept_errors(kept)
+            evidence["how_to_keep_error_details"] = KEEP_ERRORS.get(self.spec["dependency"], KEEP_ERRORS[""])
         if not tests_passed:
             evidence["test_output"] = _readable(tests["output"])
             evidence["failed_before_the_migration_too"] = state["known_failures"]  # not the agent's job to repair
@@ -434,6 +449,13 @@ class Migration:
         # When the reviewer accepted every remaining kind of change in an earlier migration, ask instead of spending more attempts.
         ask = tests_passed and bool(drift) and bool(self.memory) and all(g["id"] in self.memory.accepted_before(self.spec) for g in group(drift))
         return {"status": "ask" if ask else "failed", "evidence": evidence, "seen": seen, "repeated": repeated, "broken_by_upgrade": broken, "best": best, "history": history, "failed_cases": failed_cases}
+
+    def _kept_errors(self, changed: list[dict]) -> list[dict]:
+        """Every kind of changed refusal, with the old and the new errors in full: the reviewer wants the old ones back."""
+        cases = {c["id"]: c for c in self.corpus}
+        brief = lambda errors: [{k: e.get(k) for k in ("loc", "type", "msg")} for e in errors or []]
+        return [{"call": cases[d["case"]]["call"], "input": _shorten(cases[d["case"]]["args"]), "old_errors": brief(d["before"]),
+                 "new_errors": brief(d["after"])} for d in changed[:MAX_ERROR_KINDS]]
 
     def _examples(self, drift: list[dict], baseline: dict) -> list[dict]:
         """Concrete cases that cover every kind of failure and as many functions as fit into a bounded prompt."""

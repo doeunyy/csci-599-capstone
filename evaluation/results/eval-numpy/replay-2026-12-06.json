@@ -1,0 +1,290 @@
+[
+ {
+  "run": "B2_test-driven_agent--numpy_02_meters--0.jsonl.gz",
+  "recorded": 6,
+  "replayed": 6,
+  "total": 7,
+  "failed": [
+   "test_float_dtype_preservation"
+  ]
+ },
+ {
+  "run": "B2_test-driven_agent--numpy_02_meters--1.jsonl.gz",
+  "recorded": 6,
+  "replayed": 6,
+  "total": 7,
+  "failed": [
+   "test_float_dtype_preservation"
+  ]
+ },
+ {
+  "run": "B2_test-driven_agent--numpy_03_audio--0.jsonl.gz",
+  "recorded": 8,
+  "replayed": 8,
+  "total": 8,
+  "failed": []
+ },
+ {
+  "run": "B2_test-driven_agent--numpy_03_audio--1.jsonl.gz",
+  "recorded": 8,
+  "replayed": 8,
+  "total": 8,
+  "failed": []
+ },
+ {
+  "run": "B2_test-driven_agent--numpy_04_grades--0.jsonl.gz",
+  "recorded": 7,
+  "replayed": 7,
+  "total": 8,
+  "failed": [
+   "test_cohort_float_alias_dtype"
+  ]
+ },
+ {
+  "run": "B2_test-driven_agent--numpy_04_grades--1.jsonl.gz",
+  "recorded": 7,
+  "replayed": 7,
+  "total": 8,
+  "failed": [
+   "test_cohort_float_alias_dtype"
+  ]
+ },
+ {
+  "run": "B2_test-driven_agent--numpy_05_sensors--0.jsonl.gz",
+  "recorded": 8,
+  "replayed": 8,
+  "total": 8,
+  "failed": []
+ },
+ {
+  "run": "B2_test-driven_agent--numpy_05_sensors--1.jsonl.gz",
+  "recorded": 8,
+  "replayed": 8,
+  "total": 8,
+  "failed": []
+ },
+ {
+  "run": "B2_test-driven_agent--numpy_06_stock--0.jsonl.gz",
+  "recorded": 8,
+  "replayed": 8,
+  "total": 8,
+  "failed": []
+ },
+ {
+  "run": "B2_test-driven_agent--numpy_06_stock--1.jsonl.gz",
+  "recorded": 8,
+  "replayed": 8,
+  "total": 8,
+  "failed": []
+ },
+ {
+  "run": "B2_test-driven_agent--numpy_07_routes--0.jsonl.gz",
+  "recorded": 7,
+  "replayed": 7,
+  "total": 8,
+  "failed": [
+   "test_np_inf_vehicle_limits_unbounded"
+  ]
+ },
+ {
+  "run": "B2_test-driven_agent--numpy_07_routes--1.jsonl.gz",
+  "recorded": 7,
+  "replayed": 7,
+  "total": 8,
+  "failed": [
+   "test_np_inf_vehicle_limits_unbounded"
+  ]
+ },
+ {
+  "run": "TraceLock--numpy_02_meters--0.jsonl.gz",
+  "recorded": 6,
+  "replayed": 6,
+  "total": 7,
+  "failed": [
+   "test_float_dtype_preservation"
+  ]
+ },
+ {
+  "run": "TraceLock--numpy_02_meters--1.jsonl.gz",
+  "recorded": 6,
+  "replayed": 6,
+  "total": 7,
+  "failed": [
+   "test_float_dtype_preservation"
+  ]
+ },
+ {
+  "run": "TraceLock--numpy_03_audio--0.jsonl.gz",
+  "recorded": 8,
+  "replayed": 8,
+  "total": 8,
+  "failed": []
+ },
+ {
+  "run": "TraceLock--numpy_03_audio--1.jsonl.gz",
+  "recorded": 8,
+  "replayed": 8,
+  "total": 8,
+  "failed": []
+ },
+ {
+  "run": "TraceLock--numpy_04_grades--0.jsonl.gz",
+  "recorded": 7,
+  "replayed": 7,
+  "total": 8,
+  "failed": [
+   "test_cohort_float_alias_dtype"
+  ]
+ },
+ {
+  "run": "TraceLock--numpy_04_grades--1.jsonl.gz",
+  "recorded": 7,
+  "replayed": 7,
+  "total": 8,
+  "failed": [
+   "test_cohort_float_alias_dtype"
+  ]
+ },
+ {
+  "run": "TraceLock--numpy_05_sensors--0.jsonl.gz",
+  "recorded": 8,
+  "replayed": 8,
+  "total": 8,
+  "failed": []
+ },
+ {
+  "run": "TraceLock--numpy_05_sensors--1.jsonl.gz",
+  "recorded": 8,
+  "replayed": 8,
+  "total": 8,
+  "failed": []
+ },
+ {
+  "run": "TraceLock--numpy_06_stock--0.jsonl.gz",
+  "recorded": 8,
+  "replayed": 8,
+  "total": 8,
+  "failed": []
+ },
+ {
+  "run": "TraceLock--numpy_06_stock--1.jsonl.gz",
+  "recorded": 8,
+  "replayed": 8,
+  "total": 8,
+  "failed": []
+ },
+ {
+  "run": "TraceLock--numpy_07_routes--0.jsonl.gz",
+  "recorded": 7,
+  "replayed": 7,
+  "total": 8,
+  "failed": [
+   "test_np_inf_vehicle_limits_unbounded"
+  ]
+ },
+ {
+  "run": "TraceLock--numpy_07_routes--1.jsonl.gz",
+  "recorded": 7,
+  "replayed": 7,
+  "total": 8,
+  "failed": [
+   "test_np_inf_vehicle_limits_unbounded"
+  ]
+ },
+ {
+  "run": "TraceLock_without_memory--numpy_02_meters--0.jsonl.gz",
+  "recorded": 6,
+  "replayed": 6,
+  "total": 7,
+  "failed": [
+   "test_float_dtype_preservation"
+  ]
+ },
+ {
+  "run": "TraceLock_without_memory--numpy_02_meters--1.jsonl.gz",
+  "recorded": 6,
+  "replayed": 6,
+  "total": 7,
+  "failed": [
+   "test_float_dtype_preservation"
+  ]
+ },
+ {
+  "run": "TraceLock_without_memory--numpy_03_audio--0.jsonl.gz",
+  "recorded": 8,
+  "replayed": 8,
+  "total": 8,
+  "failed": []
+ },
+ {
+  "run": "TraceLock_without_memory--numpy_03_audio--1.jsonl.gz",
+  "recorded": 8,
+  "replayed": 8,
+  "total": 8,
+  "failed": []
+ },
+ {
+  "run": "TraceLock_without_memory--numpy_04_grades--0.jsonl.gz",
+  "recorded": 7,
+  "replayed": 7,
+  "total": 8,
+  "failed": [
+   "test_cohort_float_alias_dtype"
+  ]
+ },
+ {
+  "run": "TraceLock_without_memory--numpy_04_grades--1.jsonl.gz",
+  "recorded": 7,
+  "replayed": 7,
+  "total": 8,
+  "failed": [
+   "test_cohort_float_alias_dtype"
+  ]
+ },
+ {
+  "run": "TraceLock_without_memory--numpy_05_sensors--0.jsonl.gz",
+  "recorded": 8,
+  "replayed": 8,
+  "total": 8,
+  "failed": []
+ },
+ {
+  "run": "TraceLock_without_memory--numpy_05_sensors--1.jsonl.gz",
+  "recorded": 8,
+  "replayed": 8,
+  "total": 8,
+  "failed": []
+ },
+ {
+  "run": "TraceLock_without_memory--numpy_06_stock--0.jsonl.gz",
+  "recorded": 8,
+  "replayed": 8,
+  "total": 8,
+  "failed": []
+ },
+ {
+  "run": "TraceLock_without_memory--numpy_06_stock--1.jsonl.gz",
+  "recorded": 8,
+  "replayed": 8,
+  "total": 8,
+  "failed": []
+ },
+ {
+  "run": "TraceLock_without_memory--numpy_07_routes--0.jsonl.gz",
+  "recorded": 7,
+  "replayed": 7,
+  "total": 8,
+  "failed": [
+   "test_np_inf_vehicle_limits_unbounded"
+  ]
+ },
+ {
+  "run": "TraceLock_without_memory--numpy_07_routes--1.jsonl.gz",
+  "recorded": 7,
+  "replayed": 7,
+  "total": 8,
+  "failed": [
+   "test_np_inf_vehicle_limits_unbounded"
+  ]
+ }
+]
