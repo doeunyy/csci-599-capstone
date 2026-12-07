@@ -1,6 +1,6 @@
 # TraceLock — Implementation Plan (Phase 1 / Phase 2)
 
-Deadline: **2026-12-09**. Today: 2026-12-02. Solo.
+Deadline: **2026-12-10** in Brightspace (confirmed on Piazza; a late submission gets 0). Target: submit on 2026-12-09. Started 2026-12-02. Solo.
 Rule: Phase 1 alone must satisfy every rubric line and every hard cap. Phase 2 only adds breadth.
 
 ## Rubric coverage — what Phase 1 must deliver

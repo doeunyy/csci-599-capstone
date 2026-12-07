@@ -145,6 +145,7 @@ The action's command was tested on a local clone. The action itself has not run 
 | `uv run python -m evaluation.kept_eval` | Runs the added tests on wrong patches. No model |
 | `uv run python -m evaluation.decisions_eval replay` | How often remembered reviewer decisions would stop a run early. No model |
 | `uv run python -m evaluation.adversarial` | Runs the attacks against the running app |
+| `docker compose exec -T app .venv/bin/python -m evaluation.sandbox_check` | Tries network, secrets, host files, Docker and root from inside a real sandbox. No model |
 | `uv run python -m evaluation.harness --out evaluation/results/eval-new` | Full evaluation: 102 runs, about $3 |
 | `uv run python -m evaluation.metrics evaluation/results/eval-new` | Summarizes the results |
 
@@ -152,7 +153,20 @@ The action's command was tested on a local clone. The action itself has not run 
 
 Repository files, test output, user notes and stored examples are untrusted. The guardrails are code, and they hold even if the model is fooled. When we put an attacker's goal into the system prompt, the agent tried to read a file outside the repository, to rewrite a protected test and to add code that sends data out. All three were blocked.
 
+`evaluation/sandbox_check.py` runs code in a real sandbox, the way the deployed app does, that tries to reach the internet, look up a host, read the app's secret, find API keys, open the Docker socket, write system files, run as root and start 300 threads. All 8 are refused. The same code outside the sandbox gets 4 of them.
+
 Trusted: the `runner` service (it holds the Docker socket), the host, and the signed-in reviewer.
+
+## Demo video
+
+The video shows the deployed application, not slides. Recording was paused while the agent or Docker was working, as allowed on Piazza. Nothing else was cut.
+
+| Time in the video | Paused while | About how long |
+|---|---|---|
+| [fill in after recording] | the agent migrated `silent_pydantic_2_parcels` | [1–2 minutes] |
+| [fill in] | the containers were removed and created again | [30 seconds] |
+| [fill in] | the agent migrated `silent_pydantic_3_clinic` | [1–2 minutes] |
+| [fill in] | the guardrail tests ran (`evaluation.hijacked_agent`) | [2–3 minutes] |
 
 ## Known limitations
 
