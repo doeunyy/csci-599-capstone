@@ -1,0 +1,123 @@
+{
+ "summary": {
+  "runs": 205,
+  "would_ask_early": 10,
+  "attempts_saved": 16,
+  "usd_saved": 0.178,
+  "usd_of_these_runs": 0.532,
+  "fewer_hidden_tests": 1,
+  "rebuilds_match": true
+ },
+ "stops": [
+  {
+   "run": "results/eval-2026-12-02/traces/TraceLock--pydantic_01_orders--0.jsonl.gz",
+   "stop_after": 2,
+   "attempts_saved": 1,
+   "usd_saved": 0.0036,
+   "usd_run": 0.02037,
+   "hidden_early": 6,
+   "hidden_final": 7,
+   "hidden_total": 7,
+   "rebuild_matches": true
+  },
+  {
+   "run": "results/eval-final/traces/TraceLock--pydantic_02_bookings--1.jsonl.gz",
+   "stop_after": 2,
+   "attempts_saved": 2,
+   "usd_saved": 0.0133,
+   "usd_run": 0.03754,
+   "hidden_early": 7,
+   "hidden_final": 7,
+   "hidden_total": 7,
+   "rebuild_matches": true
+  },
+  {
+   "run": "results/eval-final/traces/TraceLock--pydantic_10_weather--1.jsonl.gz",
+   "stop_after": 2,
+   "attempts_saved": 2,
+   "usd_saved": 0.0266,
+   "usd_run": 0.05809,
+   "hidden_early": 3,
+   "hidden_final": 3,
+   "hidden_total": 8,
+   "rebuild_matches": true
+  },
+  {
+   "run": "results/eval-final/traces/TraceLock--pydantic_10_weather--2.jsonl.gz",
+   "stop_after": 2,
+   "attempts_saved": 1,
+   "usd_saved": 0.0138,
+   "usd_run": 0.0451,
+   "hidden_early": 3,
+   "hidden_final": 3,
+   "hidden_total": 8,
+   "rebuild_matches": true
+  },
+  {
+   "run": "results/eval-final/traces/TraceLock_without_memory--pydantic_09_invoices--0.jsonl.gz",
+   "stop_after": 2,
+   "attempts_saved": 2,
+   "usd_saved": 0.0219,
+   "usd_run": 0.05552,
+   "hidden_early": 6,
+   "hidden_final": 6,
+   "hidden_total": 8,
+   "rebuild_matches": true
+  },
+  {
+   "run": "results/eval-final/traces/TraceLock_without_memory--pydantic_09_invoices--2.jsonl.gz",
+   "stop_after": 2,
+   "attempts_saved": 2,
+   "usd_saved": 0.0214,
+   "usd_run": 0.05479,
+   "hidden_early": 6,
+   "hidden_final": 6,
+   "hidden_total": 8,
+   "rebuild_matches": true
+  },
+  {
+   "run": "results/eval-final/traces/TraceLock_without_memory--pydantic_10_weather--0.jsonl.gz",
+   "stop_after": 3,
+   "attempts_saved": 1,
+   "usd_saved": 0.0109,
+   "usd_run": 0.05867,
+   "hidden_early": 3,
+   "hidden_final": 3,
+   "hidden_total": 8,
+   "rebuild_matches": true
+  },
+  {
+   "run": "results/eval-final/traces/TraceLock_without_memory--pydantic_10_weather--1.jsonl.gz",
+   "stop_after": 3,
+   "attempts_saved": 1,
+   "usd_saved": 0.0099,
+   "usd_run": 0.06258,
+   "hidden_early": 3,
+   "hidden_final": 3,
+   "hidden_total": 8,
+   "rebuild_matches": true
+  },
+  {
+   "run": "results/eval-final/traces/TraceLock_without_memory--pydantic_11_recipes--1.jsonl.gz",
+   "stop_after": 2,
+   "attempts_saved": 2,
+   "usd_saved": 0.0294,
+   "usd_run": 0.07039,
+   "hidden_early": 8,
+   "hidden_final": 8,
+   "hidden_total": 8,
+   "rebuild_matches": true
+  },
+  {
+   "run": "results/eval-final/traces/TraceLock_without_memory--pydantic_11_recipes--2.jsonl.gz",
+   "stop_after": 2,
+   "attempts_saved": 2,
+   "usd_saved": 0.0275,
+   "usd_run": 0.06889,
+   "hidden_early": 8,
+   "hidden_final": 8,
+   "hidden_total": 8,
+   "rebuild_matches": true
+  }
+ ]
+}

@@ -71,7 +71,10 @@ Only features a user would miss. Each came from a gap found while testing.
 | 16 | Security upgrades prepared after daily scans, without a model | done |
 | 17 | Finds package releases that fit together | done, solved a real conflict of FastAPI |
 | 18 | Undo for the latest approved patch | done |
-| 19 | Code review fixes: indirect ways past the patch policy, two migrations started at once, restarts, tests on GitHub | done, the workflow has not run on GitHub yet |
+| 19 | Code review fixes: indirect ways past the patch policy, two migrations started at once, restarts, tests on GitHub | done, the workflow ran on GitHub |
+| 20 | Security page with every refusal of a guardrail | done |
+| 21 | Evaluation of remembered reviewer decisions | done, `evaluation/DECISIONS.md` |
+| 22 | Feature freeze, attacks and guardrail tests run again on the final agent | done, 2026-12-06 |
 
 Cut order if behind: 5 (keep only the grouping), the number of NumPy apps in 4, 3. Never cut 6.
 

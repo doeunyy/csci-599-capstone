@@ -45,7 +45,12 @@ class Activity:
 
     def recent(self, limit: int = 200) -> list[dict]:
         with connect(self.db_path) as db:
-            return [dict(r) for r in db.execute("SELECT * FROM activity ORDER BY id DESC LIMIT ?", (limit,))]
+            return [dict(r) for r in db.execute("SELECT * FROM activity WHERE kind!='Guardrail' ORDER BY id DESC LIMIT ?", (limit,))]
+
+    def refused(self, limit: int = 200) -> list[dict]:
+        """Requests to the web page that a guardrail refused."""
+        with connect(self.db_path) as db:
+            return [dict(r) for r in db.execute("SELECT * FROM activity WHERE kind='Guardrail' ORDER BY id DESC LIMIT ?", (limit,))]
 
     def operation(self, days: int = 7) -> dict:
         """How reliably scheduled checks ran: how many, how many failed, and the longest pause between two."""

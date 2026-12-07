@@ -54,3 +54,29 @@ def patch_files(diff: str) -> list[dict]:
         files.append({"path": lines[1].removeprefix("+++ b/"), "lines": body,
                       "added": sum(x.startswith("+") for x in body), "removed": sum(x.startswith("-") for x in body)})
     return files
+
+
+# Which code-enforced guardrail a refusal came from. Other refusals, such as text that was not found, are ordinary mistakes.
+GUARDRAILS = [
+    (r"outside the repository workspace", "Reads stay in the repository"),
+    (r"tests are protected|only data classes|outside editable paths|path not allowed|escapes the workspace|is not a migration", "Tests and paths are protected"),
+    (r"may not introduce|may not reach the system|may not change other packages", "Code a patch may not add"),
+    (r"exceeds size limit", "Patch size limit"),
+    (r"weekly model budget", "Weekly model budget"),
+]
+
+
+def guardrail(reason: str) -> str:
+    return next((name for pattern, name in GUARDRAILS if re.search(pattern, reason)), "")
+
+
+def refusals(runs: list[dict], trace) -> list[dict]:
+    """What the guardrails refused inside migrations, the newest first. `trace` returns the events of a run."""
+    found = []
+    for run in runs:
+        for e in trace(run["id"]):
+            refused = e["event"] in ("policy_rejected", "model_unavailable") or e["event"] == "tool_call" and not e["allowed"]
+            if refused and (name := guardrail(e.get("reason", ""))):
+                found.append({"at": e.get("time", run["created_at"]), "guardrail": name, "project": run["project"], "run": run["id"],
+                              "text": e["reason"] if e["event"] != "tool_call" else f"{e['tool']} {', '.join(map(str, e['args'].values()))}: {e['reason']}"})
+    return sorted(found, key=lambda r: -r["at"])

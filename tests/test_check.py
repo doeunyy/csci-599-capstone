@@ -61,3 +61,18 @@ def test_other_pull_requests_pass(repository, monkeypatch, capsys):
 def test_wrong_input_is_reported_and_never_a_success(repository, monkeypatch, args):
     folder, ran = repository
     assert run(monkeypatch, folder, f"{args[0]}={args[1]}") == 2 and not ran
+
+
+def test_a_project_it_cannot_read_passes_when_nothing_is_upgraded(repository, monkeypatch):
+    folder = repository[0]
+
+    def git(*args):
+        subprocess.run(["git", "-C", folder, "-c", "user.name=t", "-c", "user.email=t@t", *args], check=True, capture_output=True)
+
+    git("checkout", "-q", "target")
+    git("rm", "-rq", "tests")
+    git("commit", "-qm", "no tests")
+    (folder / "requirements.txt").write_text("numpy==2.0\n")
+    git("commit", "-qam", "upgrade")
+    assert run(monkeypatch, folder, "--base", "HEAD") == 0
+    assert run(monkeypatch, folder, "--base", "HEAD~1") == 2  # an upgrade it cannot check
