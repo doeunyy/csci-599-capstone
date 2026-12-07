@@ -1,0 +1,1 @@
+{"config": "TraceLock", "fixture": "pydantic_11_recipes", "rep": 0, "agent": "92ebd2c04081", "error": null, "claimed": true, "attempts": 3, "input_tokens": 59979, "output_tokens": 4753, "warnings": 17, "first_drift": 152, "recovered": true, "seconds": 65.8, "visible_pass": true, "hidden_passed": 8, "hidden_total": 8, "hidden_pass": true, "drift_found": 31, "cost_usd": 0.06281}

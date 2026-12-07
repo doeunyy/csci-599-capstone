@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Security</h1>
+<p>What the guardrails refused. Each one is enforced by code, so it holds even if the model was fooled by text in a repository.</p>
+{% if counts %}<div class="scroll"><table><tr><th>Guardrail</th><th class="num">Refused</th></tr>
+{% for name, count in counts.most_common() %}<tr><td>{{ name }}</td><td class="num">{{ count }}</td></tr>{% endfor %}</table></div>{% endif %}
+<p class="muted">Not listed, because nothing reaches them to be refused: the sandbox has no network, no host files and no secrets, and only a signed-in reviewer with a one-time token can apply a patch.</p>
+{% if events %}<h2>Refusals</h2>
+<div class="scroll"><table><tr><th>Time</th><th>Guardrail</th><th>Where</th><th>What was refused</th></tr>
+{% for e in events %}<tr><td class="step muted">{{ {"created_at": e.at}|started }}</td><td class="step">{{ e.guardrail }}</td>
+<td>{% if e.run %}<a href="/runs/{{ e.run }}">{{ e.project }}</a>{% elif e.project %}<a href="/projects/{{ e.project }}">{{ e.project }}</a>{% endif %}</td>
+<td class="bad">{{ e.text|brief(300) }}</td></tr>{% endfor %}</table></div>
+{% else %}<p class="muted">Nothing has been refused yet.</p>{% endif %}
+{% endblock %}

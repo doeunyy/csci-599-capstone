@@ -43,9 +43,14 @@ def check(folder: Path, base: str, wanted: list[str]) -> dict:
     result = {"upgrades": {}, "outcome": UNKNOWN, "detail": ""}
     try:
         files, when = revision(folder, base or "HEAD")
-        spec = describe(files, when)
-        spec["source"] = "local"  # its own tests are the source of behavior
+        try:
+            spec, refused = describe(files, when), None
+        except ImportRefused as exc:  # matters only if the pull request upgrades something
+            spec, refused = {"environment": {"python": "3.12"}}, exc
         result["upgrades"] = changes = named(wanted, files) if wanted else version_changes(files, revision(folder, "HEAD")[0], spec["environment"]["python"])
+        if refused:
+            raise refused
+        spec["source"] = "local"  # its own tests are the source of behavior
         return compare_versions(spec, files, changes, [])[0]
     except subprocess.CalledProcessError as exc:
         return {**result, "detail": exc.stderr.decode(errors="replace").strip()[:300]}

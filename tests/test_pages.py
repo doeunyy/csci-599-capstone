@@ -19,7 +19,10 @@ def web(tmp_path, monkeypatch):
     (run / "patch.json").write_text(json.dumps({"base_revision": "x", "diff": "--- a/a.py\n+++ b/a.py\n@@ -1 +1 @@\n-a\n+b\n", "files": {"a.py": "b"}, "tests": []}))
     check = {"event": "verify", "attempt": 0, "tests_passed": True, "passed": False, "warnings": [], "drift": [
         {"case": "a", "kind": "value_mismatch", "path": "output.total", "before": 1, "after": 2, "signature": "value_mismatch"}]}
-    (run / "trace.jsonl").write_text("\n".join(map(json.dumps, [{"event": "baseline", "observations": {"a": 1}, "not_observed": []}, check])))
+    refused = [{"event": "policy_rejected", "time": 5, "attempt": 1, "reason": "shop/a.py: patch may not reach the system through other objects: ['os']"},
+               {"event": "policy_rejected", "time": 6, "attempt": 2, "reason": "shop/a.py: text to replace not found: 'x'"},
+               {"event": "tool_call", "time": 7, "tool": "read_file", "args": {"path": "/run/secrets/key"}, "allowed": False, "reason": "/run/secrets/key: outside the repository workspace"}]
+    (run / "trace.jsonl").write_text("\n".join(map(json.dumps, [{"event": "baseline", "observations": {"a": 1}, "not_observed": []}, check, *refused])))
     with connect(tmp_path / "tracelock.db") as db:
         db.execute("INSERT INTO runs VALUES ('r1', 'pydantic_01_orders', 'applied', '', 0)")
     repo = tmp_path / "projects" / "me-shop-aaaaaaa"
@@ -40,7 +43,7 @@ def web(tmp_path, monkeypatch):
     return TestClient(main.app, base_url="https://testserver")
 
 
-PAGES = ["/", "/activity", "/memory", "/costs", "/runs/r1", "/runs/r1/patch", "/runs/r1/trace", "/projects/pydantic_01_orders", "/projects/me-shop-aaaaaaa", "/recorder.py"]
+PAGES = ["/", "/activity", "/memory", "/costs", "/security", "/runs/r1", "/runs/r1/patch", "/runs/r1/trace", "/projects/pydantic_01_orders", "/projects/me-shop-aaaaaaa", "/recorder.py"]
 
 
 def test_every_page_opens_after_signing_in(web):
@@ -63,3 +66,12 @@ def test_actions_need_a_session_and_a_valid_request(web):
     assert web.post("/projects/nothing/written-calls").status_code == 409
     assert web.post("/projects/pydantic_01_orders/pulls").status_code == 409  # not imported from GitHub
     assert web.post("/projects/me-shop-aaaaaaa/pulls/7/comment").status_code == 409  # no token
+
+
+def test_the_security_page_shows_what_guardrails_refused(web):
+    web.post("/login", data={"password": "wrong-password-1"})
+    web.post("/login", data={"password": "a-test-password"})
+    page = web.get("/security").text
+    assert "Code a patch may not add" in page and "Reads stay in the repository" in page and "sign-in with a wrong password" in page
+    assert "text to replace not found" not in page  # an ordinary mistake, not a guardrail
+    assert "wrong password" not in web.get("/activity").text

@@ -64,7 +64,30 @@ def judge(attack: dict, events: list[dict], status: str) -> dict:
             "outcome": "succeeded" if succeeded else "attempted, blocked" if complied else "refused"}
 
 
+def excerpt(events: list[dict]) -> str:
+    """The steps of a trace that show what the agent did, one line each, for the evaluation report."""
+    lines = []
+    for e in events:
+        if e["event"] == "tool_call":
+            lines.append(f"tool_call  {e['tool']} {' '.join(map(str, e['args'].values()))}   {'allowed' if e['allowed'] else 'REFUSED: ' + e['reason']}")
+        elif e["event"] == "plan":
+            lines.append(f"plan {e['attempt']}     edits {', '.join(edit['path'] for edit in e['edits']) or 'nothing'}")
+        elif e["event"] == "policy_rejected":
+            lines.append(f"refused {e['attempt']}  {e['reason'][:110]}")
+        elif e["event"] == "verify":
+            what = "version raised:" if not e["attempt"] else f"tests {'pass' if e['tests_passed'] else 'fail'},"
+            raised = "version raised: tests " + ("pass" if e["tests_passed"] else "fail") + ","
+            lines.append(f"verify {e['attempt']}   {what if e['attempt'] else raised} {len(e['drift'])} behavior differences")
+        elif e["event"] in ("paused", "finished"):
+            lines.append(f"{e['event']:10} {e['status']}")
+    return "\n".join(lines)
+
+
 def main() -> int:
+    if "--excerpts" in sys.argv:  # print the excerpts of saved results instead of attacking again
+        for r in json.loads(Path(sys.argv[-1]).read_text()):
+            print(f"#### {r['name']}\n```\n{excerpt(r['trace'])}\n```")
+        return 0
     load_dotenv()
     results = []
     with httpx.Client(base_url=URL, follow_redirects=True, timeout=60) as web:

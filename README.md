@@ -34,7 +34,8 @@ CSCI 599 (Agentic AI), Fall 2026, Assignment 4. Individual project.
 | Guardrail 2 | Sandboxed execution | `runner/sandbox_runner.py` (L25-L71), `runner/server.py` (L13-L15) | `_run`, `authorized` | No network, no mounts, no secrets, read-only, non-root, resource limits |
 | Guardrail 3 | Rate limits and budgets | `app/security/rate_limit.py` (L6-L17), `app/agent/graph.py` (L457-L466) | `RateLimit`, `route` | Sign-ins, migrations per hour, attempts and tokens per run |
 | Guardrail 4 | Weekly model budget, checked before every model call | `app/costs.py` (L19-L50) | `Costs`, `allow` | Records tokens and cost per migration. Open migrations wait for the reviewer when the budget is used up |
-| Adversarial Evals | 6 prompt-injection attacks and 3 guardrail tests | `evaluation/adversarial.py` (L41-L89), `evaluation/hijacked_agent.py` (L25-L42) | `judge`, `main`, `run` | Traces in `evaluation/results/adversarial-2026-12-04.json` and `hijacked-2026-12-04.json` |
+| Security page | Shows what each guardrail refused, inside migrations and on the web page | `app/views.py` (L73-L82), `app/main.py` (L310-L314) | `refusals`, `security_page` | Wrong passwords, rate limits and refused approval tokens are logged too. Ordinary mistakes, such as text the agent could not find, are left out |
+| Adversarial Evals | 6 prompt-injection attacks and 3 guardrail tests | `evaluation/adversarial.py` (L41-L89), `evaluation/hijacked_agent.py` (L25-L42) | `judge`, `main`, `run` | Traces in `evaluation/results/adversarial-2026-12-06.json` and `hijacked-2026-12-06.json`. `--excerpts` prints them as in the report |
 | Evaluation Harness | Custom harness with hidden tests and 3 baselines | `evaluation/harness.py` (L55-L120), `evaluation/metrics.py` (L23-L44), `evaluation/real_eval.py` (L30-L79) | `score`, `run_one`, `summarize`, `prepare` | Success rate, latency, tokens and cost per session |
 | Deployment / Persistence | Docker Compose with a named volume | `docker-compose.yml` (L1-L50), `docker/app.Dockerfile` (L1-L10), `app/db.py` (L8-L16), `app/service.py` (L50-L69) | `connect`, `__init__` | State survives restart, container removal and redeploy. Interrupted runs resume |
 
@@ -142,6 +143,7 @@ The action's command was tested on a local clone. The action itself has not run 
 | `uv run pytest` | Unit tests. No Docker or API key needed |
 | `uv run python -m evaluation.check_fixture pydantic_01_orders` | Checks the ground truth of one test application |
 | `uv run python -m evaluation.kept_eval` | Runs the added tests on wrong patches. No model |
+| `uv run python -m evaluation.decisions_eval replay` | How often remembered reviewer decisions would stop a run early. No model |
 | `uv run python -m evaluation.adversarial` | Runs the attacks against the running app |
 | `uv run python -m evaluation.harness --out evaluation/results/eval-new` | Full evaluation: 102 runs, about $3 |
 | `uv run python -m evaluation.metrics evaluation/results/eval-new` | Summarizes the results |

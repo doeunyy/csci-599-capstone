@@ -4,6 +4,7 @@ import os
 import secrets
 import threading
 import time
+from collections import Counter
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -41,6 +42,17 @@ class LoginRequired(Exception):
     pass
 
 
+def refuse(text: str, project: str = "") -> RequestError:
+    """A guardrail refused a request. It is logged for the security page."""
+    service.activity.note("Guardrail", project, text, failed=True)
+    return RequestError(text)
+
+
+def allow_start(project: str = "") -> None:
+    if not starts.allow():
+        raise refuse("hourly limit of scans and migrations reached", project)
+
+
 def reviewer(request: Request) -> None:
     key = hashlib.sha256(request.cookies.get("session", "").encode()).hexdigest()
     if sessions.get(key, 0) < time.time():
@@ -67,6 +79,8 @@ async def to_login(request: Request, exc: LoginRequired):
 @app.exception_handler(ApprovalError)
 @app.exception_handler(PullRequestRefused)
 async def refused(request: Request, exc: Exception):
+    if isinstance(exc, ApprovalError):
+        service.activity.note("Guardrail", "", f"approval refused at {request.url.path}: {exc}", failed=True)
     return templates.TemplateResponse(request, "message.html", {"message": str(exc)}, status_code=409)
 
 
@@ -78,8 +92,9 @@ def login_page(request: Request):
 @app.post("/login")
 def login(request: Request, password: str = Form()):
     if not logins.allow():
-        raise RequestError("too many sign-in attempts, wait a minute")
+        raise refuse("too many sign-in attempts, wait a minute")
     if not secrets.compare_digest(password.encode(), PASSWORD.encode()):
+        service.activity.note("Guardrail", "", "sign-in with a wrong password", failed=True)
         return templates.TemplateResponse(request, "login.html", {"failed": True}, status_code=401)
     token = secrets.token_urlsafe(32)
     sessions[hashlib.sha256(token.encode()).hexdigest()] = time.time() + SESSION_S
@@ -100,8 +115,7 @@ def home(request: Request):
 
 @app.post("/projects", dependencies=[Depends(reviewer)])
 def add_project(url: str = Form(), ref: str = Form("")):
-    if not starts.allow():
-        raise RequestError("hourly limit reached")
+    allow_start()
     import_repository(url, ref, service.projects)
     return RedirectResponse("/", 303)
 
@@ -126,7 +140,12 @@ def recorder_file():
 
 @app.post("/projects/{name}/calls", response_class=HTMLResponse, dependencies=[Depends(reviewer)])
 def upload_calls(request: Request, name: str, recording: UploadFile = File()):
-    report = service.add_calls(name, recording.file.read(MAX_BYTES + 1))
+    try:
+        report = service.add_calls(name, recording.file.read(MAX_BYTES + 1))
+    except RequestError as exc:
+        raise refuse(f"recording refused: {exc}", name) from exc
+    if report["malformed"] or report["unknown_function"]:
+        service.activity.note("Guardrail", name, f"recording: {report['malformed']} malformed calls and {report['unknown_function']} calls of unknown functions left out", failed=True)
     return templates.TemplateResponse(request, "recorded.html", {"name": name, "report": report})
 
 
@@ -134,8 +153,9 @@ def upload_calls(request: Request, name: str, recording: UploadFile = File()):
 def scan(name: str):
     if name not in {p["name"] for p in service.list_projects()}:
         raise RequestError("no such project")
-    if running(service.scanner.watch(name)["status"]) or not starts.allow():
-        raise RequestError("a scan is running, or the hourly limit is reached")
+    if running(service.scanner.watch(name)["status"]):
+        raise RequestError("a scan is running")
+    allow_start(name)
     threading.Thread(target=service.scanner.scan, args=(name, True), daemon=True).start()
     time.sleep(0.5)  # so that the page already shows the scan
     return RedirectResponse(f"/projects/{name}", 303)
@@ -145,8 +165,9 @@ def scan(name: str):
 def write_calls(name: str):
     if name not in {p["name"] for p in service.list_projects()}:
         raise RequestError("no such project")
-    if running(service.scanner.watch(name)["status"]) or not starts.allow():
-        raise RequestError("a scan is running, or the hourly limit is reached")
+    if running(service.scanner.watch(name)["status"]):
+        raise RequestError("a scan is running")
+    allow_start(name)
     threading.Thread(target=service.write_calls, args=(name,), daemon=True).start()
     time.sleep(0.5)
     return RedirectResponse(f"/projects/{name}", 303)
@@ -156,8 +177,9 @@ def write_calls(name: str):
 def make_plan(name: str):
     if not service.scanner.results(name):
         raise RequestError("scan the project first")
-    if running(service.scanner.watch(name)["status"]) or service.has_open_run(name) or not starts.allow():
-        raise RequestError("a scan or a migration is open, or the hourly limit is reached")
+    if running(service.scanner.watch(name)["status"]) or service.has_open_run(name):
+        raise RequestError("a scan or a migration is open")
+    allow_start(name)
     threading.Thread(target=service.plans.make, args=(name,), daemon=True).start()
     time.sleep(0.5)
     return RedirectResponse(f"/projects/{name}", 303)
@@ -165,8 +187,7 @@ def make_plan(name: str):
 
 @app.post("/projects/{name}/plan/next", dependencies=[Depends(reviewer)])
 def next_step(name: str):
-    if not starts.allow():
-        raise RequestError("hourly migration limit reached")
+    allow_start(name)
     if not (run_id := service.continue_plan(name)):
         raise RequestError("no step is left to start")
     return RedirectResponse(f"/runs/{run_id}", 303)
@@ -189,8 +210,9 @@ def watch(name: str, on: bool = Form(False)):
 @app.post("/projects/{name}/pulls", dependencies=[Depends(reviewer)])
 def check_pulls(name: str):
     repository = service.repository(name)
-    if running(service.pulls.watch(repository)["status"]) or not starts.allow():
-        raise RequestError("a check is running, or the hourly limit is reached")
+    if running(service.pulls.watch(repository)["status"]):
+        raise RequestError("a check is running")
+    allow_start(name)
     threading.Thread(target=service.pulls.check_all, args=(repository, name), daemon=True).start()
     time.sleep(0.5)
     return RedirectResponse(f"/projects/{name}", 303)
@@ -214,8 +236,7 @@ def comment_pull(name: str, number: int):
 
 @app.post("/runs", dependencies=[Depends(reviewer)])
 def start(project: str = Form(), notes: str = Form(""), dependency: str = Form(""), scope: str = Form("")):
-    if not starts.allow():
-        raise RequestError("hourly migration limit reached")
+    allow_start(project)
     return RedirectResponse(f"/runs/{service.start(project, notes, dependency, scope)}", 303)
 
 
@@ -250,8 +271,7 @@ def decide(run_id: str, token: str = Form(), decision: str = Form(), tests_confi
 
 @app.post("/runs/{run_id}/revision", dependencies=[Depends(reviewer)])
 async def send_back(request: Request, run_id: str):
-    if not starts.allow():
-        raise RequestError("hourly migration limit reached")
+    allow_start()
     form = await request.form()
     choices = {k.removeprefix("change_"): str(v) for k, v in form.items() if k.startswith("change_")}
     service.send_back(run_id, str(form.get("token", "")), choices, str(form.get("instruction", "")), "strict_errors" in form)
@@ -284,3 +304,11 @@ def costs_page(request: Request):
 @app.get("/memory", response_class=HTMLResponse, dependencies=[Depends(reviewer)])
 def memory_page(request: Request):
     return templates.TemplateResponse(request, "memory.html", {"examples": service.memory.all(), "decisions": service.memory.decisions()})
+
+
+@app.get("/security", response_class=HTMLResponse, dependencies=[Depends(reviewer)])
+def security_page(request: Request):
+    inside = views.refusals(service.list_runs(), service.trace)
+    outside = [{**e, "guardrail": "Web page"} for e in service.activity.refused()]
+    events = sorted([*inside, *outside], key=lambda e: -e["at"])
+    return templates.TemplateResponse(request, "security.html", {"events": events[:300], "counts": Counter(e["guardrail"] for e in events)})
