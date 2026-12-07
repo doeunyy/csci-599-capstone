@@ -1,0 +1,19 @@
+{
+ "project": "snyk-labs-pysnyk-aac24b2",
+ "upgrades": 3,
+ "steps": [
+  {
+   "packages": {
+    "requests": "2.34.2",
+    "importlib-metadata": "10.2.0",
+    "mashumaro": "3.23"
+   },
+   "agent": false,
+   "why": "Together, tests pass and no difference was found",
+   "run_id": ""
+  }
+ ],
+ "left_out": {},
+ "trials": 1,
+ "seconds": 43
+}

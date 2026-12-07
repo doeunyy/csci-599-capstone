@@ -1,0 +1,75 @@
+[
+ {
+  "id": "call_1",
+  "call": "choirhub.service:register_member",
+  "args": [
+   {
+    "member_id": "M010",
+    "name": "Clara Schumann",
+    "voice_part": "alto",
+    "tags": [
+     "soloist",
+     "librarian"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "call_2",
+  "call": "choirhub.service:register_member",
+  "args": [
+   {
+    "member_id": "M011",
+    "name": "David Tennant",
+    "voice_part": "tenor",
+    "dues_paid": true
+   }
+  ]
+ },
+ {
+  "id": "call_3",
+  "call": "choirhub.service:update_experience",
+  "args": [
+   {
+    "member_id": "M012",
+    "name": "Eva Green",
+    "voice_part": "soprano",
+    "experience_years": 4
+   },
+   1
+  ]
+ },
+ {
+  "id": "call_4",
+  "call": "choirhub.service:summarize_rehearsal",
+  "args": [
+   "R202",
+   [
+    {
+     "member_id": "M010",
+     "name": "Clara Schumann",
+     "voice_part": "alto"
+    }
+   ],
+   "Dress rehearsal"
+  ]
+ },
+ {
+  "id": "call_5",
+  "call": "choirhub.service:export_attendance_json",
+  "args": [
+   "R202",
+   [
+    {
+     "member_id": "M010",
+     "name": "Clara Schumann",
+     "voice_part": "alto",
+     "tags": [
+      "lead",
+      "soloist"
+     ]
+    }
+   ]
+  ]
+ }
+]

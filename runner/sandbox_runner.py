@@ -7,6 +7,7 @@ import hashlib
 import json
 import re
 import subprocess
+import time
 import uuid
 from pathlib import Path
 
@@ -16,6 +17,7 @@ VERSION = re.compile(r"\d+(\.\d+)*(\.?post\d+)?")
 MAX_IMAGES = 60
 TIMEOUT_S = 120
 MAX_OUTPUT = 20_000_000
+last_use: dict[str, float] = {}
 # A package name with optional extras and version limits. No URLs, paths, options or shell syntax.
 REQUIREMENT = re.compile(r"[A-Za-z0-9][\w.-]*(\[[\w,-]+\])?([<>=!~]=?[\w.*]+(,[<>=!~]=?[\w.*]+)*)?")
 
@@ -40,6 +42,7 @@ def image(env: dict) -> str:
     args = {"PYTHON": python, "AS_OF": as_of, "REQUIREMENTS": " ".join(requirements), "DEPENDENCY": " ".join(pins) or "pytest"}
     recipe = json.dumps(args).encode() + (ROOT / "harness" / "run.py").read_bytes() + (ROOT / "sandbox.Dockerfile").read_bytes()
     tag = f"tracelock-sandbox:{hashlib.sha256(recipe).hexdigest()[:16]}"
+    last_use[tag] = time.time()
     if subprocess.run(["docker", "image", "inspect", tag], capture_output=True).returncode:
         build = subprocess.run(
             ["docker", "build", "-q", "-t", tag, "-f", str(ROOT / "sandbox.Dockerfile"),
@@ -52,13 +55,23 @@ def image(env: dict) -> str:
 
 
 def _forget_old_images() -> None:
-    """Environments can be rebuilt at any time, so only the newest ones are kept. Images in use are skipped by Docker."""
+    """Environments can be rebuilt at any time, so only the ones used last are kept. Images in use are skipped by Docker.
+
+    The date of an image says little: one built from the cache keeps its old date and would be removed before its first use.
+    """
     listed = subprocess.run(["docker", "images", "tracelock-sandbox", "--format", "{{.Repository}}:{{.Tag}}"], capture_output=True, text=True)
-    for tag in listed.stdout.split()[MAX_IMAGES:]:
+    for tag in sorted(listed.stdout.split(), key=lambda t: -last_use.get(t, 0))[MAX_IMAGES:]:
         subprocess.run(["docker", "rmi", tag], capture_output=True)
 
 
 def _run(env: dict, task: dict) -> subprocess.CompletedProcess:
+    process = _start(env, task)
+    if process.returncode == 125 and "No such image" in process.stderr:  # another process removed it in between
+        process = _start(env, task)
+    return process
+
+
+def _start(env: dict, task: dict) -> subprocess.CompletedProcess:
     tag, name = image(env), f"tracelock-{uuid.uuid4().hex[:12]}"
     command = [
         "docker", "run", "--rm", "-i", "--name", name, "--pull", "never",

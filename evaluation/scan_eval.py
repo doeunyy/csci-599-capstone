@@ -3,6 +3,7 @@
 Usage: uv run python -m evaluation.scan_eval select repos      (round 1. Needs the GitHub CLI, signed in)
        uv run python -m evaluation.scan_eval select packages   (round 2)
        uv run python -m evaluation.scan_eval scan packages     (writes evaluation/results/scan-packages)
+       uv run python -m evaluation.scan_eval plan packages     (plans all upgrades found by the final scan)
 """
 import hashlib
 import json
@@ -17,6 +18,7 @@ from app.execution import sandbox_client as sandbox
 from app.execution.patch import is_test, read_files
 from app.packages import between, releases
 from app.scanner import Original, Scanner
+from app.upgrade_plan import make_plan, works
 from evaluation.real_repos import LICENSES, Rejected, counts, gh
 from runner import sandbox_runner
 
@@ -160,5 +162,29 @@ def scan(frame: str) -> None:
         list(workers.map(one, json.loads((ROOT / f"scan_{frame}.json").read_text())["selected"]))
 
 
+def plan(frame: str) -> None:
+    """In how many steps can a project take all its upgrades?"""
+    out = ROOT / "results" / f"plan-{frame}"
+    out.mkdir(parents=True, exist_ok=True)
+
+    def one(source: Path) -> None:
+        found = json.loads(source.read_text())
+        if len(found["upgrades"]) < 2 or (out / source.name).exists():
+            return
+        started, root, trials = time.time(), PROJECTS / found["project"], []
+        original = Original(json.loads((root / "fixture.json").read_text()), read_files(root / "repo"), json.loads((root / "corpus.json").read_text()))
+        steps, left_out = make_plan(found["upgrades"], lambda packages: trials.append(len(packages)) or works(original, packages))
+        (out / source.name).write_text(json.dumps({"project": found["project"], "upgrades": len(found["upgrades"]), "steps": steps, "left_out": left_out,
+                                                   "trials": len(trials), "seconds": round(time.time() - started)}, indent=1) + "\n")
+        print(found["project"], len(found["upgrades"]), [len(s["packages"]) for s in steps], left_out, flush=True)
+
+    with ThreadPoolExecutor(4) as workers:
+        for done in [workers.submit(one, p) for p in sorted((ROOT / "results" / f"scan-{frame}-final").glob("*.json"))]:
+            try:
+                done.result()
+            except Exception as exc:
+                print("FAILED", type(exc).__name__, str(exc)[:200], flush=True)
+
+
 if __name__ == "__main__":
-    (select if sys.argv[1] == "select" else scan)(sys.argv[2])
+    {"select": select, "scan": scan, "plan": plan}[sys.argv[1]](sys.argv[2])

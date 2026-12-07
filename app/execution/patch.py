@@ -29,14 +29,14 @@ def revision(repo: Path) -> str:
     return digest.hexdigest()
 
 
-def build_patch(repo: Path, workspace: Path) -> bytes:
+def build_patch(repo: Path, workspace: Path, added_tests: dict[str, str] | None = None) -> bytes:
     changed, diff = {}, []
     original = read_files(repo)
-    for rel, new in read_files(workspace).items():
+    for rel, new in {**read_files(workspace), **(added_tests or {})}.items():
         old = original.get(rel, "")
         if new != old:
             changed[rel] = new
             lines = difflib.unified_diff(old.splitlines(True), new.splitlines(True), f"a/{rel}" if rel in original else "/dev/null", f"b/{rel}")
             diff += [x if x.endswith("\n") else f"{x}\n\\ No newline at end of file\n" for x in lines]
-    tests = [rel for rel in changed if is_test(rel)]
-    return json.dumps({"base_revision": revision(repo), "files": changed, "tests": tests, "diff": "".join(diff)}).encode()
+    tests = [rel for rel in changed if is_test(rel) and rel not in (added_tests or {})]
+    return json.dumps({"base_revision": revision(repo), "files": changed, "tests": tests, "added_tests": sorted(added_tests or {}), "diff": "".join(diff)}).encode()

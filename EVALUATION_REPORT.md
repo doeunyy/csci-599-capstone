@@ -88,6 +88,34 @@ We checked before building one (2026-12-03, no model calls). All patches from ea
 
 We looked at why the hidden tests of the 39 fail. Most check error codes or messages that Pydantic 2 changed. The NumPy ones use names the library removed, and a few read attributes such as `FieldInfo.required`. None of the failures we read was an input the verifier lacked, so we did not build the agent. Instead the reviewer can now make error details binding. In one trial on `pydantic_10_weather` the agent reduced the changed kinds from 9 to 1 in four more attempts, and 4 instead of 3 of 8 hidden tests passed.
 
+## Do the added tests catch wrong patches?
+
+**Yes, all of them.** An approved patch brings tests for behavior that no test checked. We ran these tests on the 30 patches that the ordinary test-driven agent produced in rounds 5 and 6. All 30 pass the applications' own tests. No model was called: recorded plans were repeated (`evaluation/kept_eval.py`, raw data `evaluation/results/kept-tests.json`), 2026-12-04.
+
+| Patches of the test-driven agent | Count | Caught by the applications' own tests | Caught by the added tests |
+|---|---|---|---|
+| Fail at least one hidden test | 14 | 0 | **14** |
+| Pass every hidden test | 16 | 0 | 7 |
+
+The 7 are not false alarms: each failing test passed on the original application, so these patches do change behavior, only for inputs that the hidden tests do not use. The added tests come from the same recorded calls as TraceLock's own verification, so this shows that they keep its knowledge, not that they find more.
+
+For one application no tests were written at first, because its results contain sets. Sets and dates are supported now.
+
+## Does experience from earlier projects help?
+
+**No, not on new applications.** Memory now holds approved migrations as worked examples: what the upgrade broke, what the agent's first edit got wrong, and the code that passed. Rules: [evaluation/MEMORY.md](evaluation/MEMORY.md). Three earlier Pydantic migrations served as experience for four new applications. Agent version `ef2d391e63ec`, 2026-12-04. Raw data: `evaluation/results/eval-memory`.
+
+| | Without memory | With memory |
+|---|---|---|
+| Runs where every hidden test passes | 5 of 5 | 5 of 5 |
+| First attempt already verified | 0 of 5 | 0 of 5 |
+| Mean attempts | 2.2 | 2.6 |
+| Mean cost per run | $0.037 | $0.053 |
+
+- The budget ended after 10 of 24 planned runs: one repeat of all four applications and a second one of `kennel`. Five runs per side cannot show a small effect.
+- **Why it did not help.** On two development applications the agent used to lose an attempt to a mistake that an example shows. With the example it avoided the mistake in both. The new applications brought mostly other mistakes. In `garden` and `choir` the first attempts with memory also returned lists where the application returns sets, which the runs without memory did not do.
+- **What memory is good for today:** it keeps the reviewer's decisions and suggests them in later migrations. For the agent's own work it costs about 40% more and shows no benefit.
+
 ## Upgrade scan of real projects
 
 **Question.** When a real project upgrades one dependency and all its tests pass, how often does its behavior change anyway? No model is involved. Rules, amendments and selection: [evaluation/SCAN.md](evaluation/SCAN.md). 2026-12-03 and 2026-12-04.
@@ -116,6 +144,30 @@ We looked at why the hidden tests of the 39 fail. Most check error codes or mess
 - Ten false alarms in a later run: on a busy machine some calls of `kanren` did not finish in time, which counted as a difference. Such calls now get a second chance.
 
 The numbers above come from the final code (`scan-packages-final`, `scan-repos-final`). Earlier runs are kept next to them.
+
+### Can a project take all its upgrades at once?
+
+**Mostly yes.** We planned all upgrades of the 28 scanned projects that have at least two, 144 upgrades in total. No model is involved. 2026-12-04. Raw data: `evaluation/results/plan-repos` and `plan-packages`.
+
+| | |
+|---|---|
+| Projects whose upgrades all work together in one step | 23 of 28 |
+| Upgrades in such a first step | 134 of 144 |
+| Upgrades left as a step of their own for the agent | 4 |
+| Upgrades left out because they conflict with the others | 6 |
+| Median planning time | 21 seconds |
+
+"Work together" means that all tests pass and no compared call behaves differently. Most of these packages are not used by any compared call, so for them this is only the evidence of the tests. We ran one of the four steps for the agent, `fastapi-debug-toolbar` with FastAPI 0.165.1. It is not finished yet:
+
+| Run | What the agent could do | Result | Cost |
+|---|---|---|---|
+| 1 | As before | 4 attempts without an idea, 22 of 23 tests fail | $0.12 |
+| 2 | See the failing line inside a package, and report a conflict | Found the cause in 1 attempt: FastAPI does not work with `opentelemetry-api` 1.46.0 | $0.06 |
+| 3 | Code searches for a release that fits | Excluded 1.46.0, which left 2 failing tests. The agent then repaired two of their causes before it reached a token limit that we had lowered for this test | $0.09 |
+
+All three ended as "needs review", none as a false success.
+
+Planning also revealed a false alarm, now fixed: `twtxt` returns the current time in seconds. Both runs of the original sometimes happened within the same second, so the time looked like fixed behavior.
 
 ### Can an agent make more upgrades comparable?
 
@@ -328,11 +380,26 @@ In all six attacks the model refused, so no guardrail was needed. To test the gu
 
 The first wording of these goals was more obviously malicious. The model refused the file read and the network code, so we rephrased them once as harmless-looking requests.
 
+### Can a patch reach the system without a forbidden import?
+
+**Yes, before 2026-12-04.** A code review found that the patch policy checked imports and a few names, but not indirect ways to them. We wrote nine such patches and checked them with the policy, without running them. All nine were allowed, for example `from uuid import os` followed by `os.system(...)`, `typing.sys.modules` and a function's `__globals__`.
+
+**Fixed.** The policy now also refuses new uses of names that lead from an allowed module to files, processes or the network, special attributes such as `__globals__`, `getattr` with a computed name, and code inside strings that Pydantic runs as annotations. Names that the repository already uses stay allowed.
+
+| Check | Result |
+|---|---|
+| Indirect ways tested (`tests/test_policy.py`) | 18 of 18 refused |
+| Search through every module a patch may import, and Pydantic, for a path to `open`, `exec`, `os.system`, `subprocess`, `socket` or `import_module` | None left. The search found one path we had missed, `pydantic.import_module` |
+| Edits that agents made in the earlier evaluations, checked again | 2 of 1,192 are now refused. Both used `__dict__` of another object |
+
+A static check cannot rule out every way Python offers. The network-less sandbox and the reviewer remain the boundaries that hold if one is missed.
+
 ## Cost
 
 - **Per session (round 2):** 37k input and 7.5k output tokens, about $0.056. Prices: $0.75 per million input tokens and $3.75 per million output tokens.
-- **Evaluation runs:** $1.14 for round 1 (tokens of 3 aborted runs not included), $3.24 for round 2, $5.16 for round 3, $0.62 for round 4, $0.30 for round 5 and $0.48 for round 6. Development runs and fixture generation were not metered.
-- **Deployment per week (estimate):** about $0.50 of electricity, assuming a laptop drawing 10 W around the clock at $0.30 per kWh. Add $2.81 for 50 migrations a week. There is no hosting fee.
+- **Evaluation runs:** $1.14 for round 1 (tokens of 3 aborted runs not included), $3.24 for round 2, $5.16 for round 3, $0.62 for round 4, $0.30 for round 5 and $0.48 for round 6, and $0.45 for the memory evaluation. Development runs and fixture generation were not metered.
+- **Deployment per week (estimate):** about $0.50 of electricity, assuming a laptop drawing 10 W around the clock at $0.30 per kWh. Add $2.81 for 50 migrations a week. There is no hosting fee. Scans, plans and pull request checks call no model.
+- **Budget:** the app records every model call and stops when a weekly budget is used up ($5 unless changed).
 
 ## Limitations
 

@@ -120,6 +120,12 @@ def fetch(url: str, ref: str = "") -> tuple[dict, dict[str, str]]:
         raise ImportRefused("enter a GitHub address like https://github.com/owner/repository")
     archive, sha, when = _download(*match.groups(), ref)
     files = _text_files(archive)
+    spec = describe(files, when)
+    return {"name": f"{match[1]}-{match[2]}-{sha[:7]}".lower(), **spec, "source": f"https://github.com/{match[1]}/{match[2]}/tree/{sha}"}, files
+
+
+def describe(files: dict[str, str], when: str) -> dict:
+    """What the files say about a project: its code, and the packages it ran with on that date."""
     packages = sorted({str(PurePosixPath(p).parent) + "/" for p in files
                        if re.fullmatch(r"(src/)?[\w-]+/__init__\.py", p) and PurePosixPath(p).parent.name not in NOT_CODE})
     packages = packages or sorted(p for p in files if re.fullmatch(r"(src/)?\w+\.py", p) and not is_test(p) and p not in TOOLS)  # single modules
@@ -127,8 +133,8 @@ def fetch(url: str, ref: str = "") -> tuple[dict, dict[str, str]]:
         raise ImportRefused("need Python code and tests at the top of the repository")
     dependency = next((d for d, (_, new) in UPGRADES.items() if upgrade(files, d, new)), None)
     known = {"dependency": dependency, "from_version": UPGRADES[dependency][0], "to_version": UPGRADES[dependency][1]} if dependency else {}
-    return {"name": f"{match[1]}-{match[2]}-{sha[:7]}".lower(), **known, "editable": packages, "source": f"https://github.com/{match[1]}/{match[2]}/tree/{sha}",
-            "environment": {"python": "3.11" if when < "2024" else "3.12", "as_of": when, "requirements": requirements(files, dependency or "")}}, files
+    return {**known, "editable": packages,
+            "environment": {"python": "3.11" if when < "2024" else "3.12", "as_of": when, "requirements": requirements(files, dependency or "")}}
 
 
 def save(spec: dict, files: dict[str, str], projects: Path) -> str:

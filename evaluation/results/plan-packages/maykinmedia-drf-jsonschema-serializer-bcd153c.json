@@ -1,0 +1,19 @@
+{
+ "project": "maykinmedia-drf-jsonschema-serializer-bcd153c",
+ "upgrades": 3,
+ "steps": [
+  {
+   "packages": {
+    "django": "6.1.4",
+    "djangorestframework": "3.18.3",
+    "jsonschema": "4.26.0"
+   },
+   "agent": false,
+   "why": "Together, tests pass and no difference was found",
+   "run_id": ""
+  }
+ ],
+ "left_out": {},
+ "trials": 1,
+ "seconds": 31
+}

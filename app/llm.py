@@ -9,7 +9,9 @@ from google.genai import errors, types
 
 load_dotenv()
 MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
-
+# Gemini 3.8 Flash paid tier, USD per token. Input price checked 2026-12-02, output price 2026-10-22.
+PRICE_IN, PRICE_OUT = 0.75e-6, 3.75e-6
+meter = None  # the web application sets one that records every call and enforces its budget
 
 THINKING = types.ThinkingConfig(thinking_level="low")
 
@@ -18,7 +20,13 @@ class ModelUnavailable(Exception):
     """The model API kept failing after several retries, or the account has no credit."""
 
 
+def price(usage: dict) -> float:
+    return usage["input_tokens"] * PRICE_IN + usage["output_tokens"] * PRICE_OUT
+
+
 def _request(contents, config):
+    if meter:
+        meter.allow()
     client = genai.Client(api_key=os.environ["GOOGLE_API_KEY"], http_options=types.HttpOptions(timeout=180_000))
     for attempt in range(4):
         started = time.time()
@@ -34,12 +42,15 @@ def _request(contents, config):
             time.sleep(5 * 2**attempt)
             continue
         u = resp.usage_metadata
-        return resp, {
+        usage = {
             "model": resp.model_version,
             "input_tokens": u.prompt_token_count or 0,
             "output_tokens": (u.candidates_token_count or 0) + (u.thoughts_token_count or 0),
             "seconds": round(time.time() - started, 1),
         }
+        if meter:
+            meter.record(usage)
+        return resp, usage
 
 
 def generate(system: str, prompt: str, schema):

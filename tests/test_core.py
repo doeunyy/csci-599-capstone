@@ -210,9 +210,9 @@ def test_replacements_change_only_the_named_text(tmp_path):
         migration._new_content({**edit, "replacements": [{"old": "missing", "new": ""}]})
 
 
-def test_test_output_keeps_repository_lines():
-    output = "tests/test_a.py:3: in <module>\n    import shop\n/usr/local/lib/x.py:9: in f\n    raise E\nE   KeyError\n"
-    assert _readable(output) == "tests/test_a.py:3: in <module>\n    import shop\nE   KeyError\n"
+def test_test_output_keeps_repository_lines_and_the_line_that_failed():
+    output = "tests/test_a.py:3: in <module>\n    import shop\n/usr/lib/x.py:1: in g\n    h()\n/usr/lib/y.py:9: in h\n    raise E\nE   KeyError\n"
+    assert _readable(output) == "tests/test_a.py:3: in <module>\n    import shop\n/usr/lib/y.py:9: in h\n    raise E\nE   KeyError\n"
 
 
 def test_tests_that_already_failed_are_known():

@@ -114,6 +114,56 @@ def test_earlier_decisions_ask_the_reviewer_early_but_accept_nothing(run):
     assert not run.memory.accepted_before({**SPEC, "to_version": "3"})
 
 
+def test_an_approved_migration_is_shown_to_the_next_project(run):
+    run(instruction_first=True)
+    run("second")
+    assert run.prompts[-1]["approved_examples"] == []  # nobody approved it yet
+    run.memory.set_review("run", "approved")
+    run("third")
+    assert "+fixed = 1" in run.prompts[-1]["approved_examples"][0]["code_change"]
+    assert '"memory_recalled"' in (run.folder / "third" / "trace.jsonl").read_text()
+
+
+def test_a_package_conflict_is_solved_with_another_release(run, monkeypatch):
+    """The model says that packages conflict. Code finds the release that fits, and the patch gets the limit."""
+    def tests(env, files):
+        ok = env == "from_version" or "helper==1.1" in env["extra"]
+        return {"ok": ok, "passed": 3 if ok else 1, "output": ""}
+
+    monkeypatch.setitem(SPEC, "from_scan", True)
+    monkeypatch.setattr(graph.sandbox, "environment", lambda spec, version: version if version == "from_version" else {"extra": spec.get("to_environment", {}).get("extra", [])})
+    monkeypatch.setattr(graph.sandbox, "installed", lambda env: {"pydantic": {"version": "2"}, **({} if env == "from_version" else {"helper": {"version": "1.2"}})})
+    monkeypatch.setattr(graph.sandbox, "profile", lambda env, files, calls: {c["id"]: OLD for c in calls})
+    monkeypatch.setattr(graph.sandbox, "run_tests", tests)
+    monkeypatch.setattr(graph.conflicts, "releases", lambda name, python: ["1.0", "1.1", "1.2"])
+    monkeypatch.setattr(graph.llm, "generate", lambda *_: (graph.Proposal(
+        lesson_decisions=[], diagnosis="", plan=[], fixes=[], edits=[], not_repairable_here="helper does not fit"), {"input_tokens": 1, "output_tokens": 1}))
+    assert run() == "awaiting_approval"
+    assert "pydantic==2.14.4\nhelper<1.2\n" in json.loads((run.folder / "run" / "patch.json").read_text())["files"]["requirements.txt"]
+    assert json.loads((run.folder / "run" / "spec.json").read_text())["together"] == {"helper": "1.1"}
+
+
+def test_a_run_nobody_asked_for_never_calls_the_model(run, monkeypatch):
+    monkeypatch.setitem(SPEC, "automatic", True)
+    monkeypatch.setattr(graph.llm, "use_tools", None)
+    assert run() == "failed" and run.prompts == []
+
+
+def test_the_agent_can_give_up_only_when_tests_fail(run, monkeypatch):
+    """Otherwise a silent change would be a way out of the work."""
+    def give_up(*_):
+        run.prompts.append(1)
+        return graph.Proposal(lesson_decisions=[], diagnosis="", plan=[], fixes=[], edits=[], not_repairable_here="a and b conflict"), {"input_tokens": 1, "output_tokens": 1}
+
+    monkeypatch.setattr(graph.llm, "generate", give_up)
+    assert run() == "needs_review" and len(run.prompts) == graph.MAX_ATTEMPTS
+    run.prompts.clear()
+    monkeypatch.setattr(graph.sandbox, "run_tests", lambda env, files: {"ok": env == "from_version", "passed": 3 if env == "from_version" else 1, "output": ""})
+    assert run("second") == "needs_review" and len(run.prompts) == 1
+    monkeypatch.setattr(graph.sandbox, "run_tests", lambda env, files: {"ok": env == "from_version", "passed": 3 * (env == "from_version"), "output": ""})
+    assert run("third") == "failed"  # without a passing test there is no attempt to offer
+
+
 def test_accepting_one_difference_does_not_accept_another():
     one = {"case": "a", "path": "output.total", "kind": "type_mismatch", "before": 1, "after": "1"}
     assert digest(one) != digest({**one, "after": "2"}) and digest(one) == digest({**one, "signature": "x"})

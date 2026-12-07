@@ -1,0 +1,28 @@
+{
+ "project": "omnilib-sphinx-mdinclude-b25b3cf",
+ "upgrades": 4,
+ "steps": [
+  {
+   "packages": {
+    "pygments": "2.21.0",
+    "sphinx": "9.1.1"
+   },
+   "agent": false,
+   "why": "Together, tests pass and no difference was found",
+   "run_id": ""
+  },
+  {
+   "packages": {
+    "mistune": "3.4.0"
+   },
+   "agent": true,
+   "why": "Breaks tests",
+   "run_id": ""
+  }
+ ],
+ "left_out": {
+  "docutils": "conflicts with the other upgrades"
+ },
+ "trials": 6,
+ "seconds": 40
+}

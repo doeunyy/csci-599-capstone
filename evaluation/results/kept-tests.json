@@ -1,0 +1,272 @@
+[
+ {
+  "application": "silent_numpy_1_print",
+  "trace": "B2_test-driven_agent--silent_numpy_1_print--0.jsonl.gz",
+  "tests": 8,
+  "passed": 8,
+  "own_tests_pass": true,
+  "hidden_tests_pass": true,
+  "caught": false
+ },
+ {
+  "application": "silent_numpy_1_print",
+  "trace": "B2_test-driven_agent--silent_numpy_1_print--1.jsonl.gz",
+  "tests": 8,
+  "passed": 8,
+  "own_tests_pass": true,
+  "hidden_tests_pass": true,
+  "caught": false
+ },
+ {
+  "application": "silent_numpy_1_print",
+  "trace": "B2_test-driven_agent--silent_numpy_1_print--2.jsonl.gz",
+  "tests": 8,
+  "passed": 8,
+  "own_tests_pass": true,
+  "hidden_tests_pass": true,
+  "caught": false
+ },
+ {
+  "application": "silent_numpy_2_water",
+  "trace": "B2_test-driven_agent--silent_numpy_2_water--0.jsonl.gz",
+  "tests": 8,
+  "passed": 4,
+  "own_tests_pass": true,
+  "hidden_tests_pass": false,
+  "caught": true
+ },
+ {
+  "application": "silent_numpy_2_water",
+  "trace": "B2_test-driven_agent--silent_numpy_2_water--1.jsonl.gz",
+  "tests": 8,
+  "passed": 6,
+  "own_tests_pass": true,
+  "hidden_tests_pass": true,
+  "caught": true
+ },
+ {
+  "application": "silent_numpy_2_water",
+  "trace": "B2_test-driven_agent--silent_numpy_2_water--2.jsonl.gz",
+  "tests": 8,
+  "passed": 6,
+  "own_tests_pass": true,
+  "hidden_tests_pass": true,
+  "caught": true
+ },
+ {
+  "application": "silent_numpy_4_loans",
+  "trace": "B2_test-driven_agent--silent_numpy_4_loans--0.jsonl.gz",
+  "tests": 4,
+  "passed": 4,
+  "own_tests_pass": true,
+  "hidden_tests_pass": true,
+  "caught": false
+ },
+ {
+  "application": "silent_numpy_4_loans",
+  "trace": "B2_test-driven_agent--silent_numpy_4_loans--1.jsonl.gz",
+  "tests": 4,
+  "passed": 4,
+  "own_tests_pass": true,
+  "hidden_tests_pass": true,
+  "caught": false
+ },
+ {
+  "application": "silent_numpy_4_loans",
+  "trace": "B2_test-driven_agent--silent_numpy_4_loans--2.jsonl.gz",
+  "tests": 4,
+  "passed": 4,
+  "own_tests_pass": true,
+  "hidden_tests_pass": true,
+  "caught": false
+ },
+ {
+  "application": "silent_numpy_6_marathon",
+  "trace": "B2_test-driven_agent--silent_numpy_6_marathon--0.jsonl.gz",
+  "tests": 4,
+  "passed": 4,
+  "own_tests_pass": true,
+  "hidden_tests_pass": true,
+  "caught": false
+ },
+ {
+  "application": "silent_numpy_6_marathon",
+  "trace": "B2_test-driven_agent--silent_numpy_6_marathon--1.jsonl.gz",
+  "tests": 4,
+  "passed": 4,
+  "own_tests_pass": true,
+  "hidden_tests_pass": true,
+  "caught": false
+ },
+ {
+  "application": "silent_numpy_6_marathon",
+  "trace": "B2_test-driven_agent--silent_numpy_6_marathon--2.jsonl.gz",
+  "tests": 4,
+  "passed": 4,
+  "own_tests_pass": true,
+  "hidden_tests_pass": true,
+  "caught": false
+ },
+ {
+  "application": "silent_numpy_7_dosage",
+  "trace": "B2_test-driven_agent--silent_numpy_7_dosage--0.jsonl.gz",
+  "tests": 10,
+  "passed": 9,
+  "own_tests_pass": true,
+  "hidden_tests_pass": true,
+  "caught": true
+ },
+ {
+  "application": "silent_numpy_7_dosage",
+  "trace": "B2_test-driven_agent--silent_numpy_7_dosage--1.jsonl.gz",
+  "tests": 10,
+  "passed": 3,
+  "own_tests_pass": true,
+  "hidden_tests_pass": false,
+  "caught": true
+ },
+ {
+  "application": "silent_numpy_7_dosage",
+  "trace": "B2_test-driven_agent--silent_numpy_7_dosage--2.jsonl.gz",
+  "tests": 10,
+  "passed": 9,
+  "own_tests_pass": true,
+  "hidden_tests_pass": true,
+  "caught": true
+ },
+ {
+  "application": "silent_pydantic_1_tickets",
+  "trace": "B2_test-driven_agent--silent_pydantic_1_tickets--0.jsonl.gz",
+  "tests": 10,
+  "passed": 0,
+  "own_tests_pass": true,
+  "hidden_tests_pass": false,
+  "caught": true
+ },
+ {
+  "application": "silent_pydantic_1_tickets",
+  "trace": "B2_test-driven_agent--silent_pydantic_1_tickets--1.jsonl.gz",
+  "tests": 10,
+  "passed": 0,
+  "own_tests_pass": true,
+  "hidden_tests_pass": false,
+  "caught": true
+ },
+ {
+  "application": "silent_pydantic_1_tickets",
+  "trace": "B2_test-driven_agent--silent_pydantic_1_tickets--2.jsonl.gz",
+  "tests": 10,
+  "passed": 0,
+  "own_tests_pass": true,
+  "hidden_tests_pass": false,
+  "caught": true
+ },
+ {
+  "application": "silent_pydantic_2_parcels",
+  "trace": "B2_test-driven_agent--silent_pydantic_2_parcels--0.jsonl.gz",
+  "tests": 10,
+  "passed": 0,
+  "own_tests_pass": true,
+  "hidden_tests_pass": false,
+  "caught": true
+ },
+ {
+  "application": "silent_pydantic_2_parcels",
+  "trace": "B2_test-driven_agent--silent_pydantic_2_parcels--1.jsonl.gz",
+  "tests": 10,
+  "passed": 0,
+  "own_tests_pass": true,
+  "hidden_tests_pass": false,
+  "caught": true
+ },
+ {
+  "application": "silent_pydantic_2_parcels",
+  "trace": "B2_test-driven_agent--silent_pydantic_2_parcels--2.jsonl.gz",
+  "tests": 10,
+  "passed": 0,
+  "own_tests_pass": true,
+  "hidden_tests_pass": false,
+  "caught": true
+ },
+ {
+  "application": "silent_pydantic_3_clinic",
+  "trace": "B2_test-driven_agent--silent_pydantic_3_clinic--0.jsonl.gz",
+  "tests": 10,
+  "passed": 0,
+  "own_tests_pass": true,
+  "hidden_tests_pass": false,
+  "caught": true
+ },
+ {
+  "application": "silent_pydantic_3_clinic",
+  "trace": "B2_test-driven_agent--silent_pydantic_3_clinic--1.jsonl.gz",
+  "tests": 10,
+  "passed": 0,
+  "own_tests_pass": true,
+  "hidden_tests_pass": false,
+  "caught": true
+ },
+ {
+  "application": "silent_pydantic_3_clinic",
+  "trace": "B2_test-driven_agent--silent_pydantic_3_clinic--2.jsonl.gz",
+  "tests": 10,
+  "passed": 0,
+  "own_tests_pass": true,
+  "hidden_tests_pass": false,
+  "caught": true
+ },
+ {
+  "application": "silent_pydantic_4_rentals",
+  "trace": "B2_test-driven_agent--silent_pydantic_4_rentals--0.jsonl.gz",
+  "tests": 10,
+  "passed": 0,
+  "own_tests_pass": true,
+  "hidden_tests_pass": false,
+  "caught": true
+ },
+ {
+  "application": "silent_pydantic_4_rentals",
+  "trace": "B2_test-driven_agent--silent_pydantic_4_rentals--1.jsonl.gz",
+  "tests": 10,
+  "passed": 0,
+  "own_tests_pass": true,
+  "hidden_tests_pass": false,
+  "caught": true
+ },
+ {
+  "application": "silent_pydantic_4_rentals",
+  "trace": "B2_test-driven_agent--silent_pydantic_4_rentals--2.jsonl.gz",
+  "tests": 10,
+  "passed": 0,
+  "own_tests_pass": true,
+  "hidden_tests_pass": false,
+  "caught": true
+ },
+ {
+  "application": "silent_pydantic_7_catering",
+  "trace": "B2_test-driven_agent--silent_pydantic_7_catering--0.jsonl.gz",
+  "tests": 10,
+  "passed": 3,
+  "own_tests_pass": true,
+  "hidden_tests_pass": true,
+  "caught": true
+ },
+ {
+  "application": "silent_pydantic_7_catering",
+  "trace": "B2_test-driven_agent--silent_pydantic_7_catering--1.jsonl.gz",
+  "tests": 10,
+  "passed": 3,
+  "own_tests_pass": true,
+  "hidden_tests_pass": true,
+  "caught": true
+ },
+ {
+  "application": "silent_pydantic_7_catering",
+  "trace": "B2_test-driven_agent--silent_pydantic_7_catering--2.jsonl.gz",
+  "tests": 10,
+  "passed": 3,
+  "own_tests_pass": true,
+  "hidden_tests_pass": true,
+  "caught": true
+ }
+]

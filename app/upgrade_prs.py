@@ -91,7 +91,7 @@ def _known(name: str, version: str) -> list[dict]:
 def comment_text(check: dict) -> str:
     """What the maintainer reads. Built from the results; text from the repository is reduced to plain characters."""
     upgrades = ", ".join(f"{plain(n)} {plain(old)} to {plain(new)}" for n, (old, new) in check["upgrades"].items())
-    lines = [f"**TraceLock: {HEADLINE[check['outcome']]}** ({upgrades})", ""]
+    lines = [f"**TraceLock: {HEADLINE[check['outcome']]}**" + (f" ({upgrades})" if upgrades else ""), ""]
     if check["outcome"] == UNKNOWN:
         return "\n".join([*lines, f"Reason: {plain(check['detail'])}"])
     lines += ["| Check | Before | After |", "|---|---|---|", f"| Passing tests | {check['tests_before']} | {check['tests_after']} |",
@@ -110,6 +110,20 @@ def _result(value) -> str:
     if isinstance(value, dict) and "exception" in value:
         value = value["exception"] or value["output"]
     return value if isinstance(value, str) else json.dumps(value)
+
+
+def compare_versions(spec: dict, files: dict[str, str], changes: dict[str, tuple[str, str]], calls: list[dict]) -> tuple[dict, Original, list[dict]]:
+    """Run the same code with the versions before and after. Returns the result, the original behavior and all differences."""
+    spec["environment"]["extra"] = [f"{n}=={old}" for n, (old, _) in changes.items() if old and n != spec.get("dependency")]
+    if changes.get(spec.get("dependency"), ("",))[0]:
+        spec["from_version"] = changes[spec["dependency"]][0]
+    original = Original(spec, files, calls)
+    (name, (_, version)), *others = changes.items()
+    outcome, passing, blocking = original.check(name, version, {n: new for n, (_, new) in others})
+    installed = {n: original.packages[n]["version"] for n in changes}
+    return {"upgrades": {n: (installed[n], new) for n, (_, new) in changes.items()}, "outcome": outcome, "changes": group(blocking)[:8], "detail": "",
+            "tests_before": original.passing, "tests_after": passing, "inputs": len(original.baseline), "different": len({d["case"] for d in blocking}),
+            "fixes": [a["id"] for n, (_, new) in changes.items() for a in _known(n, installed[n]) if a["fixed"] and Version(a["fixed"]) <= Version(new)]}, original, blocking
 
 
 class PullRequests:
@@ -197,23 +211,14 @@ class PullRequests:
             before = {**files, **{p: t for p in paths if (t := github.text(p, base)) is not None}}
             after = {**before, **{p: github.text(p, head) or "" for p in paths}}
             found["upgrades"] = changes = version_changes(before, after, spec["environment"]["python"])
-            pinned = [f"{n}=={old}" for n, (old, _) in changes.items() if old and n != spec.get("dependency")]
-            spec["environment"]["extra"] = pinned
-            if changes.get(spec.get("dependency"), ("",))[0]:
-                spec["from_version"] = changes[spec["dependency"]][0]
-            original = Original(spec, files, json.loads((self.projects / project / "corpus.json").read_text()))
-            (name, (_, version)), *others = changes.items()
-            others = {n: new for n, (_, new) in others}
-            outcome, passing, blocking = original.check(name, version, others)
-            installed = {n: original.packages[n]["version"] for n in changes}
-            found |= {"upgrades": {n: (installed[n], new) for n, (_, new) in changes.items()}, "outcome": outcome, "changes": group(blocking)[:8],
-                      "tests_before": original.passing, "tests_after": passing, "inputs": len(original.baseline), "different": len({d["case"] for d in blocking})}
-            found["fixes"] = [a["id"] for n, (_, new) in changes.items() for a in _known(n, installed[n]) if a["fixed"] and Version(a["fixed"]) <= Version(new)]
-            if outcome in (BREAKS, SILENT):  # so that a person can start a migration to exactly these versions
+            result, original, blocking = compare_versions(spec, files, changes, json.loads((self.projects / project / "corpus.json").read_text()))
+            found |= result
+            if found["outcome"] in (BREAKS, SILENT):  # so that a person can start a migration to exactly these versions
+                (name, (old, version)), *others = found["upgrades"].items()
                 if not (self.projects / spec["name"]).exists():
                     save(spec, files, self.projects)
-                self.scanner.store(spec["name"], name, (original.packages[name].get("modules") or [name])[0], installed[name], version,
-                                   outcome, original.passing, passing, blocking, together=others)
+                self.scanner.store(spec["name"], name, (original.packages[name].get("modules") or [name])[0], old, version, found["outcome"],
+                                   found["tests_before"], found["tests_after"], blocking, together={n: new for n, (_, new) in others})
                 found["detail"] = spec["name"]
         except (NotAnUpgrade, ImportRefused, PullRequestRefused, RuntimeError, KeyError) as exc:
             found["detail"] = str(exc)[:300]

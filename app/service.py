@@ -4,14 +4,17 @@ import json
 import os
 import secrets
 import shutil
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from langgraph.types import Command
 
+from app import llm
 from app.agent import prober
 from app.agent.graph import Migration
+from app.costs import Costs, work
 from app.db import connect
 from app.execution import sandbox_client as sandbox
 from app.execution.manifest import apply as raise_version
@@ -23,6 +26,7 @@ from app.memory.experience_store import ExperienceStore
 from app.recordings import RecordingRefused, accept
 from app.scanner import Original, Scanner
 from app.security.approval_gate import ApprovalGate
+from app.upgrade_plan import FINISHED, Plans
 from app.upgrade_prs import PullRequests
 
 EVALUATION = Path(__file__).parent.parent / "evaluation"
@@ -55,8 +59,11 @@ class Service:
         self.memory, self.gate = ExperienceStore(self.db_path), ApprovalGate(self.db_path)
         self.scanner = Scanner(self.db_path, self.projects)
         self.activity = self.scanner.activity
+        self.costs = llm.meter = Costs(self.db_path, float(os.environ.get("MODEL_BUDGET_USD") or 5))
         self.pulls = PullRequests(self.db_path, self.projects, self.scanner, os.environ.get("GITHUB_TOKEN", ""))
-        self.pool = ThreadPoolExecutor(max_workers=2)
+        self.scanner.after_scheduled = self.prepare_secure_upgrade
+        self.plans = Plans(self.db_path, self.projects, self.scanner)
+        self.pool, self.opening = ThreadPoolExecutor(max_workers=2), threading.Lock()
         for run in self.list_runs():  # continue work interrupted by a restart
             if run["status"] == "running":
                 self.pool.submit(self._execute, run["id"], run["project"])
@@ -109,6 +116,7 @@ class Service:
     def write_calls(self, project: str) -> None:
         """Let the agent write calls that use packages no recorded call reaches, then compare their upgrades. Runs in its own thread."""
         started, scanner, corpus = time.time(), self.scanner, self.projects / project / "corpus.json"
+        work.set(("Written calls", project, ""))
         try:
             with scanner.running:
                 scanner.set_status(project, "the agent is writing calls")
@@ -140,7 +148,7 @@ class Service:
         with connect(self.db_path) as db:
             db.execute("UPDATE runs SET status=?, detail=? WHERE id=?", (status, detail, run_id))
 
-    def start(self, project: str, notes: str = "", dependency: str = "", scope: str = "") -> str:
+    def start(self, project: str, notes: str = "", dependency: str = "", scope: str = "", automatic: bool = False) -> str:
         match = next((p for p in self.list_projects() if p["name"] == project), None)
         if match is None or not (dependency or match["migratable"]):
             raise RequestError("unknown project, or already upgraded")
@@ -163,17 +171,65 @@ class Service:
             if scope == "together" and found["together"]:
                 new = sandbox.environment_with(spec, dependency, found["to_version"], found["together"])
                 spec |= {"together": found["together"], "to_environment": {"extra": new["extra"]}}
-        if any(r["project"] == project and r["status"] in ("running", *REVIEWABLE) for r in self.list_runs()):
-            raise RequestError("this project already has an open migration")
+        return self._launch(project, {**spec, "automatic": automatic}, notes)
+
+    def prepare_secure_upgrade(self, project: str) -> str:
+        """After a scheduled scan: prepare an upgrade that removes known vulnerabilities and changes nothing else. A person approves it.
+
+        One at a time, without a model, and never one that was prepared before. Returns the run, or an empty string.
+        """
+        earlier = {(s["dependency"], s["to_version"]) for r in self.list_runs() if r["project"] == project and (s := self.run_spec(r)).get("automatic")}
+        order = ["critical", "high", "moderate"]
+        for u in sorted(self.scanner.results(project), key=lambda u: min((order.index(a["severity"]) for a in u["advisories"] if a["severity"] in order), default=9)):
+            version = {"safe": u["to_version"], "partial": u["last_same"]}.get(u["advice"])
+            if u["advisories"] and version and (u["dependency"], version) not in earlier and not self.has_open_run(project):
+                return self.start(project, dependency=u["dependency"], scope="same" if u["advice"] == "partial" else "", automatic=True)
+        return ""
+
+    def has_open_run(self, project: str) -> bool:
+        return any(r["project"] == project and r["status"] in ("running", *REVIEWABLE) for r in self.list_runs())
+
+    def _launch(self, project: str, spec: dict, notes: str = "") -> str:
         run_id = f"{time.strftime('%Y%m%d-%H%M%S')}-{secrets.token_hex(3)}"
-        with connect(self.db_path) as db:
-            db.execute("INSERT INTO runs (id, project, status, created_at) VALUES (?,?,'running',?)", (run_id, project, time.time()))
+        with self.opening:  # two requests at the same moment must not both pass the check
+            if self.has_open_run(project):
+                raise RequestError("this project already has an open migration")
+            with connect(self.db_path) as db:
+                db.execute("INSERT INTO runs (id, project, status, created_at) VALUES (?,?,'running',?)", (run_id, project, time.time()))
         (self.runs / run_id).mkdir()
         (self.runs / run_id / "notes.txt").write_text(notes[:1000])
         (self.runs / run_id / "spec.json").write_text(json.dumps(spec))
         self.activity.note("Migration", project, f"started: {spec['dependency']} to {spec['to_version']}")
         self.pool.submit(self._execute, run_id, project)
         return run_id
+
+    def continue_plan(self, project: str) -> str:
+        """Start the next step of the project's upgrade plan. Returns its run, or an empty string when nothing is to start."""
+        step = self.plans.next_step(project, {r["id"]: r["status"] for r in self.list_runs()})
+        if step is None:
+            return ""
+        spec = self._spec(project)
+        current = dict(spec.get("environment", {})) | ({"dependency": spec["dependency"], "version": spec["from_version"]} if spec.get("dependency") else {})
+        installed = sandbox.installed(current)
+        (name, version), *others = step["packages"].items()
+        old = installed[name]["version"]
+        env = sandbox.environment_with(spec, name, old)
+        new = sandbox.environment_with(spec, name, version, dict(others))
+        run_id = self._launch(project, {
+            **spec, "from_scan": True, "dependency": name, "module": (installed[name].get("modules") or [name])[0], "from_version": old, "to_version": version,
+            "environment": {k: v for k, v in env.items() if k not in ("dependency", "version")}, "together": dict(others), "to_environment": {"extra": new["extra"]}})
+        self.plans.started(project, step, run_id)
+        return run_id
+
+    def _after(self, project: str, status: str) -> None:
+        """A finished run starts the next step of its plan."""
+        if status in FINISHED and any(s["run_id"] for s in (self.plans.get(project) or {"steps": []})["steps"]):
+            try:
+                self.continue_plan(project)
+            except (RequestError, RuntimeError, KeyError) as exc:
+                self.activity.note("Upgrade plan", project, f"next step not started: {exc}"[:200], failed=True)
+        elif status in FINISHED and self.scanner.watch(project)["every_s"]:
+            self.prepare_secure_upgrade(project)
 
     def _spec(self, project: str) -> dict:
         return json.loads((self.projects / project / "fixture.json").read_text())
@@ -186,6 +242,7 @@ class Service:
                          (run_dir / "notes.txt").read_text())
 
     def _execute(self, run_id: str, project: str, command: Command | None = None) -> None:
+        work.set(("Migration", project, run_id))
         try:
             status = self._migration(run_id, project).run(self.db_path, command)
             self._set_status(run_id, status)
@@ -193,6 +250,8 @@ class Service:
         except Exception as exc:  # surface any failure to the user instead of leaving the run "running"
             self._set_status(run_id, "error", f"{type(exc).__name__}: {exc}"[:500])
             self.activity.note("Migration", project, f"failed: {type(exc).__name__}", failed=True)
+            status = "error"
+        self._after(project, status)
 
     def run_spec(self, run: dict) -> dict:
         path = self.runs / run["id"] / "spec.json"
@@ -249,17 +308,41 @@ class Service:
         repo = self.projects / run["project"] / "repo"
         migration = self._migration(run_id, run["project"])  # before applying: the workspace must already exist
         if approve:
+            present = read_files(repo)
+            before = {"files": {p: present.get(p) for p in json.loads(patch_file.read_bytes())["files"]}, "fixture": (repo.parent / "fixture.json").read_text()}
             try:
                 apply_patch(repo, patch_file, sha)
             except ApplyError as exc:
                 self._set_status(run_id, "error", str(exc))
                 raise RequestError(str(exc)) from exc
             self._use_new_version(run)
+            (self.runs / run_id / "before.json").write_text(json.dumps({**before, "after": revision(repo)}))
         status = "applied" if approve else "rejected"
         self.memory.set_review(run_id, "approved" if approve else "rejected")
         migration.run(self.db_path, Command(resume=status))
         self._set_status(run_id, status)
         self.activity.note("Migration", run["project"], f"{status} by the reviewer")
+        self.pool.submit(self._after, run["project"], status)
+
+    def can_undo(self, run: dict) -> bool:
+        """Only the latest approved patch of a project, and only while nothing else changed since."""
+        path = self.runs / run["id"] / "before.json"
+        latest = next((r["id"] for r in self.list_runs() if r["project"] == run["project"] and r["status"] == "applied"), "")
+        return (run["id"] == latest and path.exists() and not self.has_open_run(run["project"])
+                and json.loads(path.read_text())["after"] == revision(self.projects / run["project"] / "repo"))
+
+    def undo(self, run_id: str) -> None:
+        """Restore the project as it was before this patch. The agent no longer learns from it."""
+        run = self.get_run(run_id)
+        if not self.can_undo(run):
+            raise RequestError("only the latest approved patch can be undone, and only while nothing changed since")
+        root, before = self.projects / run["project"], json.loads((self.runs / run_id / "before.json").read_text())
+        for path, text in before["files"].items():
+            (root / "repo" / path).unlink() if text is None else (root / "repo" / path).write_text(text)
+        (root / "fixture.json").write_text(before["fixture"])
+        self._set_status(run_id, "undone")
+        self.memory.set_review(run_id, "rejected")
+        self.activity.note("Migration", run["project"], "undone by the reviewer")
 
     def _use_new_version(self, run: dict) -> None:
         """From now on the project's environment has the upgraded package."""
@@ -278,21 +361,41 @@ class Service:
         path = self.runs / run_id / "pull_request.txt"
         return path.read_text() if path.exists() else ""
 
+    def _open_pull_request(self, project: str, runs: list[dict], branch: str, title: str) -> str:
+        """One pull request with everything approved for this project so far, because later patches build on earlier ones."""
+        files, reports = {}, []
+        for run in sorted((r for r in self.list_runs() if r["project"] == project and r["status"] == "applied"), key=lambda r: r["created_at"]):
+            files |= json.loads((self.runs / run["id"] / "patch.json").read_bytes())["files"]
+        for run in runs:
+            patch = json.loads((self.runs / run["id"] / "patch.json").read_bytes())
+            reports.append(report(self.run_spec(run), self.trace(run["id"]), patch.get("tests", [])))
+        try:
+            url = open_pull_request(os.environ.get("GITHUB_TOKEN", ""), self._spec(project).get("source", ""), {"files": files}, branch, title, "\n\n".join(reports))
+        except PullRequestRefused as exc:
+            raise RequestError(str(exc)) from exc
+        self.activity.note("Migration", project, f"opened {url}")
+        return url
+
     def open_pull_request(self, run_id: str) -> str:
         run = self.get_run(run_id)
         if run["status"] != "applied":
             raise RequestError("only an approved patch can become a pull request")
         if self.pull_request(run_id):
             raise RequestError("this run already has a pull request")
-        spec, patch = self.run_spec(run), json.loads((self.runs / run_id / "patch.json").read_bytes())
-        try:
-            url = open_pull_request(
-                os.environ.get("GITHUB_TOKEN", ""), spec.get("source", ""), patch, f"tracelock/{spec['dependency'].lower()}-{spec['to_version']}-{run_id[-6:]}",
-                f"Upgrade {spec['dependency']} to {spec['to_version']}", report(spec, self.trace(run_id), patch.get("tests", [])))
-        except PullRequestRefused as exc:
-            raise RequestError(str(exc)) from exc
+        spec = self.run_spec(run)
+        url = self._open_pull_request(run["project"], [run], f"tracelock/{spec['dependency'].lower()}-{spec['to_version']}-{run_id[-6:]}",
+                                      f"Upgrade {spec['dependency']} to {spec['to_version']}")
         (self.runs / run_id / "pull_request.txt").write_text(url)
-        self.activity.note("Migration", run["project"], f"opened {url}")
+        return url
+
+    def open_plan_pull_request(self, project: str) -> str:
+        plan, runs = self.plans.get(project), {r["id"]: r for r in self.list_runs()}
+        applied = [runs[s["run_id"]] for s in (plan or {"steps": []})["steps"] if runs.get(s["run_id"], {}).get("status") == "applied"]
+        if not applied or plan["pull_request"]:
+            raise RequestError("no approved step, or the pull request is already open")
+        count = sum(len(s["packages"]) for s in plan["steps"] if s["run_id"] in {r["id"] for r in applied})
+        url = self._open_pull_request(project, applied, f"tracelock/upgrades-{applied[-1]['id'][-6:]}", f"Upgrade {count} dependencies")
+        self.plans.published(project, url)
         return url
 
     def trace(self, run_id: str) -> list[dict]:

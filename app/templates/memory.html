@@ -5,9 +5,13 @@
 {% if decisions %}<div class="scroll"><table><tr><th>Change</th><th>Decision</th><th>Project</th><th>Upgrade</th></tr>
 {% for d in decisions %}<tr><td>{{ d.change }}</td><td>{{ "Accept new behavior" if d.choice == "accept" else "Keep old behavior" }}</td><td>{{ d.project }}</td><td>{{ d.dependency }} {{ d.from_version }} → {{ d.to_version }}</td></tr>{% endfor %}
 </table></div>{% else %}<p class="muted">None yet. They are suggested again when a later migration shows the same change.</p>{% endif %}
-<h2>Lessons of the agent</h2>
-{% if lessons %}<div class="scroll"><table>
-<tr><th>Failure</th><th>What fixed it</th><th>Upgrade</th><th>Review</th><th>Reused</th><th>Missed</th></tr>
-{% for l in lessons %}<tr><td><code>{{ l.failure_signature }}</code></td><td>{{ l.successful_strategy }}</td><td>{{ l.dependency }} {{ l.from_version }} → {{ l.to_version }}</td><td>{{ l.review }}</td><td>{{ l.uses }}</td><td>{{ l.misses }}</td></tr>{% endfor %}
-</table></div>{% else %}<p class="muted">No lessons yet. They are stored when a migration passes verification.</p>{% endif %}
+<h2>Migrations the agent learns from</h2>
+<p class="muted">Only approved migrations are shown to the agent, when another project makes the same upgrade.</p>
+{% for e in examples %}<details><summary><h3>{{ e.dependency }} {{ e.from_version }} → {{ e.to_version }}</h3> {{ e.review }}, reused {{ e.uses }} time{{ "s" if e.uses != 1 }}{% if e.misses %}, did not help {{ e.misses }} time{{ "s" if e.misses != 1 }}{% endif %}</summary>
+<p><a href="/runs/{{ e.run_id }}">Run {{ e.run_id }}</a></p>
+<ul>{% for k, v in e.fixes.items() %}<li><code>{{ k }}</code>{% if k in e.mistakes %} <span class="bad">caused by the agent's own edit</span>{% endif %}: {{ v }}</li>{% endfor %}</ul>
+<pre>{% for line in e.code.splitlines(True) %}<span{% if line.startswith("+") %} class="add"{% elif line.startswith("-") %} class="del"{% endif %}>{{ line }}</span>{% endfor %}</pre>{% if e.correction %}
+<p>What its first edit got wrong, and the correction:</p>
+<pre>{% for line in e.correction.splitlines(True) %}<span{% if line.startswith("+") %} class="add"{% elif line.startswith("-") %} class="del"{% endif %}>{{ line }}</span>{% endfor %}</pre>{% endif %}</details>
+{% else %}<p class="muted">None yet. They are stored when a migration passes verification.</p>{% endfor %}
 {% endblock %}

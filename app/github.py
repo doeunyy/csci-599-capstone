@@ -40,6 +40,8 @@ def report(spec: dict, events: list[dict], tests_changed: list[str]) -> str:
         lines += [f"Invalid inputs that fail differently: {len(last['warnings'])}. Check code that reads error details.", ""]
     if baseline["not_observed"]:
         lines += [f"Not compared, because nothing calls them: {', '.join(plain(n) for n in baseline['not_observed'][:12])}.", ""]
+    if added := [e for e in events if e["event"] == "tests_added"]:
+        lines += [f"Adds {added[-1]['count']} tests for behavior that no test checked. Each passed before the upgrade and fails when only the version is raised.", ""]
     if tests_changed:
         lines += [f"Changed tests (syntax only, no assertions): {', '.join(plain(t) for t in tests_changed)}.", ""]
     return "\n".join([*lines, "Prepared by TraceLock and approved by a person. The comparison is evidence about the inputs it ran, not a proof."])

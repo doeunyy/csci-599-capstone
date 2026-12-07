@@ -1,0 +1,75 @@
+[
+ {
+  "id": "call_1",
+  "call": "kennelkeep.service:register_stay",
+  "args": [
+   {
+    "dog": {
+     "name": "Max",
+     "breed": "Beagle",
+     "tags": [
+      "loud"
+     ],
+     "contact": "5551234"
+    },
+    "room_number": 101,
+    "daily_rate": 35.0,
+    "duration_days": 4,
+    "discount_ratio": 0.0
+   }
+  ]
+ },
+ {
+  "id": "call_2",
+  "call": "kennelkeep.service:create_check_in_summary",
+  "args": [
+   "STAY-2001",
+   {
+    "dog": {
+     "name": "Bella",
+     "tags": [
+      "rescue"
+     ]
+    },
+    "room_number": 102,
+    "daily_rate": 45.0,
+    "duration_days": 3
+   },
+   [
+    "beef",
+    "dairy"
+   ]
+  ]
+ },
+ {
+  "id": "call_3",
+  "call": "kennelkeep.service:update_dog_metadata",
+  "args": [
+   {
+    "name": "Rocky",
+    "metadata": {
+     "vet": "Downtown Pet"
+    }
+   },
+   "diet",
+   "kibble"
+  ]
+ },
+ {
+  "id": "call_4",
+  "call": "kennelkeep.service:format_stay_export",
+  "args": [
+   {
+    "dog": {
+     "name": "Daisy",
+     "tags": [
+      "calm"
+     ]
+    },
+    "room_number": 201,
+    "daily_rate": 0.0,
+    "duration_days": 2
+   }
+  ]
+ }
+]

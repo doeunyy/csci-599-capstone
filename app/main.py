@@ -115,7 +115,8 @@ def project_page(request: Request, name: str):
     return templates.TemplateResponse(request, "project.html", {
         "project": project, "upgrades": service.scanner.results(name), "watch": service.scanner.watch(name), "calls": service.call_count(name),
         "pulls": service.pulls.results(repository) if repository else [], "pull_watch": service.pulls.watch(repository) if repository else None,
-        "repository": repository, "runs": [r for r in service.list_runs() if r["project"] == name]})
+        "repository": repository, "runs": [r for r in service.list_runs() if r["project"] == name],
+        "plan": service.plans.get(name), "states": {r["id"]: r for r in service.list_runs()}})
 
 
 @app.get("/recorder.py", dependencies=[Depends(reviewer)])
@@ -148,6 +149,32 @@ def write_calls(name: str):
         raise RequestError("a scan is running, or the hourly limit is reached")
     threading.Thread(target=service.write_calls, args=(name,), daemon=True).start()
     time.sleep(0.5)
+    return RedirectResponse(f"/projects/{name}", 303)
+
+
+@app.post("/projects/{name}/plan", dependencies=[Depends(reviewer)])
+def make_plan(name: str):
+    if not service.scanner.results(name):
+        raise RequestError("scan the project first")
+    if running(service.scanner.watch(name)["status"]) or service.has_open_run(name) or not starts.allow():
+        raise RequestError("a scan or a migration is open, or the hourly limit is reached")
+    threading.Thread(target=service.plans.make, args=(name,), daemon=True).start()
+    time.sleep(0.5)
+    return RedirectResponse(f"/projects/{name}", 303)
+
+
+@app.post("/projects/{name}/plan/next", dependencies=[Depends(reviewer)])
+def next_step(name: str):
+    if not starts.allow():
+        raise RequestError("hourly migration limit reached")
+    if not (run_id := service.continue_plan(name)):
+        raise RequestError("no step is left to start")
+    return RedirectResponse(f"/runs/{run_id}", 303)
+
+
+@app.post("/projects/{name}/plan/pull-request", dependencies=[Depends(reviewer)])
+def plan_pull_request(name: str):
+    service.open_plan_pull_request(name)
     return RedirectResponse(f"/projects/{name}", 303)
 
 
@@ -195,11 +222,11 @@ def start(project: str = Form(), notes: str = Form(""), dependency: str = Form("
 @app.get("/runs/{run_id}", response_class=HTMLResponse, dependencies=[Depends(reviewer)])
 def run_page(request: Request, run_id: str):
     run = service.get_run(run_id)
-    review = service.review(run_id) if run["status"] in (*REVIEWABLE, "applied", "rejected") else None
+    review = service.review(run_id) if run["status"] in (*REVIEWABLE, "applied", "rejected", "undone") else None
     events = service.trace(run_id)
     checks = [e for e in events if e["event"] == "verify"]
     return templates.TemplateResponse(request, "run.html", {
-        "run": run, "project": service.run_spec(run), "pull_request": service.pull_request(run_id), "events": views.prepare(events), "progress": views.progress(events),
+        "run": run, "project": service.run_spec(run), "pull_request": service.pull_request(run_id), "can_undo": run["status"] == "applied" and service.can_undo(run), "events": views.prepare(events), "progress": views.progress(events),
         "files": views.patch_files(review["diff"]) if review else [], "review": review, "warnings": checks[-1].get("warnings", []) if checks else [],
         "not_observed": next((e.get("not_observed", []) for e in events if e["event"] == "baseline"), [])})
 
@@ -231,6 +258,12 @@ async def send_back(request: Request, run_id: str):
     return RedirectResponse(f"/runs/{run_id}", 303)
 
 
+@app.post("/runs/{run_id}/undo", dependencies=[Depends(reviewer)])
+def undo(run_id: str):
+    service.undo(run_id)
+    return RedirectResponse(f"/runs/{run_id}", 303)
+
+
 @app.post("/runs/{run_id}/pull-request", dependencies=[Depends(reviewer)])
 def pull_request(run_id: str):
     service.open_pull_request(run_id)
@@ -243,6 +276,11 @@ def activity_page(request: Request):
                                                                  "alerts": bool(os.environ.get("ALERT_WEBHOOK_URL"))})
 
 
+@app.get("/costs", response_class=HTMLResponse, dependencies=[Depends(reviewer)])
+def costs_page(request: Request):
+    return templates.TemplateResponse(request, "costs.html", {"sessions": service.costs.sessions(), "summary": service.costs.summary()})
+
+
 @app.get("/memory", response_class=HTMLResponse, dependencies=[Depends(reviewer)])
 def memory_page(request: Request):
-    return templates.TemplateResponse(request, "memory.html", {"lessons": service.memory.all(), "decisions": service.memory.decisions()})
+    return templates.TemplateResponse(request, "memory.html", {"examples": service.memory.all(), "decisions": service.memory.decisions()})

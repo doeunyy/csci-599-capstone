@@ -63,6 +63,15 @@ Only features a user would miss. Each came from a gap found while testing.
 | 8 | Known vulnerabilities, and whether an upgrade removes them without changing behavior | done |
 | 9 | Activity log of scheduled checks, alerts by webhook | done, webhook tested only automatically |
 | 10 | Agent writes calls for packages that nothing uses | done, worked in 2 of 5 trial projects |
+| 11 | Memory of approved migrations as worked examples, with the mistakes made on the way | done, evaluation in `evaluation/MEMORY.md` |
+| 12 | Regression tests for behavior that no test checked | done |
+| 13 | Plan for all upgrades of a project, step by step, with one pull request | done |
+| 14 | Costs page and weekly model budget enforced by code | done |
+| 15 | Command line check and GitHub Action | done, the action itself has not run on GitHub |
+| 16 | Security upgrades prepared after daily scans, without a model | done |
+| 17 | Finds package releases that fit together | done, solved a real conflict of FastAPI |
+| 18 | Undo for the latest approved patch | done |
+| 19 | Code review fixes: indirect ways past the patch policy, two migrations started at once, restarts, tests on GitHub | done, the workflow has not run on GitHub yet |
 
 Cut order if behind: 5 (keep only the grouping), the number of NumPy apps in 4, 3. Never cut 6.
 

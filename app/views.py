@@ -35,6 +35,8 @@ def progress(events: list[dict]) -> list[dict]:
             back = False
         elif e["event"] == "policy_rejected":
             rows.append({"label": f"Attempt {e['attempt']}", "note": f"Edit refused: {e['reason'][:140]}"})
+        elif e["event"] == "not_repairable_here":
+            rows.append({"label": f"Attempt {e['attempt']}", "note": "The agent says this cannot be repaired in the repository"})
         elif e["event"] == "nothing_to_change":
             rows.append({"label": f"Attempt {e['attempt']}", "note": "The agent has nothing more to change and asks you"})
         elif e["event"] == "reviewed":

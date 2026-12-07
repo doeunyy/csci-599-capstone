@@ -18,6 +18,7 @@ from app.execution.fingerprint import compare
 from app.execution.patch import read_files
 from app.execution.sandbox_client import environment
 from app.execution.variants import expand
+from app.llm import PRICE_IN, PRICE_OUT
 from app.memory.experience_store import ExperienceStore
 from runner import sandbox_runner as sandbox
 
@@ -26,8 +27,6 @@ FIXTURES = ROOT / "fixtures"
 # These were used to develop the agent. They only give the memory its earlier experience.
 DEVELOPMENT = [*sorted(p.name for p in FIXTURES.glob("pydantic_0[1-8]*")), "numpy_01_photos"]
 HELD_OUT = sorted(p.name for p in FIXTURES.iterdir() if p.is_dir() and p.name not in DEVELOPMENT)
-# Gemini 3.8 Flash paid tier, USD per token. Input price checked 2026-12-02, output price 2026-10-22.
-PRICE_IN, PRICE_OUT = 0.75e-6, 3.75e-6
 
 # B0 only upgrades the dependency. B1 asks the model once. B2 iterates on the repository's own tests, like an
 # ordinary coding agent. The last two are TraceLock without and with its memory of earlier migrations.

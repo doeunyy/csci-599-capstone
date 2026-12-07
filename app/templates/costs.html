@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Model costs</h1>
+<p><strong>${{ "%.2f"|format(summary.week) }}</strong> in the last 7 days, of a budget of ${{ "%.2f"|format(summary.budget) }}. When it is used up, TraceLock makes no more model calls and the open migrations wait for you.</p>
+<div class="bar{% if summary.week < summary.budget %} none{% endif %}" style="width:{{ [100, (100 * summary.week / summary.budget)|round|int]|min if summary.budget else 100 }}%"></div>
+<p>{% if summary.migrations %}${{ "%.3f"|format(summary.per_migration) }} per migration on average, over {{ summary.migrations }} that used the model. {% endif %}${{ "%.2f"|format(summary.total) }} in total. Scans, plans and pull request checks use no model.</p>
+{% if sessions %}<div class="scroll"><table><tr><th>Started</th><th>What</th><th>Project</th><th class="num">Calls</th><th class="num">Tokens in</th><th class="num">Tokens out</th><th class="num">Cost</th></tr>
+{% for s in sessions %}<tr><td class="step muted">{{ {"created_at": s.at}|started }}</td><td>{% if s.run_id %}<a href="/runs/{{ s.run_id }}">{{ s.purpose }}</a>{% else %}{{ s.purpose }}{% endif %}</td><td>{{ s.project }}</td>
+<td class="num">{{ s.calls }}</td><td class="num">{{ "{:,}".format(s.input_tokens) }}</td><td class="num">{{ "{:,}".format(s.output_tokens) }}</td><td class="num">${{ "%.3f"|format(s.usd) }}</td></tr>{% endfor %}</table></div>
+{% else %}<p class="muted">No model call yet.</p>{% endif %}
+{% endblock %}

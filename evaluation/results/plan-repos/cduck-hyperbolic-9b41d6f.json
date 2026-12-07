@@ -1,0 +1,18 @@
+{
+ "project": "cduck-hyperbolic-9b41d6f",
+ "upgrades": 2,
+ "steps": [
+  {
+   "packages": {
+    "drawsvg": "2.5.1",
+    "numpy": "2.5.5"
+   },
+   "agent": false,
+   "why": "Same behavior when upgraded together",
+   "run_id": ""
+  }
+ ],
+ "left_out": {},
+ "trials": 1,
+ "seconds": 13
+}

@@ -4,6 +4,7 @@ import pytest
 
 from app import scanner
 from app.advisories import secure_version, summarize
+from app.execution.manifest import apply
 from app.scanner import BREAKS, SAFE, SILENT, TESTS_ONLY, Scanner, first_different
 
 
@@ -119,3 +120,10 @@ def test_a_failed_scan_does_not_stop_the_schedule(scan, monkeypatch):
     monkeypatch.setattr(scanner.sandbox, "installed", working)
     scan.scan("shop", scheduled=True)
     assert scan.watch("shop")["status"] == "" and [e["failed"] for e in scan.activity.recent()] == [0, 1]
+
+
+def test_only_requirements_get_a_new_limit():
+    text = '[project]\ndependencies = [\n    "sqlparse",\n]\n[project.optional-dependencies]\nsql = ["sqlparse"]\n[[tool.mypy.overrides]]\nmodule = ["sqlparse"]\n'
+    spec = {"from_scan": True, "dependency": "sqlparse", "to_version": "2"}
+    new = apply({"pyproject.toml": text}, spec)["pyproject.toml"]
+    assert new.count('"sqlparse>=2"') == 2 and new.endswith('module = ["sqlparse"]\n')

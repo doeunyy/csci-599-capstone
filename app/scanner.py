@@ -93,6 +93,7 @@ class Original:
 class Scanner:
     def __init__(self, db_path: Path, projects: Path):
         self.db_path, self.projects, self.running, self.activity = db_path, projects, threading.Lock(), Activity(db_path)
+        self.after_scheduled = lambda project: None  # the service prepares upgrades here
         with connect(db_path) as db:
             for statement in SCHEMA.split(";"):
                 db.execute(statement)
@@ -161,6 +162,7 @@ class Scanner:
         while True:
             for project in self.due(time.time()):
                 self.scan(project, scheduled=True)
+                self.after_scheduled(project)
             time.sleep(pause_s)
 
     def _news(self, project: str) -> set[str]:

@@ -3,6 +3,7 @@
 services:
   app:
     build: { context: ., dockerfile: docker/app.Dockerfile }
+    restart: unless-stopped
     ports: ["127.0.0.1:8000:8000"]
     environment:
       GOOGLE_API_KEY: ${GOOGLE_API_KEY:?set in .env}
@@ -11,6 +12,7 @@ services:
       RUNNER_TOKEN: ${RUNNER_TOKEN:?set in .env}
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
       ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
+      MODEL_BUDGET_USD: ${MODEL_BUDGET_USD:-5}
       RUNNER_URL: http://runner:9000
       TRACELOCK_DATA: /data
     volumes: ["tracelock-data:/data"]
@@ -24,6 +26,7 @@ services:
 
   runner:
     build: { context: ., dockerfile: docker/runner.Dockerfile }
+    restart: unless-stopped
     environment:
       RUNNER_TOKEN: ${RUNNER_TOKEN:?set in .env}
       DOCKER_BUILDKIT: 0  # the Docker daemon downloads base images, so this service needs no internet access

@@ -1,5 +1,6 @@
 """Code-enforced limits on what the agent may read and what a proposed patch may contain."""
 import ast
+import re
 from pathlib import Path, PurePosixPath
 
 from app.execution.patch import is_test
@@ -15,9 +16,16 @@ SAFE_IMPORTS = {
     "enum", "fractions", "functools", "itertools", "json", "math", "numbers", "operator", "pydantic_core", "re",
     "string", "types", "typing", "typing_extensions", "uuid", "warnings",
 }
-DANGEROUS_NAMES = {"eval", "exec", "compile", "open", "__import__", "__builtins__", "globals", "breakpoint", "input"}
-# Parts of the dependency itself that reach files or native code.
-DANGEROUS_PARTS = {"numpy": {
+DANGEROUS_NAMES = {"eval", "exec", "compile", "open", "__import__", "__builtins__", "globals", "locals", "vars", "breakpoint", "input"}
+# Names that lead from a harmless object to the system, such as `uuid.os`. `tests/test_policy.py` searches for missing ones.
+ESCAPES = {
+    "asyncio", "attrgetter", "bltns", "bootstrap", "bootstrap_external", "builtins", "codecs", "CodeType", "copyreg", "ctypes", "imp", "import_module", "importlib",
+    "inspect", "io", "linecache", "machinery", "marshal", "methodcaller", "multiprocessing", "os", "pathlib", "pickle", "pkgutil", "posix", "runpy",
+    "shutil", "socket", "subprocess", "sys", "tempfile", "thread", "threading", "tokenize", "urllib"}
+# Other special attributes lead there too, such as `json.dumps.__globals__`.
+SPECIAL = re.compile(r"__(?!(init|new|name|qualname|class|doc|version|all|file|annotations|args|origin|root|has_root|members|setattr|fields(_set)?|post_init|(get_)?pydantic_\w+)__)\w+__")
+# Parts of the dependency itself that reach files, other modules or native code.
+DANGEROUS_PARTS = {"pydantic": {"ImportString", "PyObject", "import_string", "load_file", "parse_file", "v1"}, "numpy": {
     "load", "loads", "save", "savez", "savez_compressed", "fromfile", "tofile", "memmap", "loadtxt", "savetxt", "genfromtxt", "fromregex",
     "DataSource", "ctypeslib", "f2py", "distutils", "npyio", "open_memmap", "dump", "testing"}}
 
@@ -37,13 +45,35 @@ def check_read(path: str, workspace: Path) -> Path:
     return target
 
 
-def _parts(tree: ast.AST) -> set[str]:
-    """Attribute names and names imported from modules."""
-    found = {n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute)}
+def _nodes(tree: ast.AST):
+    """Also the code inside strings, because annotations written as text are run."""
     for node in ast.walk(tree):
-        if isinstance(node, ast.Import | ast.ImportFrom):
+        yield node
+        if isinstance(node, ast.Constant) and isinstance(node.value, str) and "(" in node.value:
+            try:
+                yield from ast.walk(ast.parse(node.value.strip(), mode="eval"))
+            except (SyntaxError, ValueError):
+                continue
+
+
+def _parts(tree: ast.AST) -> set[str]:
+    """Attribute names and names imported from modules. A `getattr` with a computed name counts as its whole text."""
+    found, checked = set(), set()
+    for node in _nodes(tree):
+        if isinstance(node, ast.Attribute):
+            found.add("self.__dict__" if ast.unparse(node) == "self.__dict__" else node.attr)
+        elif isinstance(node, ast.Import | ast.ImportFrom):
             found |= {part for a in node.names for part in a.name.split(".")} | set((getattr(node, "module", "") or "").split("."))
+        elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "getattr" and len(node.args) > 1:
+            checked.add(node.func)
+            found.add(str(node.args[1].value) if isinstance(node.args[1], ast.Constant) else ast.unparse(node))
+        elif isinstance(node, ast.Name) and (SPECIAL.fullmatch(node.id) or node.id == "getattr" and node not in checked):
+            found.add(node.id)
     return found
+
+
+def _escapes(parts: set[str]) -> set[str]:
+    return {p for p in parts if p.lstrip("_") in ESCAPES or SPECIAL.fullmatch(p) or p.startswith("getattr")}
 
 
 def _root(node: ast.AST) -> str:
@@ -61,14 +91,14 @@ def _replaced_parts(tree: ast.AST, own: set[str]) -> set[str]:
     for node in ast.walk(tree):
         targets = node.targets if isinstance(node, ast.Assign) else [node.target] if isinstance(node, ast.AugAssign | ast.AnnAssign) else []
         found |= {_root(t) for t in targets if isinstance(t, ast.Attribute)}
-        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in ("setattr", "delattr") and node.args:
+        if isinstance(node, ast.Call) and ast.unparse(node.func).rsplit(".", 1)[-1] in ("setattr", "delattr", "__setattr__") and node.args:
             found.add(_root(node.args[0]))
     return found & foreign
 
 
 def _imports_and_names(tree: ast.AST) -> tuple[set[str], set[str]]:
     imports, names = set(), set()
-    for node in ast.walk(tree):
+    for node in _nodes(tree):
         if isinstance(node, ast.Import):
             imports |= {a.name for a in node.names}
         elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
@@ -94,7 +124,10 @@ def _check_code(path: str, content: str, dependency: str, sources: dict[str, str
     own = {p.split("/")[1 if p.startswith("src/") else 0] for p in (path, *sources)}
     if new := _replaced_parts(ast.parse(content), own) - {r for text in sources.values() for r in _replaced_parts(ast.parse(text), own)}:
         raise PolicyViolation(f"{path}: patch may not change other packages at run time: {sorted(new)}")
-    if new := (_parts(ast.parse(content)) & DANGEROUS_PARTS.get(dependency, set())) - {p for t in sources.values() for p in _parts(ast.parse(t))}:
+    parts = _parts(ast.parse(content)) - {p for t in sources.values() for p in _parts(ast.parse(t))}
+    if new := _escapes(parts):
+        raise PolicyViolation(f"{path}: patch may not reach the system through other objects: {sorted(new)}")
+    if new := parts & DANGEROUS_PARTS.get(dependency, set()):
         raise PolicyViolation(f"{path}: patch may not introduce use of {dependency} {sorted(new)}")
 
 

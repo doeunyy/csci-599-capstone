@@ -1,4 +1,6 @@
 """Record what an application does, and compare it in another environment. Used by the agent and by the scanner."""
+import time
+
 from app.execution import sandbox_client as sandbox
 from app.execution.coverage import synthesize
 from app.execution.fingerprint import compare, split_drift
@@ -8,6 +10,7 @@ from app.memory.experience_store import signature
 
 
 MAX_PASSES = 8
+PAUSE_S = 1.1  # times are often given in seconds, so two runs within the same second would hide that a result contains one
 
 
 def widen(files: dict[str, str], calls: list[dict]) -> list[dict]:
@@ -21,7 +24,9 @@ def stable_baseline(env: dict, files: dict[str, str], corpus: list[dict], record
     Clocks and random ids differ between identical runs. Calls that hang or take long are not repeated at all.
     """
     first, again, settled = {}, {}, False
-    for _ in range(MAX_PASSES):  # leaving out one call that hangs can make another one hang
+    for attempt in range(MAX_PASSES):  # leaving out one call that hangs can make another one hang
+        if attempt:
+            time.sleep(PAUSE_S)
         first, again = again, {k: v for k, v in sandbox.profile(env, files, corpus).items() if not v.get("slow")}
         if not again:
             raise RuntimeError("baseline capture failed; refusing to continue without a fingerprint")

@@ -1,0 +1,18 @@
+{
+ "project": "s4v4g3-otel-extensions-python-7892110",
+ "upgrades": 2,
+ "steps": [
+  {
+   "packages": {
+    "opentelemetry-api": "1.45.3",
+    "opentelemetry-sdk": "1.45.3"
+   },
+   "agent": false,
+   "why": "Together, tests pass and no difference was found",
+   "run_id": ""
+  }
+ ],
+ "left_out": {},
+ "trials": 1,
+ "seconds": 9
+}
