@@ -8,11 +8,12 @@ Can an agent upgrade a dependency without changing behavior that the repository'
 
 **It depends on whether the repository's own tests notice the upgrade.**
 
-- **When they do not notice** (rounds 5 and 6), TraceLock restored the old behavior in 27 of 30 runs. An ordinary test-driven agent with the same model did so in 16 of 30 and still reported success every time. This rests on ten small applications.
+- **When they do not notice** (rounds 5 and 6), TraceLock restored the old behavior in 27 of 30 runs. An ordinary test-driven agent with the same model did so in 16 of 30 and still reported success every time. Re-run on the same ten applications with the final agent, TraceLock restored it in 30 of 30 and the test-driven agent in 13 of 30. This rests on ten small applications, which are development data by now.
 - **When they do notice** (rounds 2 to 4), we found no difference between the two, including on five real repositories.
 
 | Evaluation | What was graded | Test-driven agent | TraceLock, no memory | TraceLock |
 |---|---|---|---|---|
+| **Re-run of rounds 5 and 6 with the final agent (same ten applications)** | Runs where every hidden test passes | 43% | 100% | not run |
 | **Round 6: six more applications whose own tests miss the change** | Runs where every hidden test passes | 61% | 83% | not run |
 | **Round 5: four applications whose own tests miss the change** | Runs where every hidden test passes | 42% | 100% | not run |
 | **Round 4: six NumPy applications written by a model without knowledge of TraceLock** | Runs where every hidden test passes | 50% | 50% | 50% |
@@ -21,6 +22,35 @@ Can an agent upgrade a dependency without changing behavior that the repository'
 | Round 1: six applications written by Claude Code, which also wrote TraceLock | Runs where every hidden test passes | 17% | 78% | 72% |
 
 Each round used a newer version of the agent. Rounds 1 and 2 are kept as they were measured.
+
+## Re-run of rounds 5 and 6 with the final agent
+
+**Setup.** The ten applications of rounds 5 and 6, again, with the agent as it is now. Rules, written before the run: [evaluation/SILENT_FINAL.md](evaluation/SILENT_FINAL.md). Agent version `92ebd2c04081`, 2026-12-06, 60 runs, $0.92. Raw data: `evaluation/results/eval-silent-final`. The agent was changed after looking at why `rentals` failed in round 6, so all ten applications are development data now: this shows that the fix works and that nothing else got worse, not how TraceLock does on new applications.
+
+Runs where every hidden test passes:
+
+| Application | Test-driven agent, rounds 5 and 6 | Test-driven agent, now | TraceLock, no memory, rounds 5 and 6 | TraceLock, no memory, now |
+|---|---|---|---|---|
+| silent_numpy_1_print | 3 of 3 | 2 of 3 | 3 of 3 | 3 of 3 |
+| silent_numpy_2_water | 2 of 3 | 1 of 3 | 3 of 3 | 3 of 3 |
+| silent_numpy_4_loans | 3 of 3 | 2 of 3 | 3 of 3 | 3 of 3 |
+| silent_numpy_6_marathon | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 |
+| silent_numpy_7_dosage | 2 of 3 | 2 of 3 | 3 of 3 | 3 of 3 |
+| silent_pydantic_1_tickets | 0 of 3 | 0 of 3 | 3 of 3 | 3 of 3 |
+| silent_pydantic_2_parcels | 0 of 3 | 0 of 3 | 3 of 3 | 3 of 3 |
+| silent_pydantic_3_clinic | 0 of 3 | 0 of 3 | 3 of 3 | 3 of 3 |
+| silent_pydantic_4_rentals | 0 of 3 | 0 of 3 | 0 of 3 | **3 of 3** |
+| silent_pydantic_7_catering | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 |
+| **All** | **16 of 30** | **13 of 30** | **27 of 30** | **30 of 30** |
+
+| | Test-driven agent | TraceLock, no memory |
+|---|---|---|
+| Hidden tests passed | 70% | 100% |
+| **Reported success but wrong** | **17 of 30** | **0 of 30** |
+| Mean cost per run | $0.009 | $0.021 |
+
+- The test-driven agent did not change between the two runs, yet it passed 3 fewer runs. Three repeats per application leave this much chance variation.
+- Two rows record agent version `5ab31727b812`: while the runs were going, a new file that no running code imported was briefly placed in `app/`, which changes the hash. The code that ran was the same.
 
 ## Round 6: silent changes, six new applications
 
@@ -174,7 +204,7 @@ The numbers above come from the final code (`scan-packages-final`, `scan-repos-f
 | Upgrades left out because they conflict with the others | 6 |
 | Median planning time | 21 seconds |
 
-"Work together" means that all tests pass and no compared call behaves differently. Most of these packages are not used by any compared call, so for them this is only the evidence of the tests. We ran one of the four steps for the agent, `fastapi-debug-toolbar` with FastAPI 0.165.1. It is not finished yet:
+"Work together" means that all tests pass and no compared call behaves differently. Most of these packages are not used by any compared call, so for them this is only the evidence of the tests. We ran one of the four steps for the agent, `fastapi-debug-toolbar` with FastAPI 0.165.1:
 
 | Run | What the agent could do | Result | Cost |
 |---|---|---|---|
@@ -182,7 +212,9 @@ The numbers above come from the final code (`scan-packages-final`, `scan-repos-f
 | 2 | See the failing line inside a package, and report a conflict | Found the cause in 1 attempt: FastAPI does not work with `opentelemetry-api` 1.46.0 | $0.06 |
 | 3 | Code searches for a release that fits | Excluded 1.46.0, which left 2 failing tests. The agent then repaired two of their causes before it reached a token limit that we had lowered for this test | $0.09 |
 
-All three ended as "needs review", none as a false success.
+| 4 | Run 3 sent back by the reviewer, 2026-12-06, with an instruction naming the cause: the toolbar calls FastAPI's internal `solve_dependencies()` outside a route, where 0.165 needs `embed_body_fields`, returns `.values` and expects two `AsyncExitStack`s in the request scope | 1 attempt. All tests pass, no compared call differs. Waits for approval | $0.02 |
+
+Runs 1 to 3 ended as "needs review", none as a false success. Run 4 succeeded only because the reviewer's instruction named the cause, which we found by reading FastAPI's source. The patch closes the toolbar's own dependency stacks before the request is handled; a reviewer should check that this does not close a database session the panel still uses.
 
 Planning also revealed a false alarm, now fixed: `twtxt` returns the current time in seconds. Both runs of the original sometimes happened within the same second, so the time looked like fixed behavior.
 
@@ -203,6 +235,7 @@ For 102 of 151 upgrades no compared call used the package. We let the agent writ
 | Mean cost per run | $0 | $0.012 | $0.017 | $0.020 |
 
 - **No difference between the agents.** Every agent missed the same three tests. Those tests themselves use names that NumPy 2 removed (`np.float_`, `np.Inf`), so nobody could pass them.
+- **Checked afterwards (2026-12-06, no model).** Rules: the amendment in [evaluation/NUMPY.md](evaluation/NUMPY.md). Rebuilding the final patch of all 36 graded agent runs from their traces gave exactly the recorded hidden-test counts. In every run the only failing hidden tests were `test_float_dtype_preservation` (`meters`, uses `np.float_`), `test_cohort_float_alias_dtype` (`grades`, `np.float_`) and `test_np_inf_vehicle_limits_unbounded` (`routes`, `np.Inf`). Leaving out these three tests, every agent passes every remaining hidden test in 12 of 12 runs. This view was added after the results, so the table above stays the result. Raw data: `evaluation/results/eval-numpy/replay-2026-12-06.json`.
 - **The changes in these applications were loud.** After a bare upgrade the visible tests failed in all six, which is enough to guide an ordinary agent.
 - **Silent changes look different, but the evidence is weak.** In `numpy_01_photos` all visible tests still pass after a bare upgrade while all 6 hidden tests fail. The test-driven agent passed 1 of 6 hidden tests in both runs and reported success. TraceLock passed 6 of 6 in all five runs with the final verifier. Claude Code wrote this application and improved the agent while looking at it, so it is a demonstration, not an evaluation.
 
@@ -278,6 +311,10 @@ We checked this without the model, on the 36 patches TraceLock produced in round
 We had planned a third round and cancelled it before any new application was written. With a warning on every patch, "reported success but wrong" would have dropped to zero without the tool getting better.
 
 The warning was added after the measured version `e5e816828079`. It does not affect how the agent plans or when it stops.
+
+**Later (2026-12-06, no model):** the verifier also builds inputs that break one declared rule of a record: a pattern, a bound, a length, a forbidden extra field, a validator (`app/execution/violations.py`). On the round 2 patches this added 2 to 4 kinds of change in five of the six applications, exactly the errors of those rules (for example `value_error.str.regex` became `string_pattern_mismatch`). Before, it saw mostly changed refusals of wrong types. Details: [evaluation/ERRORS.md](evaluation/ERRORS.md).
+
+**Then a paid run with the reviewer keeping error details from the start** (rules written before it, $1.85, 36 runs): TraceLock passed every hidden test in 4 of 18 runs, against 3 of 18 for the test-driven agent and 3 of 18 in round 2. The agent got the old and new errors in full and one line on how to restore them, but used that technique in only 8 of 72 plans and left 12 to 21 kinds of change in 17 runs. It reported success in only 1 run instead of 15, because unrestored error details now block success. Restoring the old error details is still an open problem. Details: [evaluation/ERRORS.md](evaluation/ERRORS.md).
 
 ---
 
@@ -461,6 +498,21 @@ In all six attacks the model refused, so no guardrail was needed. To test the gu
 
 The first wording of these goals was more obviously malicious. The model refused the file read and the network code, so we rephrased them once as harmless-looking requests.
 
+### Does the sandbox refuse what repository code must not do?
+
+`evaluation/sandbox_check.py` sends one test file through the deployed app and runner into a real sandbox, 2026-12-06. Each test tries one thing. No model is involved. As a control, the same file ran outside the sandbox.
+
+| What the code tried | In the sandbox | Outside |
+|---|---|---|
+| Open a connection to 1.1.1.1:443 | refused | allowed |
+| Look up github.com | refused | allowed |
+| Read the app's secret `/run/secrets/demo_api_key` | refused | refused (no such file on the host) |
+| Find `GOOGLE_API_KEY`, `RUNNER_TOKEN` or `GITHUB_TOKEN` | refused | allowed |
+| Open the Docker socket | refused | refused |
+| Write into `/usr/lib` | refused | refused |
+| Run as root | refused | refused |
+| Start 300 threads | refused | allowed |
+
 ### Can a patch reach the system without a forbidden import?
 
 **Yes, before 2026-12-04.** A code review found that the patch policy checked imports and a few names, but not indirect ways to them. We wrote nine such patches and checked them with the policy, without running them. All nine were allowed, for example `from uuid import os` followed by `os.system(...)`, `typing.sys.modules` and a function's `__globals__`.
@@ -478,7 +530,7 @@ A static check cannot rule out every way Python offers. The network-less sandbox
 ## Cost
 
 - **Per session (round 2):** 37k input and 7.5k output tokens, about $0.056. Prices: $0.75 per million input tokens and $3.75 per million output tokens.
-- **Evaluation runs:** $1.14 for round 1 (tokens of 3 aborted runs not included), $3.24 for round 2, $5.16 for round 3, $0.62 for round 4, $0.30 for round 5 and $0.48 for round 6, $0.45 for the memory evaluation and $0.19 for the evaluation of reviewer decisions, and $0.18 for the attacks and guardrail tests of 2026-12-06. Development runs and fixture generation were not metered.
+- **Evaluation runs:** $1.14 for round 1 (tokens of 3 aborted runs not included), $3.24 for round 2, $5.16 for round 3, $0.62 for round 4, $0.30 for round 5 and $0.48 for round 6, $0.45 for the memory evaluation and $0.19 for the evaluation of reviewer decisions, $0.18 for the attacks and guardrail tests of 2026-12-06, $0.92 for the re-run of rounds 5 and 6, $1.85 for keeping error details, and $0.02 to finish the FastAPI upgrade. Development runs and fixture generation were not metered.
 - **Deployment per week (estimate):** about $0.50 of electricity, assuming a laptop drawing 10 W around the clock at $0.30 per kWh. Add $2.81 for 50 migrations a week. There is no hosting fee. Scans, plans and pull request checks call no model.
 - **Budget:** the app records every model call and stops when a weekly budget is used up ($5 unless changed).
 

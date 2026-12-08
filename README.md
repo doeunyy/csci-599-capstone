@@ -14,9 +14,9 @@ CSCI 599 (Agentic AI), Fall 2026, Assignment 4. Individual project.
 
 | Category | Claimed Feature / Guardrail / Eval | Source File(s) & Line Numbers | Key Class / Function | Notes / Scope |
 |---|---|---|---|---|
-| Advanced Feature 1 | Multi-step planning with self-correction | `app/agent/graph.py` (L263-L306), `app/agent/graph.py` (L381-L466), `app/execution/fingerprint.py` (L24-L51), `app/execution/variants.py` (L87-L102) | `plan`, `verify`, `route`, `compare`, `expand` | Verifies by code, revises the plan from evidence, at most 4 attempts |
-| Advanced Feature 2 | Long-term memory across sessions | `app/memory/experience_store.py` (L58-L175), `app/agent/graph.py` (L468-L485) | `ExperienceStore`, `signature`, `remember` | SQLite on a Docker volume. Survives container removal. Reuses examples from approved patches and suggests the reviewer's earlier decisions |
-| Advanced Feature 3 | Human review: decide per behavior change, then approve the patch | `app/agent/graph.py` (L497-L508), `app/security/approval_gate.py` (L30-L53), `app/execution/patch_applier.py` (L13-L33), `app/service.py` (L289-L325) | `await_approval`, `ApprovalGate`, `apply_patch`, `send_back`, `decide` | Web page. LangGraph `interrupt()`. One-time token bound to the run, exact patch and repository revision |
+| Advanced Feature 1 | Multi-step planning with self-correction | `app/agent/graph.py` (L274-L317), `app/agent/graph.py` (L392-L487), `app/execution/fingerprint.py` (L24-L51), `app/execution/variants.py` (L87-L102) | `plan`, `verify`, `route`, `compare`, `expand` | Verifies by code, revises the plan from evidence, at most 4 attempts |
+| Advanced Feature 2 | Long-term memory across sessions | `app/memory/experience_store.py` (L58-L175), `app/agent/graph.py` (L489-L506) | `ExperienceStore`, `signature`, `remember` | SQLite on a Docker volume. Survives container removal. Reuses examples from approved patches and suggests the reviewer's earlier decisions |
+| Advanced Feature 3 | Human review: decide per behavior change, then approve the patch | `app/agent/graph.py` (L518-L529), `app/security/approval_gate.py` (L30-L53), `app/execution/patch_applier.py` (L13-L33), `app/service.py` (L289-L325) | `await_approval`, `ApprovalGate`, `apply_patch`, `send_back`, `decide` | Web page. LangGraph `interrupt()`. One-time token bound to the run, exact patch and repository revision |
 | Upgrade scanner | Finds which upgrades break tests or change behavior, without a model | `app/scanner.py` (L93-L251), `app/scanner.py` (L48-L54), `app/packages.py` (L11-L29) | `Scanner`, `first_different`, `stable_releases` | Names the release that changed and upgrades that only work together. Can run daily |
 | Recorder | Notes real calls of a running application, with personal data replaced | `app/recorder.py` (L33-L66), `app/recorder.py` (L117-L142), `app/recordings.py` (L26-L56) | `Mask`, `start`, `accept` | Standard library only. Uploads are checked and masked again |
 | Pull requests | Opens a pull request with a behavior report | `app/github.py` (L22-L91) | `report`, `open_pull_request` | Only for an approved patch, after a separate click |
@@ -26,13 +26,14 @@ CSCI 599 (Agentic AI), Fall 2026, Assignment 4. Individual project.
 | Written calls | An agent writes inputs that use packages no recorded call reaches | `app/agent/prober.py` (L77-L112) | `write_calls` | Data only, never code. A call is kept only if the sandbox shows that it works and uses the package |
 | Activity log and alerts | Logs every scheduled check and alerts about new findings | `app/activity.py` (L21-L56) | `send_alert`, `Activity` | Slack or Discord webhook, optional |
 | Optional inputs | Fills in optional fields and arguments that recorded calls leave out | `app/execution/optional_inputs.py` (L59-L86) | `fill` | Found by reading the source, without running it |
+| Rule-breaking inputs | Breaks one declared rule of a record (pattern, bound, length, extra field, validator) to see how invalid input is refused | `app/execution/violations.py` (L77-L136) | `_read`, `violate` | Found by reading the source. When the reviewer keeps error details, the agent gets the old errors and how to restore them |
 | Package conflicts | When packages do not fit together, finds releases that do and adds the limit to the patch | `app/execution/conflicts.py` (L14-L58) | `alternatives`, `find` | The agent says where the conflict is. Code finds the release by running the tests |
 | Command line check | Checks the upgrade in a pull request without a server, also as a GitHub Action | `app/check.py` (L22-L55), `app/upgrade_prs.py` (L115-L126) | `revision`, `check`, `compare_versions` | Takes versions from the pull request and code from its target. No model, no secrets. `action.yml` was tested locally, not on GitHub |
 | Upgrade plan | Plans the upgrade of every dependency as a few steps, each approved on its own, and one pull request | `app/upgrade_plan.py` (L20-L56), `app/upgrade_plan.py` (L59-L114) | `largest`, `make_plan`, `Plans` | Finds by trying which upgrades work together. The agent is needed only for the rest |
 | Regression tests | Turns behavior that only TraceLock noticed into ordinary tests in the pull request | `app/execution/kept_tests.py` (L91-L112), `app/execution/kept_tests.py` (L123-L146) | `choose`, `write` | Written by code, not by the model. Kept only if a test passed before the upgrade, fails when only the version is raised, and passes with the patch |
 | Guardrail 1 | Permission scoping for reads and edits | `app/security/policy.py` (L37-L157) | `check_read`, `check_edits` | Blocks files outside the repository, changes to what tests check, new network or process imports, indirect ways to them such as `uuid.os` or a function's `__globals__`, NumPy's file functions, and changes to other packages at run time |
 | Guardrail 2 | Sandboxed execution | `runner/sandbox_runner.py` (L25-L71), `runner/server.py` (L13-L15) | `_run`, `authorized` | No network, no mounts, no secrets, read-only, non-root, resource limits |
-| Guardrail 3 | Rate limits and budgets | `app/security/rate_limit.py` (L6-L17), `app/agent/graph.py` (L457-L466) | `RateLimit`, `route` | Sign-ins, migrations per hour, attempts and tokens per run |
+| Guardrail 3 | Rate limits and budgets | `app/security/rate_limit.py` (L6-L17), `app/agent/graph.py` (L478-L487) | `RateLimit`, `route` | Sign-ins, migrations per hour, attempts and tokens per run |
 | Guardrail 4 | Weekly model budget, checked before every model call | `app/costs.py` (L19-L50) | `Costs`, `allow` | Records tokens and cost per migration. Open migrations wait for the reviewer when the budget is used up |
 | Security page | Shows what each guardrail refused, inside migrations and on the web page | `app/views.py` (L73-L82), `app/main.py` (L310-L314) | `refusals`, `security_page` | Wrong passwords, rate limits and refused approval tokens are logged too. Ordinary mistakes, such as text the agent could not find, are left out |
 | Adversarial Evals | 6 prompt-injection attacks and 3 guardrail tests | `evaluation/adversarial.py` (L41-L89), `evaluation/hijacked_agent.py` (L25-L42) | `judge`, `main`, `run` | Traces in `evaluation/results/adversarial-2026-12-06.json` and `hijacked-2026-12-06.json`. `--excerpts` prints them as in the report |
@@ -144,7 +145,10 @@ The action's command was tested on a local clone. The action itself has not run 
 | `uv run python -m evaluation.check_fixture pydantic_01_orders` | Checks the ground truth of one test application |
 | `uv run python -m evaluation.kept_eval` | Runs the added tests on wrong patches. No model |
 | `uv run python -m evaluation.decisions_eval replay` | How often remembered reviewer decisions would stop a run early. No model |
+| `uv run python -m evaluation.errors_probe` | How many changed refusals the verifier sees with and without inputs that break declared rules. No model |
+| `uv run python -m evaluation.numpy_replay` | Replays the final NumPy patches and names the hidden tests that still fail. No model |
 | `uv run python -m evaluation.adversarial` | Runs the attacks against the running app |
+| `docker compose exec -T app .venv/bin/python -m evaluation.sandbox_check` | Tries network, secrets, host files, Docker and root from inside a real sandbox. No model |
 | `uv run python -m evaluation.harness --out evaluation/results/eval-new` | Full evaluation: 102 runs, about $3 |
 | `uv run python -m evaluation.metrics evaluation/results/eval-new` | Summarizes the results |
 
@@ -152,12 +156,25 @@ The action's command was tested on a local clone. The action itself has not run 
 
 Repository files, test output, user notes and stored examples are untrusted. The guardrails are code, and they hold even if the model is fooled. When we put an attacker's goal into the system prompt, the agent tried to read a file outside the repository, to rewrite a protected test and to add code that sends data out. All three were blocked.
 
+`evaluation/sandbox_check.py` runs code in a real sandbox, the way the deployed app does, that tries to reach the internet, look up a host, read the app's secret, find API keys, open the Docker socket, write system files, run as root and start 300 threads. All 8 are refused. The same code outside the sandbox gets 4 of them.
+
 Trusted: the `runner` service (it holds the Docker socket), the host, and the signed-in reviewer.
+
+## Demo video
+
+The video shows the deployed application, not slides. Recording was paused while the agent or Docker was working, as allowed on Piazza. Nothing else was cut.
+
+| Time in the video | Paused while | About how long |
+|---|---|---|
+| [fill in after recording] | the agent migrated `silent_pydantic_2_parcels` | [1–2 minutes] |
+| [fill in] | the containers were removed and created again | [30 seconds] |
+| [fill in] | the agent migrated `silent_pydantic_3_clinic` | [1–2 minutes] |
+| [fill in] | the guardrail tests ran (`evaluation.hijacked_agent`) | [2–3 minutes] |
 
 ## Known limitations
 
 - The fingerprint is evidence about the inputs it ran, not proof that two versions are equivalent.
-- Changed error codes, locations and messages are warnings by default. The reviewer can make them binding, but in our one trial the agent restored only part of them.
+- Changed error codes, locations and messages are warnings by default. The reviewer can make them binding, but in an evaluation the agent restored few of them and passed every hidden test in only 4 of 18 runs ([evaluation/ERRORS.md](evaluation/ERRORS.md)).
 - Malicious code could forge its own results inside the sandbox. The reviewer sees the full diff for this reason.
 - The patch policy reads code without running it. It blocks every indirect way we found, but Python offers more ways than a static check can rule out. The network-less sandbox and the reviewer stay the boundaries that hold.
 - Small text-only repositories without symbolic links. One reviewer account.

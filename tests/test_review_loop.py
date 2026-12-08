@@ -97,6 +97,9 @@ def test_error_details_become_binding_when_the_reviewer_says_so(run):
     command.resume["strict_errors"] = True
     assert run(command=command) == "needs_review"
     assert json.loads((run.folder / "run" / "best.json").read_text())[0]["signature"] == "error_details"
+    evidence = run.prompts[-1]["evidence"]  # the old errors in full, and how to bring them back
+    assert evidence["error_details_to_keep"][0]["old_errors"] and evidence["error_details_to_keep"][0]["new_errors"]
+    assert evidence["how_to_keep_error_details"] == graph.KEEP_ERRORS.get(SPEC["dependency"], graph.KEEP_ERRORS[""])
 
 
 def test_an_upgrade_that_changes_nothing_needs_no_model(run, monkeypatch):

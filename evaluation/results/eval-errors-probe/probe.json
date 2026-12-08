@@ -1,0 +1,1584 @@
+[
+ {
+  "run": "TraceLock--pydantic_09_invoices--0.jsonl.gz",
+  "before": {
+   "inputs": 304,
+   "refused_by_old": 154,
+   "refusal_changed": 154,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('ValidationError',), ('TypeError',))",
+    "(('type_error',), ('value_error',))",
+    "(('type_error.float',), ('float_parsing',))",
+    "(('type_error.float',), ('float_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.str',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))",
+    "(('value_error.str.regex',), ('string_type',))"
+   ]
+  },
+  "with_violations": {
+   "inputs": 353,
+   "refused_by_old": 203,
+   "refusal_changed": 203,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('ValidationError',), ('TypeError',))",
+    "(('type_error',), ('value_error',))",
+    "(('type_error.float',), ('float_parsing',))",
+    "(('type_error.float',), ('float_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.str',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.list.min_items',), ('too_short',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.number.not_ge',), ('greater_than_equal',))",
+    "(('value_error.number.not_gt',), ('greater_than',))",
+    "(('value_error.number.not_le',), ('less_than_equal',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))",
+    "(('value_error.str.regex',), ('string_type',))"
+   ]
+  },
+  "new_kinds": [
+   "(('value_error.list.min_items',), ('too_short',))",
+   "(('value_error.number.not_ge',), ('greater_than_equal',))",
+   "(('value_error.number.not_gt',), ('greater_than',))",
+   "(('value_error.number.not_le',), ('less_than_equal',))"
+  ]
+ },
+ {
+  "run": "TraceLock--pydantic_09_invoices--1.jsonl.gz",
+  "before": {
+   "inputs": 304,
+   "refused_by_old": 154,
+   "refusal_changed": 154,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('type_error',), ('float_type',))",
+    "(('type_error',), ('type_error',))",
+    "(('type_error.float',), ('float_parsing',))",
+    "(('type_error.float',), ('float_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.str',), ('string_type',))",
+    "(('value_error',), ('float_parsing',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))",
+    "(('value_error.str.regex',), ('string_type',))"
+   ]
+  },
+  "with_violations": {
+   "inputs": 353,
+   "refused_by_old": 203,
+   "refusal_changed": 203,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('type_error',), ('float_type',))",
+    "(('type_error',), ('type_error',))",
+    "(('type_error.float',), ('float_parsing',))",
+    "(('type_error.float',), ('float_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.str',), ('string_type',))",
+    "(('value_error',), ('float_parsing',))",
+    "(('value_error.list.min_items',), ('too_short',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.number.not_ge',), ('greater_than_equal',))",
+    "(('value_error.number.not_gt',), ('greater_than',))",
+    "(('value_error.number.not_le',), ('less_than_equal',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))",
+    "(('value_error.str.regex',), ('string_type',))"
+   ]
+  },
+  "new_kinds": [
+   "(('value_error.list.min_items',), ('too_short',))",
+   "(('value_error.number.not_ge',), ('greater_than_equal',))",
+   "(('value_error.number.not_gt',), ('greater_than',))",
+   "(('value_error.number.not_le',), ('less_than_equal',))"
+  ]
+ },
+ {
+  "run": "TraceLock--pydantic_09_invoices--2.jsonl.gz",
+  "before": {
+   "inputs": 304,
+   "refused_by_old": 154,
+   "refusal_changed": 133,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('TypeError',), ('accepted',))",
+    "(('ValidationError',), ('TypeError',))",
+    "(('type_error',), ('missing',))",
+    "(('type_error.float',), ('float_parsing',))",
+    "(('type_error.float',), ('float_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.str',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))",
+    "(('value_error.str.regex',), ('string_type',))"
+   ]
+  },
+  "with_violations": {
+   "inputs": 353,
+   "refused_by_old": 203,
+   "refusal_changed": 182,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('TypeError',), ('accepted',))",
+    "(('ValidationError',), ('TypeError',))",
+    "(('type_error',), ('missing',))",
+    "(('type_error.float',), ('float_parsing',))",
+    "(('type_error.float',), ('float_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.str',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.list.min_items',), ('too_short',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.number.not_ge',), ('greater_than_equal',))",
+    "(('value_error.number.not_gt',), ('greater_than',))",
+    "(('value_error.number.not_le',), ('less_than_equal',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))",
+    "(('value_error.str.regex',), ('string_type',))"
+   ]
+  },
+  "new_kinds": [
+   "(('value_error.list.min_items',), ('too_short',))",
+   "(('value_error.number.not_ge',), ('greater_than_equal',))",
+   "(('value_error.number.not_gt',), ('greater_than',))",
+   "(('value_error.number.not_le',), ('less_than_equal',))"
+  ]
+ },
+ {
+  "run": "TraceLock_without_memory--pydantic_09_invoices--0.jsonl.gz",
+  "before": {
+   "inputs": 304,
+   "refused_by_old": 154,
+   "refusal_changed": 154,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('ValidationError',), ('TypeError',))",
+    "(('type_error',), ('type_error',))",
+    "(('type_error.float',), ('float_parsing',))",
+    "(('type_error.float',), ('float_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.str',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))",
+    "(('value_error.str.regex',), ('string_type',))"
+   ]
+  },
+  "with_violations": {
+   "inputs": 353,
+   "refused_by_old": 203,
+   "refusal_changed": 203,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('ValidationError',), ('TypeError',))",
+    "(('type_error',), ('type_error',))",
+    "(('type_error.float',), ('float_parsing',))",
+    "(('type_error.float',), ('float_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.str',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.list.min_items',), ('too_short',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.number.not_ge',), ('greater_than_equal',))",
+    "(('value_error.number.not_gt',), ('greater_than',))",
+    "(('value_error.number.not_le',), ('less_than_equal',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))",
+    "(('value_error.str.regex',), ('string_type',))"
+   ]
+  },
+  "new_kinds": [
+   "(('value_error.list.min_items',), ('too_short',))",
+   "(('value_error.number.not_ge',), ('greater_than_equal',))",
+   "(('value_error.number.not_gt',), ('greater_than',))",
+   "(('value_error.number.not_le',), ('less_than_equal',))"
+  ]
+ },
+ {
+  "run": "TraceLock_without_memory--pydantic_09_invoices--1.jsonl.gz",
+  "before": {
+   "inputs": 304,
+   "refused_by_old": 154,
+   "refusal_changed": 118,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('type_error',), ('float_type',))",
+    "(('type_error.float',), ('float_parsing',))",
+    "(('type_error.float',), ('float_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.str',), ('string_type',))",
+    "(('value_error',), ('float_parsing',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))",
+    "(('value_error.str.regex',), ('string_type',))"
+   ]
+  },
+  "with_violations": {
+   "inputs": 353,
+   "refused_by_old": 203,
+   "refusal_changed": 167,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('type_error',), ('float_type',))",
+    "(('type_error.float',), ('float_parsing',))",
+    "(('type_error.float',), ('float_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.str',), ('string_type',))",
+    "(('value_error',), ('float_parsing',))",
+    "(('value_error.list.min_items',), ('too_short',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.number.not_ge',), ('greater_than_equal',))",
+    "(('value_error.number.not_gt',), ('greater_than',))",
+    "(('value_error.number.not_le',), ('less_than_equal',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))",
+    "(('value_error.str.regex',), ('string_type',))"
+   ]
+  },
+  "new_kinds": [
+   "(('value_error.list.min_items',), ('too_short',))",
+   "(('value_error.number.not_ge',), ('greater_than_equal',))",
+   "(('value_error.number.not_gt',), ('greater_than',))",
+   "(('value_error.number.not_le',), ('less_than_equal',))"
+  ]
+ },
+ {
+  "run": "TraceLock_without_memory--pydantic_09_invoices--2.jsonl.gz",
+  "before": {
+   "inputs": 304,
+   "refused_by_old": 154,
+   "refusal_changed": 154,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('ValidationError',), ('TypeError',))",
+    "(('type_error',), ('value_error',))",
+    "(('type_error.float',), ('float_parsing',))",
+    "(('type_error.float',), ('float_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.str',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))",
+    "(('value_error.str.regex',), ('string_type',))"
+   ]
+  },
+  "with_violations": {
+   "inputs": 353,
+   "refused_by_old": 203,
+   "refusal_changed": 203,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('ValidationError',), ('TypeError',))",
+    "(('type_error',), ('value_error',))",
+    "(('type_error.float',), ('float_parsing',))",
+    "(('type_error.float',), ('float_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.str',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.list.min_items',), ('too_short',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.number.not_ge',), ('greater_than_equal',))",
+    "(('value_error.number.not_gt',), ('greater_than',))",
+    "(('value_error.number.not_le',), ('less_than_equal',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))",
+    "(('value_error.str.regex',), ('string_type',))"
+   ]
+  },
+  "new_kinds": [
+   "(('value_error.list.min_items',), ('too_short',))",
+   "(('value_error.number.not_ge',), ('greater_than_equal',))",
+   "(('value_error.number.not_gt',), ('greater_than',))",
+   "(('value_error.number.not_le',), ('less_than_equal',))"
+  ]
+ },
+ {
+  "run": "TraceLock--pydantic_10_weather--0.jsonl.gz",
+  "before": {
+   "inputs": 297,
+   "refused_by_old": 109,
+   "refusal_changed": 109,
+   "kinds": [
+    "(('type_error.bool',), ('bool_parsing',))",
+    "(('type_error.bool',), ('bool_type',))",
+    "(('type_error.float',), ('float_parsing',))",
+    "(('type_error.float',), ('float_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.none.not_allowed',), ('value_error',))",
+    "(('value_error.any_str.min_length',), ('string_too_short',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "with_violations": {
+   "inputs": 337,
+   "refused_by_old": 149,
+   "refusal_changed": 149,
+   "kinds": [
+    "(('type_error.bool',), ('bool_parsing',))",
+    "(('type_error.bool',), ('bool_type',))",
+    "(('type_error.float',), ('float_parsing',))",
+    "(('type_error.float',), ('float_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.none.not_allowed',), ('value_error',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.any_str.min_length',), ('string_too_short',))",
+    "(('value_error.extra',), ('extra_forbidden',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.number.not_ge',), ('greater_than_equal',))",
+    "(('value_error.number.not_le',), ('less_than_equal',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "new_kinds": [
+   "(('value_error',), ('value_error',))",
+   "(('value_error.extra',), ('extra_forbidden',))",
+   "(('value_error.number.not_ge',), ('greater_than_equal',))",
+   "(('value_error.number.not_le',), ('less_than_equal',))"
+  ]
+ },
+ {
+  "run": "TraceLock--pydantic_10_weather--1.jsonl.gz",
+  "before": {
+   "inputs": 297,
+   "refused_by_old": 109,
+   "refusal_changed": 109,
+   "kinds": [
+    "(('type_error.bool',), ('bool_parsing',))",
+    "(('type_error.bool',), ('bool_type',))",
+    "(('type_error.float',), ('float_parsing',))",
+    "(('type_error.float',), ('float_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('value_error.any_str.min_length',), ('string_too_short',))",
+    "(('value_error.any_str.min_length',), ('string_type',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))",
+    "(('value_error.str.regex',), ('string_type',))"
+   ]
+  },
+  "with_violations": {
+   "inputs": 337,
+   "refused_by_old": 149,
+   "refusal_changed": 149,
+   "kinds": [
+    "(('type_error.bool',), ('bool_parsing',))",
+    "(('type_error.bool',), ('bool_type',))",
+    "(('type_error.float',), ('float_parsing',))",
+    "(('type_error.float',), ('float_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.any_str.min_length',), ('string_too_short',))",
+    "(('value_error.any_str.min_length',), ('string_type',))",
+    "(('value_error.extra',), ('extra_forbidden',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.number.not_ge',), ('greater_than_equal',))",
+    "(('value_error.number.not_le',), ('less_than_equal',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))",
+    "(('value_error.str.regex',), ('string_type',))"
+   ]
+  },
+  "new_kinds": [
+   "(('value_error',), ('value_error',))",
+   "(('value_error.extra',), ('extra_forbidden',))",
+   "(('value_error.number.not_ge',), ('greater_than_equal',))",
+   "(('value_error.number.not_le',), ('less_than_equal',))"
+  ]
+ },
+ {
+  "run": "TraceLock--pydantic_10_weather--2.jsonl.gz",
+  "before": {
+   "inputs": 297,
+   "refused_by_old": 109,
+   "refusal_changed": 109,
+   "kinds": [
+    "(('type_error.bool',), ('bool_parsing',))",
+    "(('type_error.bool',), ('bool_type',))",
+    "(('type_error.float',), ('float_parsing',))",
+    "(('type_error.float',), ('float_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('value_error.any_str.min_length',), ('string_too_short',))",
+    "(('value_error.any_str.min_length',), ('string_type',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))",
+    "(('value_error.str.regex',), ('string_type',))"
+   ]
+  },
+  "with_violations": {
+   "inputs": 337,
+   "refused_by_old": 149,
+   "refusal_changed": 149,
+   "kinds": [
+    "(('type_error.bool',), ('bool_parsing',))",
+    "(('type_error.bool',), ('bool_type',))",
+    "(('type_error.float',), ('float_parsing',))",
+    "(('type_error.float',), ('float_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.any_str.min_length',), ('string_too_short',))",
+    "(('value_error.any_str.min_length',), ('string_type',))",
+    "(('value_error.extra',), ('extra_forbidden',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.number.not_ge',), ('greater_than_equal',))",
+    "(('value_error.number.not_le',), ('less_than_equal',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))",
+    "(('value_error.str.regex',), ('string_type',))"
+   ]
+  },
+  "new_kinds": [
+   "(('value_error',), ('value_error',))",
+   "(('value_error.extra',), ('extra_forbidden',))",
+   "(('value_error.number.not_ge',), ('greater_than_equal',))",
+   "(('value_error.number.not_le',), ('less_than_equal',))"
+  ]
+ },
+ {
+  "run": "TraceLock_without_memory--pydantic_10_weather--0.jsonl.gz",
+  "before": {
+   "inputs": 297,
+   "refused_by_old": 109,
+   "refusal_changed": 109,
+   "kinds": [
+    "(('type_error.bool',), ('bool_parsing',))",
+    "(('type_error.bool',), ('bool_type',))",
+    "(('type_error.float',), ('float_parsing',))",
+    "(('type_error.float',), ('float_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.none.not_allowed',), ('value_error',))",
+    "(('value_error.any_str.min_length',), ('string_too_short',))",
+    "(('value_error.any_str.min_length',), ('string_type',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))",
+    "(('value_error.str.regex',), ('string_type',))"
+   ]
+  },
+  "with_violations": {
+   "inputs": 337,
+   "refused_by_old": 149,
+   "refusal_changed": 149,
+   "kinds": [
+    "(('type_error.bool',), ('bool_parsing',))",
+    "(('type_error.bool',), ('bool_type',))",
+    "(('type_error.float',), ('float_parsing',))",
+    "(('type_error.float',), ('float_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.none.not_allowed',), ('value_error',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.any_str.min_length',), ('string_too_short',))",
+    "(('value_error.any_str.min_length',), ('string_type',))",
+    "(('value_error.extra',), ('extra_forbidden',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.number.not_ge',), ('greater_than_equal',))",
+    "(('value_error.number.not_le',), ('less_than_equal',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))",
+    "(('value_error.str.regex',), ('string_type',))"
+   ]
+  },
+  "new_kinds": [
+   "(('value_error',), ('value_error',))",
+   "(('value_error.extra',), ('extra_forbidden',))",
+   "(('value_error.number.not_ge',), ('greater_than_equal',))",
+   "(('value_error.number.not_le',), ('less_than_equal',))"
+  ]
+ },
+ {
+  "run": "TraceLock_without_memory--pydantic_10_weather--1.jsonl.gz",
+  "before": {
+   "inputs": 297,
+   "refused_by_old": 109,
+   "refusal_changed": 109,
+   "kinds": [
+    "(('type_error.bool',), ('bool_parsing',))",
+    "(('type_error.bool',), ('bool_type',))",
+    "(('type_error.float',), ('float_parsing',))",
+    "(('type_error.float',), ('float_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.none.not_allowed',), ('value_error',))",
+    "(('value_error.any_str.min_length',), ('string_too_short',))",
+    "(('value_error.any_str.min_length',), ('string_type',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))",
+    "(('value_error.str.regex',), ('string_type',))"
+   ]
+  },
+  "with_violations": {
+   "inputs": 337,
+   "refused_by_old": 149,
+   "refusal_changed": 149,
+   "kinds": [
+    "(('type_error.bool',), ('bool_parsing',))",
+    "(('type_error.bool',), ('bool_type',))",
+    "(('type_error.float',), ('float_parsing',))",
+    "(('type_error.float',), ('float_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.none.not_allowed',), ('value_error',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.any_str.min_length',), ('string_too_short',))",
+    "(('value_error.any_str.min_length',), ('string_type',))",
+    "(('value_error.extra',), ('extra_forbidden',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.number.not_ge',), ('greater_than_equal',))",
+    "(('value_error.number.not_le',), ('less_than_equal',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))",
+    "(('value_error.str.regex',), ('string_type',))"
+   ]
+  },
+  "new_kinds": [
+   "(('value_error',), ('value_error',))",
+   "(('value_error.extra',), ('extra_forbidden',))",
+   "(('value_error.number.not_ge',), ('greater_than_equal',))",
+   "(('value_error.number.not_le',), ('less_than_equal',))"
+  ]
+ },
+ {
+  "run": "TraceLock_without_memory--pydantic_10_weather--2.jsonl.gz",
+  "before": {
+   "inputs": 297,
+   "refused_by_old": 109,
+   "refusal_changed": 109,
+   "kinds": [
+    "(('type_error.bool',), ('bool_parsing',))",
+    "(('type_error.bool',), ('bool_type',))",
+    "(('type_error.float',), ('float_parsing',))",
+    "(('type_error.float',), ('float_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.none.not_allowed',), ('value_error',))",
+    "(('value_error.any_str.min_length',), ('string_too_short',))",
+    "(('value_error.any_str.min_length',), ('string_type',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))",
+    "(('value_error.str.regex',), ('string_type',))"
+   ]
+  },
+  "with_violations": {
+   "inputs": 337,
+   "refused_by_old": 149,
+   "refusal_changed": 149,
+   "kinds": [
+    "(('type_error.bool',), ('bool_parsing',))",
+    "(('type_error.bool',), ('bool_type',))",
+    "(('type_error.float',), ('float_parsing',))",
+    "(('type_error.float',), ('float_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.none.not_allowed',), ('value_error',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.any_str.min_length',), ('string_too_short',))",
+    "(('value_error.any_str.min_length',), ('string_type',))",
+    "(('value_error.extra',), ('extra_forbidden',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.number.not_ge',), ('greater_than_equal',))",
+    "(('value_error.number.not_le',), ('less_than_equal',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))",
+    "(('value_error.str.regex',), ('string_type',))"
+   ]
+  },
+  "new_kinds": [
+   "(('value_error',), ('value_error',))",
+   "(('value_error.extra',), ('extra_forbidden',))",
+   "(('value_error.number.not_ge',), ('greater_than_equal',))",
+   "(('value_error.number.not_le',), ('less_than_equal',))"
+  ]
+ },
+ {
+  "run": "TraceLock--pydantic_11_recipes--0.jsonl.gz",
+  "before": {
+   "inputs": 346,
+   "refused_by_old": 167,
+   "refusal_changed": 167,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('type_error',), ('value_error',))",
+    "(('type_error.dict',), ('model_type',))",
+    "(('type_error.enum',), ('enum',))",
+    "(('type_error.integer',), ('int_parsing',))",
+    "(('type_error.integer',), ('int_type',))",
+    "(('type_error.list',), ('list_type',))",
+    "(('type_error.none.not_allowed',), ('enum',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('value_error',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.missing', 'value_error.missing', 'value_error.missing', 'value_error.missing', 'value_error.extra'), ('missing', 'missing', 'missing', 'missing', 'extra_forbidden'))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.number.not_ge',), ('greater_than_equal',))"
+   ]
+  },
+  "with_violations": {
+   "inputs": 394,
+   "refused_by_old": 210,
+   "refusal_changed": 210,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('type_error',), ('value_error',))",
+    "(('type_error.dict',), ('model_type',))",
+    "(('type_error.enum',), ('enum',))",
+    "(('type_error.integer',), ('int_parsing',))",
+    "(('type_error.integer',), ('int_type',))",
+    "(('type_error.list',), ('list_type',))",
+    "(('type_error.none.not_allowed',), ('enum',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('value_error',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.extra',), ('extra_forbidden',))",
+    "(('value_error.missing', 'value_error.missing', 'value_error.missing', 'value_error.missing', 'value_error.extra'), ('missing', 'missing', 'missing', 'missing', 'extra_forbidden'))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.number.not_ge',), ('greater_than_equal',))",
+    "(('value_error.number.not_gt',), ('greater_than',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "new_kinds": [
+   "(('value_error.extra',), ('extra_forbidden',))",
+   "(('value_error.number.not_gt',), ('greater_than',))",
+   "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+  ]
+ },
+ {
+  "run": "TraceLock--pydantic_11_recipes--1.jsonl.gz",
+  "before": {
+   "inputs": 346,
+   "refused_by_old": 167,
+   "refusal_changed": 147,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('type_error.dict',), ('model_type',))",
+    "(('type_error.enum',), ('enum',))",
+    "(('type_error.integer',), ('int_parsing',))",
+    "(('type_error.integer',), ('int_type',))",
+    "(('type_error.list',), ('list_type',))",
+    "(('type_error.none.not_allowed',), ('enum',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.missing', 'value_error.missing', 'value_error.missing', 'value_error.missing', 'value_error.extra'), ('missing', 'missing', 'missing', 'missing', 'extra_forbidden'))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.number.not_ge',), ('greater_than_equal',))"
+   ]
+  },
+  "with_violations": {
+   "inputs": 394,
+   "refused_by_old": 210,
+   "refusal_changed": 190,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('type_error.dict',), ('model_type',))",
+    "(('type_error.enum',), ('enum',))",
+    "(('type_error.integer',), ('int_parsing',))",
+    "(('type_error.integer',), ('int_type',))",
+    "(('type_error.list',), ('list_type',))",
+    "(('type_error.none.not_allowed',), ('enum',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.extra',), ('extra_forbidden',))",
+    "(('value_error.missing', 'value_error.missing', 'value_error.missing', 'value_error.missing', 'value_error.extra'), ('missing', 'missing', 'missing', 'missing', 'extra_forbidden'))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.number.not_ge',), ('greater_than_equal',))",
+    "(('value_error.number.not_gt',), ('greater_than',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "new_kinds": [
+   "(('value_error.extra',), ('extra_forbidden',))",
+   "(('value_error.number.not_gt',), ('greater_than',))",
+   "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+  ]
+ },
+ {
+  "run": "TraceLock--pydantic_11_recipes--2.jsonl.gz",
+  "before": {
+   "inputs": 346,
+   "refused_by_old": 167,
+   "refusal_changed": 147,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('type_error.dict',), ('model_type',))",
+    "(('type_error.enum',), ('enum',))",
+    "(('type_error.integer',), ('int_parsing',))",
+    "(('type_error.integer',), ('int_type',))",
+    "(('type_error.list',), ('list_type',))",
+    "(('type_error.none.not_allowed',), ('enum',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('value_error',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.missing', 'value_error.missing', 'value_error.missing', 'value_error.missing', 'value_error.extra'), ('missing', 'missing', 'missing', 'missing', 'extra_forbidden'))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.number.not_ge',), ('greater_than_equal',))"
+   ]
+  },
+  "with_violations": {
+   "inputs": 394,
+   "refused_by_old": 210,
+   "refusal_changed": 190,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('type_error.dict',), ('model_type',))",
+    "(('type_error.enum',), ('enum',))",
+    "(('type_error.integer',), ('int_parsing',))",
+    "(('type_error.integer',), ('int_type',))",
+    "(('type_error.list',), ('list_type',))",
+    "(('type_error.none.not_allowed',), ('enum',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('value_error',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.extra',), ('extra_forbidden',))",
+    "(('value_error.missing', 'value_error.missing', 'value_error.missing', 'value_error.missing', 'value_error.extra'), ('missing', 'missing', 'missing', 'missing', 'extra_forbidden'))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.number.not_ge',), ('greater_than_equal',))",
+    "(('value_error.number.not_gt',), ('greater_than',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "new_kinds": [
+   "(('value_error.extra',), ('extra_forbidden',))",
+   "(('value_error.number.not_gt',), ('greater_than',))",
+   "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+  ]
+ },
+ {
+  "run": "TraceLock_without_memory--pydantic_11_recipes--0.jsonl.gz",
+  "before": {
+   "inputs": 346,
+   "refused_by_old": 167,
+   "refusal_changed": 167,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('type_error',), ('value_error',))",
+    "(('type_error.dict',), ('model_type',))",
+    "(('type_error.enum',), ('enum',))",
+    "(('type_error.integer',), ('int_parsing',))",
+    "(('type_error.integer',), ('int_type',))",
+    "(('type_error.list',), ('list_type',))",
+    "(('type_error.none.not_allowed',), ('enum',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('value_error',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.missing', 'value_error.missing', 'value_error.missing', 'value_error.missing', 'value_error.extra'), ('missing', 'missing', 'missing', 'missing', 'extra_forbidden'))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.number.not_ge',), ('greater_than_equal',))"
+   ]
+  },
+  "with_violations": {
+   "inputs": 394,
+   "refused_by_old": 210,
+   "refusal_changed": 210,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('type_error',), ('value_error',))",
+    "(('type_error.dict',), ('model_type',))",
+    "(('type_error.enum',), ('enum',))",
+    "(('type_error.integer',), ('int_parsing',))",
+    "(('type_error.integer',), ('int_type',))",
+    "(('type_error.list',), ('list_type',))",
+    "(('type_error.none.not_allowed',), ('enum',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('value_error',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.extra',), ('extra_forbidden',))",
+    "(('value_error.missing', 'value_error.missing', 'value_error.missing', 'value_error.missing', 'value_error.extra'), ('missing', 'missing', 'missing', 'missing', 'extra_forbidden'))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.number.not_ge',), ('greater_than_equal',))",
+    "(('value_error.number.not_gt',), ('greater_than',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "new_kinds": [
+   "(('value_error.extra',), ('extra_forbidden',))",
+   "(('value_error.number.not_gt',), ('greater_than',))",
+   "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+  ]
+ },
+ {
+  "run": "TraceLock_without_memory--pydantic_11_recipes--1.jsonl.gz",
+  "before": {
+   "inputs": 346,
+   "refused_by_old": 167,
+   "refusal_changed": 147,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('type_error.dict',), ('model_type',))",
+    "(('type_error.enum',), ('enum',))",
+    "(('type_error.integer',), ('int_parsing',))",
+    "(('type_error.integer',), ('int_type',))",
+    "(('type_error.list',), ('list_type',))",
+    "(('type_error.none.not_allowed',), ('enum',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.missing', 'value_error.missing', 'value_error.missing', 'value_error.missing', 'value_error.extra'), ('missing', 'missing', 'missing', 'missing', 'extra_forbidden'))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.number.not_ge',), ('greater_than_equal',))"
+   ]
+  },
+  "with_violations": {
+   "inputs": 394,
+   "refused_by_old": 210,
+   "refusal_changed": 190,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('type_error.dict',), ('model_type',))",
+    "(('type_error.enum',), ('enum',))",
+    "(('type_error.integer',), ('int_parsing',))",
+    "(('type_error.integer',), ('int_type',))",
+    "(('type_error.list',), ('list_type',))",
+    "(('type_error.none.not_allowed',), ('enum',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.extra',), ('extra_forbidden',))",
+    "(('value_error.missing', 'value_error.missing', 'value_error.missing', 'value_error.missing', 'value_error.extra'), ('missing', 'missing', 'missing', 'missing', 'extra_forbidden'))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.number.not_ge',), ('greater_than_equal',))",
+    "(('value_error.number.not_gt',), ('greater_than',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "new_kinds": [
+   "(('value_error.extra',), ('extra_forbidden',))",
+   "(('value_error.number.not_gt',), ('greater_than',))",
+   "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+  ]
+ },
+ {
+  "run": "TraceLock_without_memory--pydantic_11_recipes--2.jsonl.gz",
+  "before": {
+   "inputs": 346,
+   "refused_by_old": 167,
+   "refusal_changed": 147,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('type_error.dict',), ('model_type',))",
+    "(('type_error.enum',), ('enum',))",
+    "(('type_error.integer',), ('int_parsing',))",
+    "(('type_error.integer',), ('int_type',))",
+    "(('type_error.list',), ('list_type',))",
+    "(('type_error.none.not_allowed',), ('enum',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.missing', 'value_error.missing', 'value_error.missing', 'value_error.missing', 'value_error.extra'), ('missing', 'missing', 'missing', 'missing', 'extra_forbidden'))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.number.not_ge',), ('greater_than_equal',))"
+   ]
+  },
+  "with_violations": {
+   "inputs": 394,
+   "refused_by_old": 210,
+   "refusal_changed": 190,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('type_error.dict',), ('model_type',))",
+    "(('type_error.enum',), ('enum',))",
+    "(('type_error.integer',), ('int_parsing',))",
+    "(('type_error.integer',), ('int_type',))",
+    "(('type_error.list',), ('list_type',))",
+    "(('type_error.none.not_allowed',), ('enum',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.extra',), ('extra_forbidden',))",
+    "(('value_error.missing', 'value_error.missing', 'value_error.missing', 'value_error.missing', 'value_error.extra'), ('missing', 'missing', 'missing', 'missing', 'extra_forbidden'))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.number.not_ge',), ('greater_than_equal',))",
+    "(('value_error.number.not_gt',), ('greater_than',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "new_kinds": [
+   "(('value_error.extra',), ('extra_forbidden',))",
+   "(('value_error.number.not_gt',), ('greater_than',))",
+   "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+  ]
+ },
+ {
+  "run": "TraceLock--pydantic_12_fleet--0.jsonl.gz",
+  "before": {
+   "inputs": 325,
+   "refused_by_old": 137,
+   "refusal_changed": 137,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('type_error',), ('value_error',))",
+    "(('type_error.dict',), ('model_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.str',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.missing', 'value_error.missing'), ('missing', 'missing'))",
+    "(('value_error.missing', 'value_error.missing', 'value_error.missing', 'value_error.missing'), ('missing', 'missing', 'missing', 'missing'))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "with_violations": {
+   "inputs": 355,
+   "refused_by_old": 167,
+   "refusal_changed": 167,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('type_error',), ('value_error',))",
+    "(('type_error.dict',), ('model_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.str',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.missing', 'value_error.missing'), ('missing', 'missing'))",
+    "(('value_error.missing', 'value_error.missing', 'value_error.missing', 'value_error.missing'), ('missing', 'missing', 'missing', 'missing'))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.number.not_ge',), ('greater_than_equal',))",
+    "(('value_error.number.not_le',), ('less_than_equal',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "new_kinds": [
+   "(('value_error.number.not_ge',), ('greater_than_equal',))",
+   "(('value_error.number.not_le',), ('less_than_equal',))"
+  ]
+ },
+ {
+  "run": "TraceLock--pydantic_12_fleet--1.jsonl.gz",
+  "before": {
+   "inputs": 325,
+   "refused_by_old": 137,
+   "refusal_changed": 137,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('ValidationError',), ('accepted',))",
+    "(('type_error',), ('value_error',))",
+    "(('type_error.dict',), ('model_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.none.not_allowed',), ('value_error',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.missing', 'value_error.missing'), ('missing', 'missing'))",
+    "(('value_error.missing', 'value_error.missing', 'value_error.missing', 'value_error.missing'), ('missing', 'missing', 'missing', 'missing'))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "with_violations": {
+   "inputs": 355,
+   "refused_by_old": 167,
+   "refusal_changed": 167,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('ValidationError',), ('accepted',))",
+    "(('type_error',), ('value_error',))",
+    "(('type_error.dict',), ('model_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.none.not_allowed',), ('value_error',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.missing', 'value_error.missing'), ('missing', 'missing'))",
+    "(('value_error.missing', 'value_error.missing', 'value_error.missing', 'value_error.missing'), ('missing', 'missing', 'missing', 'missing'))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.number.not_ge',), ('greater_than_equal',))",
+    "(('value_error.number.not_le',), ('less_than_equal',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "new_kinds": [
+   "(('value_error.number.not_ge',), ('greater_than_equal',))",
+   "(('value_error.number.not_le',), ('less_than_equal',))"
+  ]
+ },
+ {
+  "run": "TraceLock--pydantic_12_fleet--2.jsonl.gz",
+  "before": {
+   "inputs": 325,
+   "refused_by_old": 137,
+   "refusal_changed": 118,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('type_error',), ('type_error',))",
+    "(('type_error.dict',), ('model_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.str',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.missing', 'value_error.missing'), ('missing', 'missing'))",
+    "(('value_error.missing', 'value_error.missing', 'value_error.missing', 'value_error.missing'), ('missing', 'missing', 'missing', 'missing'))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "with_violations": {
+   "inputs": 355,
+   "refused_by_old": 167,
+   "refusal_changed": 148,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('type_error',), ('type_error',))",
+    "(('type_error.dict',), ('model_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.str',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.missing', 'value_error.missing'), ('missing', 'missing'))",
+    "(('value_error.missing', 'value_error.missing', 'value_error.missing', 'value_error.missing'), ('missing', 'missing', 'missing', 'missing'))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.number.not_ge',), ('greater_than_equal',))",
+    "(('value_error.number.not_le',), ('less_than_equal',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "new_kinds": [
+   "(('value_error.number.not_ge',), ('greater_than_equal',))",
+   "(('value_error.number.not_le',), ('less_than_equal',))"
+  ]
+ },
+ {
+  "run": "TraceLock_without_memory--pydantic_12_fleet--0.jsonl.gz",
+  "before": {
+   "inputs": 325,
+   "refused_by_old": 137,
+   "refusal_changed": 137,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('type_error',), ('value_error',))",
+    "(('type_error.dict',), ('model_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.str',), ('string_type',))",
+    "(('value_error',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.missing', 'value_error.missing'), ('missing', 'missing'))",
+    "(('value_error.missing', 'value_error.missing', 'value_error.missing', 'value_error.missing'), ('missing', 'missing', 'missing', 'missing'))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))",
+    "(('value_error.str.regex',), ('string_type',))"
+   ]
+  },
+  "with_violations": {
+   "inputs": 355,
+   "refused_by_old": 167,
+   "refusal_changed": 167,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('type_error',), ('value_error',))",
+    "(('type_error.dict',), ('model_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.str',), ('string_type',))",
+    "(('value_error',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.missing', 'value_error.missing'), ('missing', 'missing'))",
+    "(('value_error.missing', 'value_error.missing', 'value_error.missing', 'value_error.missing'), ('missing', 'missing', 'missing', 'missing'))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.number.not_ge',), ('greater_than_equal',))",
+    "(('value_error.number.not_le',), ('less_than_equal',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))",
+    "(('value_error.str.regex',), ('string_type',))"
+   ]
+  },
+  "new_kinds": [
+   "(('value_error.number.not_ge',), ('greater_than_equal',))",
+   "(('value_error.number.not_le',), ('less_than_equal',))"
+  ]
+ },
+ {
+  "run": "TraceLock_without_memory--pydantic_12_fleet--1.jsonl.gz",
+  "before": {
+   "inputs": 325,
+   "refused_by_old": 137,
+   "refusal_changed": 137,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('type_error',), ('value_error',))",
+    "(('type_error.dict',), ('model_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.str',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.missing', 'value_error.missing'), ('missing', 'missing'))",
+    "(('value_error.missing', 'value_error.missing', 'value_error.missing', 'value_error.missing'), ('missing', 'missing', 'missing', 'missing'))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "with_violations": {
+   "inputs": 355,
+   "refused_by_old": 167,
+   "refusal_changed": 167,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('type_error',), ('value_error',))",
+    "(('type_error.dict',), ('model_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.str',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.missing', 'value_error.missing'), ('missing', 'missing'))",
+    "(('value_error.missing', 'value_error.missing', 'value_error.missing', 'value_error.missing'), ('missing', 'missing', 'missing', 'missing'))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.number.not_ge',), ('greater_than_equal',))",
+    "(('value_error.number.not_le',), ('less_than_equal',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "new_kinds": [
+   "(('value_error.number.not_ge',), ('greater_than_equal',))",
+   "(('value_error.number.not_le',), ('less_than_equal',))"
+  ]
+ },
+ {
+  "run": "TraceLock_without_memory--pydantic_12_fleet--2.jsonl.gz",
+  "before": {
+   "inputs": 325,
+   "refused_by_old": 137,
+   "refusal_changed": 137,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('type_error',), ('value_error',))",
+    "(('type_error.dict',), ('model_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.str',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.missing', 'value_error.missing'), ('missing', 'missing'))",
+    "(('value_error.missing', 'value_error.missing', 'value_error.missing', 'value_error.missing'), ('missing', 'missing', 'missing', 'missing'))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "with_violations": {
+   "inputs": 355,
+   "refused_by_old": 167,
+   "refusal_changed": 167,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('type_error',), ('value_error',))",
+    "(('type_error.dict',), ('model_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.str',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.missing', 'value_error.missing'), ('missing', 'missing'))",
+    "(('value_error.missing', 'value_error.missing', 'value_error.missing', 'value_error.missing'), ('missing', 'missing', 'missing', 'missing'))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.number.not_ge',), ('greater_than_equal',))",
+    "(('value_error.number.not_le',), ('less_than_equal',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "new_kinds": [
+   "(('value_error.number.not_ge',), ('greater_than_equal',))",
+   "(('value_error.number.not_le',), ('less_than_equal',))"
+  ]
+ },
+ {
+  "run": "TraceLock--pydantic_13_leave--0.jsonl.gz",
+  "before": {
+   "inputs": 281,
+   "refused_by_old": 145,
+   "refusal_changed": 145,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('type_error',), ('invalid_key',))",
+    "(('type_error',), ('missing', 'invalid_key'))",
+    "(('type_error.enum',), ('enum',))",
+    "(('type_error.none.not_allowed',), ('enum',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.str',), ('string_type',))",
+    "(('value_error.any_str.min_length',), ('string_too_short',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "with_violations": {
+   "inputs": 303,
+   "refused_by_old": 164,
+   "refusal_changed": 164,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('type_error',), ('invalid_key',))",
+    "(('type_error',), ('missing', 'invalid_key'))",
+    "(('type_error.enum',), ('enum',))",
+    "(('type_error.none.not_allowed',), ('enum',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.str',), ('string_type',))",
+    "(('value_error.any_str.min_length',), ('string_too_short',))",
+    "(('value_error.extra',), ('extra_forbidden',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.number.not_gt',), ('greater_than',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "new_kinds": [
+   "(('value_error.extra',), ('extra_forbidden',))",
+   "(('value_error.number.not_gt',), ('greater_than',))"
+  ]
+ },
+ {
+  "run": "TraceLock--pydantic_13_leave--1.jsonl.gz",
+  "before": {
+   "inputs": 281,
+   "refused_by_old": 145,
+   "refusal_changed": 145,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('type_error',), ('invalid_key',))",
+    "(('type_error',), ('missing', 'invalid_key'))",
+    "(('type_error.enum',), ('enum',))",
+    "(('type_error.none.not_allowed',), ('enum',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.str',), ('string_type',))",
+    "(('value_error.any_str.min_length',), ('string_too_short',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "with_violations": {
+   "inputs": 303,
+   "refused_by_old": 164,
+   "refusal_changed": 164,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('type_error',), ('invalid_key',))",
+    "(('type_error',), ('missing', 'invalid_key'))",
+    "(('type_error.enum',), ('enum',))",
+    "(('type_error.none.not_allowed',), ('enum',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.str',), ('string_type',))",
+    "(('value_error.any_str.min_length',), ('string_too_short',))",
+    "(('value_error.extra',), ('extra_forbidden',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.number.not_gt',), ('greater_than',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "new_kinds": [
+   "(('value_error.extra',), ('extra_forbidden',))",
+   "(('value_error.number.not_gt',), ('greater_than',))"
+  ]
+ },
+ {
+  "run": "TraceLock--pydantic_13_leave--2.jsonl.gz",
+  "before": {
+   "inputs": 281,
+   "refused_by_old": 145,
+   "refusal_changed": 145,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('type_error',), ('invalid_key',))",
+    "(('type_error',), ('missing', 'invalid_key'))",
+    "(('type_error.enum',), ('enum',))",
+    "(('type_error.none.not_allowed',), ('enum',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.str',), ('string_type',))",
+    "(('value_error.any_str.min_length',), ('string_too_short',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "with_violations": {
+   "inputs": 303,
+   "refused_by_old": 164,
+   "refusal_changed": 164,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('type_error',), ('invalid_key',))",
+    "(('type_error',), ('missing', 'invalid_key'))",
+    "(('type_error.enum',), ('enum',))",
+    "(('type_error.none.not_allowed',), ('enum',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.str',), ('string_type',))",
+    "(('value_error.any_str.min_length',), ('string_too_short',))",
+    "(('value_error.extra',), ('extra_forbidden',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.number.not_gt',), ('greater_than',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "new_kinds": [
+   "(('value_error.extra',), ('extra_forbidden',))",
+   "(('value_error.number.not_gt',), ('greater_than',))"
+  ]
+ },
+ {
+  "run": "TraceLock_without_memory--pydantic_13_leave--0.jsonl.gz",
+  "before": {
+   "inputs": 281,
+   "refused_by_old": 145,
+   "refusal_changed": 145,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('type_error',), ('invalid_key',))",
+    "(('type_error',), ('missing', 'invalid_key'))",
+    "(('type_error.enum',), ('enum',))",
+    "(('type_error.none.not_allowed',), ('enum',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.str',), ('string_type',))",
+    "(('value_error.any_str.min_length',), ('string_too_short',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "with_violations": {
+   "inputs": 303,
+   "refused_by_old": 164,
+   "refusal_changed": 164,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('type_error',), ('invalid_key',))",
+    "(('type_error',), ('missing', 'invalid_key'))",
+    "(('type_error.enum',), ('enum',))",
+    "(('type_error.none.not_allowed',), ('enum',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.str',), ('string_type',))",
+    "(('value_error.any_str.min_length',), ('string_too_short',))",
+    "(('value_error.extra',), ('extra_forbidden',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.number.not_gt',), ('greater_than',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "new_kinds": [
+   "(('value_error.extra',), ('extra_forbidden',))",
+   "(('value_error.number.not_gt',), ('greater_than',))"
+  ]
+ },
+ {
+  "run": "TraceLock_without_memory--pydantic_13_leave--1.jsonl.gz",
+  "before": {
+   "inputs": 281,
+   "refused_by_old": 145,
+   "refusal_changed": 145,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('ValidationError',), ('accepted',))",
+    "(('type_error',), ('extra_forbidden',))",
+    "(('type_error',), ('missing', 'extra_forbidden'))",
+    "(('type_error.enum',), ('enum',))",
+    "(('type_error.none.not_allowed',), ('enum',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.str',), ('string_type',))",
+    "(('value_error.any_str.min_length',), ('string_too_short',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "with_violations": {
+   "inputs": 303,
+   "refused_by_old": 164,
+   "refusal_changed": 164,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('ValidationError',), ('accepted',))",
+    "(('type_error',), ('extra_forbidden',))",
+    "(('type_error',), ('missing', 'extra_forbidden'))",
+    "(('type_error.enum',), ('enum',))",
+    "(('type_error.none.not_allowed',), ('enum',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('type_error.str',), ('string_type',))",
+    "(('value_error.any_str.min_length',), ('string_too_short',))",
+    "(('value_error.extra',), ('extra_forbidden',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.number.not_gt',), ('greater_than',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "new_kinds": [
+   "(('value_error.extra',), ('extra_forbidden',))",
+   "(('value_error.number.not_gt',), ('greater_than',))"
+  ]
+ },
+ {
+  "run": "TraceLock_without_memory--pydantic_13_leave--2.jsonl.gz",
+  "before": {
+   "inputs": 281,
+   "refused_by_old": 145,
+   "refusal_changed": 145,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('ValidationError',), ('accepted',))",
+    "(('type_error',), ('invalid_key',))",
+    "(('type_error',), ('missing', 'invalid_key'))",
+    "(('type_error.enum',), ('enum',))",
+    "(('type_error.none.not_allowed',), ('enum',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('value_error.any_str.min_length',), ('string_too_short',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))",
+    "(('value_error.str.regex',), ('string_type',))"
+   ]
+  },
+  "with_violations": {
+   "inputs": 303,
+   "refused_by_old": 164,
+   "refusal_changed": 164,
+   "kinds": [
+    "(('TypeError',), ('ValidationError',))",
+    "(('ValidationError',), ('accepted',))",
+    "(('type_error',), ('invalid_key',))",
+    "(('type_error',), ('missing', 'invalid_key'))",
+    "(('type_error.enum',), ('enum',))",
+    "(('type_error.none.not_allowed',), ('enum',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('value_error.any_str.min_length',), ('string_too_short',))",
+    "(('value_error.extra',), ('extra_forbidden',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.number.not_gt',), ('greater_than',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))",
+    "(('value_error.str.regex',), ('string_type',))"
+   ]
+  },
+  "new_kinds": [
+   "(('value_error.extra',), ('extra_forbidden',))",
+   "(('value_error.number.not_gt',), ('greater_than',))"
+  ]
+ },
+ {
+  "run": "TraceLock--pydantic_14_scores--0.jsonl.gz",
+  "before": {
+   "inputs": 303,
+   "refused_by_old": 78,
+   "refusal_changed": 78,
+   "kinds": [
+    "(('type_error.dict',), ('dict_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "with_violations": {
+   "inputs": 310,
+   "refused_by_old": 83,
+   "refusal_changed": 83,
+   "kinds": [
+    "(('type_error.dict',), ('dict_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "new_kinds": []
+ },
+ {
+  "run": "TraceLock--pydantic_14_scores--1.jsonl.gz",
+  "before": {
+   "inputs": 303,
+   "refused_by_old": 78,
+   "refusal_changed": 78,
+   "kinds": [
+    "(('type_error.dict',), ('dict_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "with_violations": {
+   "inputs": 310,
+   "refused_by_old": 83,
+   "refusal_changed": 83,
+   "kinds": [
+    "(('type_error.dict',), ('dict_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "new_kinds": []
+ },
+ {
+  "run": "TraceLock--pydantic_14_scores--2.jsonl.gz",
+  "before": {
+   "inputs": 303,
+   "refused_by_old": 78,
+   "refusal_changed": 78,
+   "kinds": [
+    "(('type_error.dict',), ('dict_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "with_violations": {
+   "inputs": 310,
+   "refused_by_old": 83,
+   "refusal_changed": 83,
+   "kinds": [
+    "(('type_error.dict',), ('dict_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "new_kinds": []
+ },
+ {
+  "run": "TraceLock_without_memory--pydantic_14_scores--0.jsonl.gz",
+  "before": {
+   "inputs": 303,
+   "refused_by_old": 78,
+   "refusal_changed": 78,
+   "kinds": [
+    "(('type_error.dict',), ('dict_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "with_violations": {
+   "inputs": 310,
+   "refused_by_old": 83,
+   "refusal_changed": 83,
+   "kinds": [
+    "(('type_error.dict',), ('dict_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "new_kinds": []
+ },
+ {
+  "run": "TraceLock_without_memory--pydantic_14_scores--1.jsonl.gz",
+  "before": {
+   "inputs": 303,
+   "refused_by_old": 78,
+   "refusal_changed": 78,
+   "kinds": [
+    "(('type_error.dict',), ('dict_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('value_error',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "with_violations": {
+   "inputs": 310,
+   "refused_by_old": 83,
+   "refusal_changed": 83,
+   "kinds": [
+    "(('type_error.dict',), ('dict_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('value_error',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "new_kinds": []
+ },
+ {
+  "run": "TraceLock_without_memory--pydantic_14_scores--2.jsonl.gz",
+  "before": {
+   "inputs": 303,
+   "refused_by_old": 78,
+   "refusal_changed": 78,
+   "kinds": [
+    "(('type_error.dict',), ('dict_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('value_error',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "with_violations": {
+   "inputs": 310,
+   "refused_by_old": 83,
+   "refusal_changed": 83,
+   "kinds": [
+    "(('type_error.dict',), ('dict_type',))",
+    "(('type_error.none.not_allowed',), ('string_type',))",
+    "(('value_error',), ('string_type',))",
+    "(('value_error',), ('value_error',))",
+    "(('value_error.missing',), ('missing',))",
+    "(('value_error.str.regex',), ('string_pattern_mismatch',))"
+   ]
+  },
+  "new_kinds": []
+ }
+]

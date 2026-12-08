@@ -15,3 +15,4 @@ Written on 2026-12-03, before the applications existed.
 ## Amendments
 
 - 2026-12-03, before any agent ran: two repeats instead of three, to stay within the model budget.
+- 2026-12-06, after the results, written before the replay: a post-hoc view. Rebuild each graded run's final patch from its trace (`evaluation/numpy_replay.py`) and run the hidden tests again. The replay is valid only if every rebuilt run passes as many hidden tests as recorded. A hidden test counts as impossible only if its own body uses a name NumPy 2 removed. The original numbers stay the primary result.

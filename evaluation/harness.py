@@ -36,6 +36,7 @@ CONFIGS = {
     "B2 test-driven agent": {"fingerprint": False},
     "TraceLock without memory": {},
     "TraceLock": {},
+    "TraceLock, keeps error details": {"strict_errors": True},  # the reviewer asks for this before the run (evaluation/ERRORS.md)
 }
 
 

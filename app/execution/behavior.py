@@ -6,6 +6,7 @@ from app.execution.coverage import synthesize
 from app.execution.fingerprint import compare, split_drift
 from app.execution.optional_inputs import fill
 from app.execution.variants import expand
+from app.execution.violations import violate
 from app.memory.experience_store import signature
 
 
@@ -14,8 +15,9 @@ PAUSE_S = 1.1  # times are often given in seconds, so two runs within the same s
 
 
 def widen(files: dict[str, str], calls: list[dict]) -> list[dict]:
-    """Recorded calls, inputs derived from them, optional inputs they leave out, and guesses for functions no call reaches."""
-    return expand(calls) + fill(files, calls) + synthesize(files, calls)
+    """Recorded calls, inputs derived from them, optional inputs they leave out, records that break one declared rule,
+    and guesses for functions no call reaches."""
+    return expand(calls) + fill(files, calls) + violate(files, calls) + synthesize(files, calls)
 
 
 def stable_baseline(env: dict, files: dict[str, str], corpus: list[dict], recorded: list[dict]) -> tuple[dict, list[dict]]:
