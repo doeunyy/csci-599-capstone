@@ -6,7 +6,7 @@ Passing tests are not enough. After upgrading one of our test applications from 
 
 TraceLock records how the application behaves before the upgrade, lets an agent migrate the code in a sandbox, compares behavior again, and sends every difference back to the agent. A person decides about changes the agent could not remove and approves the final patch.
 
-**What it can and cannot do.** When a repository's own tests missed the change, TraceLock restored the old behavior in 12 of 12 runs on four small applications. An ordinary test-driven agent with the same model did so in 5 of 12. When the tests failed after the upgrade, including on five real repositories, both did about equally well. [EVALUATION_REPORT.md](EVALUATION_REPORT.md) has the numbers and the reasons. It was evaluated on Pydantic and NumPy upgrades. Scanning and migrating also work for other packages that PyPI offers as wheels.
+**What it can and cannot do.** When a repository's own tests missed the change, TraceLock restored the old behavior in 27 of 30 runs on ten small applications. An ordinary test-driven agent with the same model did so in 16 of 30, and reported success while wrong in 14 runs against 3 for TraceLock. Re-run with the final agent on the same ten applications, which were development data by then, it was 30 of 30 against 13 of 30. When the tests failed after the upgrade, including on five real repositories, both did about equally well. [EVALUATION_REPORT.md](EVALUATION_REPORT.md) has the numbers and the reasons. It was evaluated on Pydantic and NumPy upgrades. Scanning and migrating also work for other packages that PyPI offers as wheels.
 
 CSCI 599 (Agentic AI), Fall 2026, Assignment 4. Individual project.
 
@@ -162,14 +162,13 @@ Trusted: the `runner` service (it holds the Docker socket), the host, and the si
 
 ## Demo video
 
-The video shows the deployed application, not slides. Recording was paused while the agent or Docker was working, as allowed on Piazza. Nothing else was cut.
+The video shows the deployed application. It ends with three slides of results, cost and limitations. It was recorded in one take of 17:16. Three stretches where nothing happened on screen except waiting for the agent were cut out, as allowed on Piazza. Nothing else was cut, reordered or sped up. The edited video is 12:41.
 
-| Time in the video | Paused while | About how long |
+| Time in the edited video | Cut while | Length cut |
 |---|---|---|
-| [fill in after recording] | the agent migrated `silent_pydantic_2_parcels` | [1–2 minutes] |
-| [fill in] | the containers were removed and created again | [30 seconds] |
-| [fill in] | the agent migrated `silent_pydantic_3_clinic` | [1–2 minutes] |
-| [fill in] | the guardrail tests ran (`evaluation.hijacked_agent`) | [2–3 minutes] |
+| 1:21 | the agent migrated `silent_pydantic_2_parcels` | 1:01 |
+| 6:40 | the agent migrated `silent_pydantic_3_clinic` | 1:28 |
+| 8:23 | the guardrail test ran (`evaluation.hijacked_agent`) | 2:06 |
 
 ## Known limitations
 
