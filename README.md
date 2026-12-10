@@ -162,6 +162,8 @@ Trusted: the `runner` service (it holds the Docker socket), the host, and the si
 
 ## Demo video
 
+Watch it here: [TraceLock demo (Google Drive, 12:41)](https://drive.google.com/file/d/1aPNie_4xiKbWHkN0T-0y8AElL6pR4tQC/view?usp=sharing)
+
 The video shows the deployed application. It ends with three slides of results, cost and limitations. It was recorded in one take of 17:16. Three stretches where nothing happened on screen except waiting for the agent were cut out, as allowed on Piazza. Nothing else was cut, reordered or sped up. The edited video is 12:41.
 
 | Time in the edited video | Cut while | Length cut |
